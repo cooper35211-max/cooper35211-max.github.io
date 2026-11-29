@@ -83,7 +83,7 @@
 		buddy.hidden = false;
 		var sync = function () {
 			var show = heroGone && ! atReserve && ! atMenu;
-			buddy.classList.toggle( 'is-up', show );
+			buddy.classList.toggle( 'is-up', show ); if ( ! show ) { buddy.classList.remove( 'is-saying' ); }
 			btn.tabIndex = show ? 0 : -1;
 			if ( ! show ) { toggle( false ); }
 		};
@@ -92,13 +92,48 @@
 			btn.setAttribute( 'aria-expanded', String( open ) );
 			buddy.classList.toggle( 'is-open', open );
 		};
+		// 店長的個性：被點會開心瞇眼；閒置 20 秒睡著（滑鼠移過去、捲動、按鍵就醒）；捲到不同區塊會說一句話
+		var happyT, idleT, sayT, said = {};
+		var say = buddy.querySelector( '.kuri-buddy__say' );
+		var LINES = { photos: '我是店長，歡迎進來坐坐', about: '今天的和栗蒙布朗很推薦喔', access: '營業到 6 點，週三休息喔', faq: '有問題都可以問我～' }; // 本週甜點、訂位區店長會躲起來，所以不在這裡
+		var wake = function () {
+			buddy.classList.remove( 'is-sleep' );
+			clearTimeout( idleT );
+			idleT = setTimeout( function () { if ( bubble.hidden ) { buddy.classList.add( 'is-sleep' ); } }, 20000 );
+		};
+		[ 'scroll', 'mousemove', 'keydown', 'touchstart' ].forEach( function ( ev ) { addEventListener( ev, wake, { passive: true } ); } );
+		btn.addEventListener( 'mouseenter', wake );
+		wake();
+		btn.addEventListener( 'click', function () {
+			wake();
+			buddy.classList.add( 'is-happy' ); clearTimeout( happyT );
+			happyT = setTimeout( function () { buddy.classList.remove( 'is-happy' ); }, 1400 );
+		} );
+		if ( say ) {
+			var talk = new IntersectionObserver( function ( es ) {
+				es.forEach( function ( e ) {
+					var id = e.target.id;
+					if ( ! e.isIntersecting || said[ id ] || ! LINES[ id ] ) { return; }
+					setTimeout( function () {
+						if ( ! buddy.classList.contains( 'is-up' ) || buddy.classList.contains( 'is-sleep' ) ) { return; }
+						said[ id ] = true; say.textContent = LINES[ id ];
+						buddy.classList.add( 'is-saying' ); clearTimeout( sayT );
+						sayT = setTimeout( function () { buddy.classList.remove( 'is-saying' ); }, 3500 );
+					}, 900 );
+				} );
+			}, { rootMargin: '-30% 0px -30% 0px' } );
+			Object.keys( LINES ).forEach( function ( id ) { var el = document.getElementById( id ); if ( el ) { talk.observe( el ); } } );
+		}
 		btn.addEventListener( 'click', function () { toggle( bubble.hidden ); } );
 		bubble.querySelector( 'a' ).addEventListener( 'click', function () { toggle( false ); } );
 		document.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Escape' && ! bubble.hidden ) { toggle( false ); btn.focus(); } } );
-		new IntersectionObserver( function ( es ) { heroGone = ! es[ 0 ].isIntersecting; sync(); } ).observe( hero );
+		new IntersectionObserver( function ( es ) { heroGone = es[ 0 ].intersectionRatio < 0.2; sync(); }, { threshold: [ 0, 0.2, 0.5 ] } ).observe( hero ); // 首屏只剩一點點就出來
 		// 捲到本週甜點（價目表）、訂位區就躲起來，不擋菜單和表單（2026-11-29 使用者：「不要擋到菜單」）
-		if ( menu ) { new IntersectionObserver( function ( es ) { atMenu = es[ 0 ].isIntersecting; sync(); }, { rootMargin: '0px 0px -15% 0px' } ).observe( menu ); }
-		if ( reserve ) { new IntersectionObserver( function ( es ) { atReserve = es[ 0 ].isIntersecting; sync(); }, { rootMargin: '0px 0px -30% 0px' } ).observe( reserve ); }
+		// 只看畫面下方 45%（店長坐的位置）：價目表或訂位表單捲到這個範圍才躲，其他時候都在（2026-11-29 改：原本整個區塊一出現就躲，店長很少露面）
+		var menuList = document.querySelector( '.kuri-menu__cols .wp-block-column:last-child' ) || menu;
+		if ( menuList ) { new IntersectionObserver( function ( es ) { atMenu = es[ 0 ].isIntersecting; sync(); }, { rootMargin: '-55% 0px 0px 0px' } ).observe( menuList ); }
+		var form = document.querySelector( '.kuri-reserve__form' ) || reserve;
+		if ( form ) { new IntersectionObserver( function ( es ) { atReserve = es[ 0 ].isIntersecting; sync(); }, { rootMargin: '-55% 0px 0px 0px' } ).observe( form ); }
 		sync();
 	}
 } )();

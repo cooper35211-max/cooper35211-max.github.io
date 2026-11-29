@@ -331,3 +331,35 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 /* 驗收（2026-11-29）：必填星號 WPCafe 預設 #ef4444 只有 3.76:1 → 深一點的紅；「取消訂位」灰底按鈕跟白底只有 1.14:1 → 加框線 */
 .kuri-reserve__form .wpc-reservation-form-root :is(.text-red-500, .text-destructive, .text-danger) { color: #C42B1C !important; }
 .kuri-reserve__form .wpc-reservation-form-root .wpc-rf-btn--secondary, .kuri-reserve__form .wpc-reservation-form-root .wcf-reservation-cancel-btn { border: 2px solid var(--wp--preset--color--accent-1) !important; background: var(--wp--preset--color--white) !important; color: var(--wp--preset--color--accent-1) !important; }
+
+/* ====================================================================
+   白貓店長（2026-11-29 改版：loosedrawing 坐姿＋SVG 眼睛＋栗子帽）。個性：穩重、親人、待在右下角
+   狀態：平常（偶爾眨眼、慢慢搖尾巴）／is-happy（被點，瞇眼）／is-sleep（閒置 20 秒，閉眼＋zzz）
+   ==================================================================== */
+.kuri-buddy__cat { width: clamp(110px, 10vw, 150px); }
+.kuri-buddy { bottom: 6px; }
+.kuri-buddy.is-up .kuri-buddy__cat { translate: 0 0; } /* 坐姿整隻露出來（原本只有頭，往下藏 8%） */
+.kuri-shopcat { display: block; width: 100%; height: auto; overflow: visible; color: var(--wp--preset--color--contrast); --kuri-nut: var(--wp--preset--color--accent-5); }
+.kuri-shopcat__tail { transform-box: view-box; transform-origin: 290px 600px; }
+.kuri-shopcat__eyes-blink, .kuri-shopcat__eyes-happy, .kuri-shopcat__eyes-sleep, .kuri-shopcat__zzz { opacity: 0; }
+.kuri-buddy.is-happy .kuri-shopcat__eyes-happy, .kuri-buddy.is-sleep .kuri-shopcat__eyes-sleep, .kuri-buddy.is-sleep .kuri-shopcat__zzz { opacity: 1; }
+.kuri-buddy:is(.is-happy, .is-sleep) :is(.kuri-shopcat__eyes-open, .kuri-shopcat__eyes-blink) { opacity: 0 !important; animation: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+	.kuri-shopcat__eyes-open { animation: kuri-cat-eyes 4.5s infinite; }
+	.kuri-shopcat__eyes-blink { animation: kuri-cat-blink 4.5s infinite; }
+	.kuri-shopcat__tail { animation: kuri-tail 3.2s ease-in-out infinite; }
+	.kuri-buddy.is-sleep .kuri-shopcat__tail { animation-duration: 7s; }
+	.kuri-buddy.is-sleep .kuri-shopcat__zzz text { animation: kuri-zzz 2.4s ease-in-out infinite; }
+	.kuri-buddy.is-sleep .kuri-shopcat__zzz text + text { animation-delay: 0.8s; }
+	.kuri-buddy.is-happy .kuri-buddy__cat { animation: kuri-boing 0.6s var(--kuri-bounce); }
+}
+@keyframes kuri-tail { 0%, 100% { rotate: 0deg; } 50% { rotate: 9deg; } }
+@keyframes kuri-zzz { 0%, 100% { opacity: 0.3; translate: 0 6px; } 50% { opacity: 1; translate: 0 -6px; } }
+/* 依目前的區塊自己說一句話（裝飾，報讀器不念；點貓出現的對話框才是給報讀器的） */
+.kuri-buddy__say { position: absolute; right: calc(100% - 8px); bottom: 70%; margin: 0; width: max-content; max-width: 13em; padding: 0.55rem 0.9rem; background: var(--wp--preset--color--white); border: 2px solid var(--wp--preset--color--contrast); border-radius: 16px; font-size: 0.9375rem; line-height: 1.5; color: var(--wp--preset--color--contrast); opacity: 0; translate: 0 6px; transition: opacity 0.3s ease, translate 0.3s ease; pointer-events: none; }
+.kuri-buddy.is-saying .kuri-buddy__say { opacity: 1; translate: 0 0; }
+.kuri-buddy.is-open .kuri-buddy__say, .kuri-buddy.is-sleep .kuri-buddy__say { opacity: 0; }
+@media (max-width: 781px) {
+	.kuri-buddy__cat { width: 92px; }
+	.kuri-buddy__say { display: none; } /* 手機版畫面窄，自動說話會蓋到內容；點店長才出現對話框 */
+}
