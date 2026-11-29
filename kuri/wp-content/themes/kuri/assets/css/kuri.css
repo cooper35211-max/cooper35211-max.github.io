@@ -250,6 +250,11 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 .kuri-cat-svg--orange { --kuri-cat-fill: var(--wp--preset--color--accent-8); }
 .kuri-cat-svg--orange .kuri-cat__stripes { display: inline; }
 .kuri-cat-svg--orange .kuri-cat__hat { display: none; }
+/* 表情：預設是圓點眼（會眨眼）；--happy 笑瞇瞇、--wink 眨一隻眼、--wow 好奇張嘴 */
+.kuri-cat__happy, .kuri-cat__wink, .kuri-cat__wow { display: none; }
+:is(.kuri-cat-svg--happy, .kuri-cat-svg--wink, .kuri-cat-svg--wow) :is(.kuri-cat__eyes, .kuri-cat__blink) { display: none; }
+.kuri-cat-svg--happy .kuri-cat__happy, .kuri-cat-svg--wink .kuri-cat__wink, .kuri-cat-svg--wow .kuri-cat__wow { display: inline; }
+.kuri-cat-svg--wow .kuri-cat__mouth { display: none; }
 .kuri-cat__ear-l, .kuri-cat__ear-r, .kuri-cat__hat { transform-box: fill-box; }
 .kuri-cat__ear-l { transform-origin: 50% 100%; } .kuri-cat__ear-r { transform-origin: 50% 100%; }
 .kuri-cat__hat { transform-origin: 50% 100%; }
@@ -261,19 +266,25 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 @keyframes kuri-cat-eyes { 0%, 92%, 97%, 100% { opacity: 1; } 93%, 96% { opacity: 0; } }
 @keyframes kuri-cat-blink { 0%, 92%, 97%, 100% { opacity: 0; } 93%, 96% { opacity: 1; } }
 
-/* ② 橘貓從畫面側邊探頭（2026-11-29 使用者：「一隻可以在側邊」）：貼著視窗左緣（手機在右緣），捲到該區塊時從邊緣滑出來 */
+/* ② 橘貓從畫面側邊探頭（2026-11-29 使用者：「有時候右邊有時左邊、不同表情、不要太斜」）：
+   貓只歪 20 度，從視窗左緣或右緣探出半個頭；手機版放在區塊上方的留白，不蓋到標題 */
 .kuri-section { position: relative; }
-.kuri-section > .kuri-peek { position: absolute; top: clamp(4rem, 8vw, 6.5rem); left: 0; width: 120px; height: 112px; overflow: hidden; margin: 0 !important; pointer-events: none; z-index: 2; }
-.kuri-peek .kuri-cat-svg { width: 112px; rotate: 90deg; transform-origin: 50% 50%; position: absolute; left: -4px; top: 0; translate: -100% 0; opacity: 0; transition: opacity 0.6s ease; }
+.kuri-section > .kuri-peek { position: absolute; top: clamp(3.5rem, 7vw, 5.5rem); width: 120px; height: 120px; overflow: hidden; margin: 0 !important; pointer-events: none; z-index: 2; }
+.kuri-peek--l { left: 0; }
+.kuri-peek--r { right: 0; }
+.kuri-peek .kuri-cat-svg { position: absolute; top: 10px; width: 112px; opacity: 0; transition: opacity 0.6s ease; }
+.kuri-peek--l .kuri-cat-svg { left: -30px; rotate: 20deg; translate: -110% 0; }
+.kuri-peek--r .kuri-cat-svg { right: -30px; rotate: -20deg; translate: 110% 0; }
 .kuri-peek.is-in .kuri-cat-svg { translate: 0 0; opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
 	.kuri-peek .kuri-cat-svg { transition: translate 0.9s var(--kuri-bounce) 0.2s, opacity 0.3s ease 0.2s; }
 }
 @media (prefers-reduced-motion: reduce) { .kuri-peek .kuri-cat-svg { translate: 0 0; } }
 @media (max-width: 781px) {
-	.kuri-section > .kuri-peek { left: auto; right: 0; top: clamp(4.5rem, 9vw, 8rem); width: 84px; height: 76px; }
-	.kuri-peek .kuri-cat-svg { width: 76px; rotate: -90deg; left: auto; right: -3px; translate: 100% 0; }
-	.kuri-peek.is-in .kuri-cat-svg { translate: 0 0; }
+	.kuri-section > .kuri-peek { top: 4px; width: 86px; height: 78px; }
+	.kuri-peek .kuri-cat-svg { width: 80px; top: 6px; }
+	.kuri-peek--l .kuri-cat-svg { left: -20px; }
+	.kuri-peek--r .kuri-cat-svg { right: -20px; }
 }
 
 /* ① 右下角探頭＋對話框 */
