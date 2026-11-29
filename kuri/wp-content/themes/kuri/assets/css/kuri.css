@@ -356,7 +356,7 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 @keyframes kuri-tail { 0%, 100% { rotate: 0deg; } 50% { rotate: 9deg; } }
 @keyframes kuri-zzz { 0%, 100% { opacity: 0.3; translate: 0 6px; } 50% { opacity: 1; translate: 0 -6px; } }
 /* 依目前的區塊自己說一句話（裝飾，報讀器不念；點貓出現的對話框才是給報讀器的） */
-.kuri-buddy__say { position: absolute; right: calc(100% - 8px); bottom: 70%; margin: 0; width: max-content; max-width: 13em; padding: 0.55rem 0.9rem; background: var(--wp--preset--color--white); border: 2px solid var(--wp--preset--color--contrast); border-radius: 16px; font-size: 0.9375rem; line-height: 1.5; color: var(--wp--preset--color--contrast); opacity: 0; translate: 0 6px; transition: opacity 0.3s ease, translate 0.3s ease; pointer-events: none; }
+.kuri-buddy__say { position: absolute; right: calc(100% - 8px); bottom: 70%; margin: 0; width: max-content; max-width: 15em; padding: 0.55rem 0.9rem; background: var(--wp--preset--color--white); border: 2px solid var(--wp--preset--color--contrast); border-radius: 16px; font-size: 0.9375rem; line-height: 1.5; color: var(--wp--preset--color--contrast); opacity: 0; translate: 0 6px; transition: opacity 0.3s ease, translate 0.3s ease; pointer-events: none; }
 .kuri-buddy.is-saying .kuri-buddy__say { opacity: 1; translate: 0 0; }
 .kuri-buddy.is-open .kuri-buddy__say, .kuri-buddy.is-sleep .kuri-buddy__say { opacity: 0; }
 @media (max-width: 781px) {

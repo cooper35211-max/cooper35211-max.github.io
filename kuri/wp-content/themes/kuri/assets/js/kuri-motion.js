@@ -95,7 +95,7 @@
 		// 店長的個性：被點會開心瞇眼；閒置 20 秒睡著（滑鼠移過去、捲動、按鍵就醒）；捲到不同區塊會說一句話
 		var happyT, idleT, sayT, said = {};
 		var say = buddy.querySelector( '.kuri-buddy__say' );
-		var LINES = { photos: '我是店長，歡迎進來坐坐', about: '今天的和栗蒙布朗很推薦喔', access: '營業到 6 點，週三休息喔', faq: '有問題都可以問我～' }; // 本週甜點、訂位區店長會躲起來，所以不在這裡
+		var LINES = { photos: '我是店長，歡迎進來坐坐喵', about: '今天的和栗蒙布朗很推薦喵', access: '營業到 6 點，週三休息喵', faq: '有問題都可以問我喵～' }; // 本週甜點、訂位區店長會躲起來，所以不在這裡
 		var wake = function () {
 			buddy.classList.remove( 'is-sleep' );
 			clearTimeout( idleT );
