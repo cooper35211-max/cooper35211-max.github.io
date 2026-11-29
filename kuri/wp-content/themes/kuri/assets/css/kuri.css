@@ -279,12 +279,12 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 }
 
 /* 探頭：從視窗左緣探出半個頭，只歪 20 度（2026-11-29 使用者：「太斜了」） */
-.kuri-section > .kuri-peek { position: absolute; top: clamp(3.5rem, 7vw, 5.5rem); width: 120px; height: 120px; overflow: hidden; margin: 0 !important; pointer-events: none; z-index: 2; }
+.kuri-section > .kuri-peek { position: absolute; top: clamp(0.5rem, 1.5vw, 1.25rem); width: 120px; height: 120px; overflow: hidden; margin: 0 !important; pointer-events: none; z-index: 2; }
 .kuri-peek--l { left: 0; }
 .kuri-peek--r { right: 0; }
 .kuri-peek img { position: absolute; top: 14px; width: 112px; height: auto; opacity: 0; transition: opacity 0.6s ease; }
-.kuri-peek--l img { left: -34px; rotate: 20deg; translate: -110% 0; }
-.kuri-peek--r img { right: -34px; rotate: -20deg; translate: 110% 0; }
+.kuri-peek--l img { left: -16px; rotate: 16deg; translate: -110% 0; }
+.kuri-peek--r img { right: -16px; rotate: -16deg; translate: 110% 0; }
 .kuri-peek.is-in img { translate: 0 0; opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
 	.kuri-peek img { transition: translate 0.9s var(--kuri-bounce) 0.2s, opacity 0.3s ease 0.2s; }
@@ -294,8 +294,8 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 	.kuri-peek.is-in.is-shy img { translate: -110% 0; transition: translate 0.2s ease-in; }
 	.kuri-peek--r.is-in.is-shy img { translate: 110% 0; }
 }
-@keyframes kuri-peek-look-l { 0%, 78%, 100% { rotate: 20deg; } 84% { rotate: 6deg; } 90% { rotate: 26deg; } }
-@keyframes kuri-peek-look-r { 0%, 78%, 100% { rotate: -20deg; } 84% { rotate: -6deg; } 90% { rotate: -26deg; } }
+@keyframes kuri-peek-look-l { 0%, 78%, 100% { rotate: 16deg; } 84% { rotate: 4deg; } 90% { rotate: 22deg; } }
+@keyframes kuri-peek-look-r { 0%, 78%, 100% { rotate: -16deg; } 84% { rotate: -4deg; } 90% { rotate: -22deg; } }
 @media (prefers-reduced-motion: reduce) { .kuri-peek img { translate: 0 0; } }
 @media (max-width: 781px) {
 	.kuri-section > .kuri-peek { top: 4px; width: 86px; height: 78px; }
