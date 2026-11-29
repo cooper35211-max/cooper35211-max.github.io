@@ -232,20 +232,21 @@
 			} );
 		}
 
-		// 怕生：滑鼠離貓 90px 內就躲（每格畫面最多檢查一次）
+		// 怕生：滑鼠「移動到」貓 90px 內就躲，躲 2.5 秒一定回來，回來後 4 秒內不會再被嚇
+		// （2026-11-29 使用者回報玩球的貓不見：原本滑鼠停在貓附近、或滑鼠不動只捲動頁面，貓就一直躲著不回來）
 		if ( mouse && ! still ) {
 			var mx = -1e4, my = -1e4, queued = 0;
 			var check = function () {
 				queued = 0;
+				var now = Date.now();
 				shy.forEach( function ( c ) {
+					if ( c.on || now < ( c.calmUntil || 0 ) ) { return; }
 					var r = c.el.getBoundingClientRect();
 					if ( ! r.width || r.bottom < 0 || r.top > innerHeight ) { return; }
-					var dx = Math.max( r.left - mx, 0, mx - r.right ), dy = Math.max( r.top - my, 0, my - r.bottom ), near = dx * dx + dy * dy < 8100;
-					if ( near ) {
-						clearTimeout( c.t ); c.t = 0;
-						if ( ! c.on ) { c.on = true; c.scare(); }
-					} else if ( c.on && ! c.t ) {
-						c.t = setTimeout( function () { c.on = false; c.t = 0; c.calm(); }, 2000 );
+					var dx = Math.max( r.left - mx, 0, mx - r.right ), dy = Math.max( r.top - my, 0, my - r.bottom );
+					if ( dx * dx + dy * dy < 8100 ) {
+						c.on = true; c.scare();
+						setTimeout( function () { c.on = false; c.calmUntil = Date.now() + 4000; c.calm(); }, 2500 );
 					}
 				} );
 			};
