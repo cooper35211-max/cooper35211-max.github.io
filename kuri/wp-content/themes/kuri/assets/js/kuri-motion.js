@@ -75,7 +75,7 @@
 	var SPR = {
 		walk: { n: 14, w: 140, h: 96, face: -1 }, run: { n: 14, w: 127, h: 76, face: -1 }, sit: { n: 16, w: 108, h: 92, face: 0 },
 		jump: { n: 30, w: 175, h: 106, face: 1, once: 1 }, paw: { n: 16, w: 137, h: 74, face: -1 },
-		peek: { n: 24, w: 80, h: 169, intro: 15, face: 0 }, scared: { n: 22, w: 147, h: 101, face: -1, once: 1 }
+		peek: { n: 24, w: 56, h: 118, intro: 15, face: 0 } /* 探頭 2026-12-01 縮小（原本 80px 寬） */, scared: { n: 22, w: 147, h: 101, face: -1, once: 1 }
 	};
 	var wait = function ( ms ) { return new Promise( function ( r ) { setTimeout( r, ms ); } ); };
 	var rnd = function ( a, b ) { return a + Math.random() * ( b - a ); };
@@ -99,6 +99,17 @@
 		s.width = 'calc(var(--cs) * ' + m.w + 'px)'; s.height = 'calc(var(--cs) * ' + m.h + 'px)';
 		face( el, el.fd ); frame( el, still ? ( m.intro ? m.intro - 1 : 0 ) : 0 ); el.acc = 0;
 		return new Promise( function ( r ) { el.done = m.once ? r : null; if ( ! m.once ) { r(); } } );
+	};
+	// 換動作時交叉淡入淡出（2026-12-01 使用者：「本週甜點那隻貓換動作的轉場有點怪」：側面走路一格就變正面坐著，會跳一下）。
+	// 舊的那張留在原地（dx：舊位置減新位置）、維持原本的翻面，0.3 秒淡出；新的同時淡入
+	var swap = function ( el, name, dx, fps ) {
+		if ( still || ! el.anim ) { return play( el, name, fps ); }
+		var g = el.spr.cloneNode( false );
+		g.classList.add( 'kuri-ocat__ghost' ); g.style.left = Math.round( dx || 0 ) + 'px'; g.style.scale = el.classList.contains( 'is-flip' ) ? '-1 1' : '1 1';
+		el.appendChild( g );
+		g.animate( [ { opacity: 1 }, { opacity: 0 } ], { duration: 300, easing: 'ease-out', fill: 'forwards' } ).finished.then( function () { g.remove(); } );
+		el.spr.animate( [ { opacity: 0 }, { opacity: 1 } ], { duration: 300, easing: 'ease-in' } );
+		return play( el, name, fps );
 	};
 	// 所有貓共用一個計時（看得到的才換格）
 	var last = 0;
@@ -183,11 +194,11 @@
 				var from = wx; wx = to;
 				return calm( walker ).then( function () {
 					walker.fd = to > from ? 1 : -1;
-					play( walker, 'walk' ); walker.style.transform = wt( from );
-					return move( walker, wt( from ), wt( to ), Math.abs( to - from ) / 62 * 1000 );
+					swap( walker, 'walk', centerOn( 'sit' ) - from ); walker.style.transform = wt( from );
+					return wait( 260 ).then( function () { return move( walker, wt( from ), wt( to ), Math.abs( to - from ) / 62 * 1000 ); } ); // 等坐姿淡出完才起步
 				} )
 					.then( function () { return calm( walker ); } )
-					.then( function () { play( walker, 'sit' ); walker.style.transform = wt( centerOn( 'sit' ) ); return nap( walker, rnd( 2200, 4200 ) ); } );
+					.then( function () { swap( walker, 'sit', wx - centerOn( 'sit' ) ); walker.style.transform = wt( centerOn( 'sit' ) ); return nap( walker, rnd( 2200, 4200 ) ); } );
 			} );
 		}
 
