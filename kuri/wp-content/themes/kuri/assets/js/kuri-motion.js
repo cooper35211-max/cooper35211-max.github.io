@@ -228,7 +228,10 @@
 			} );
 		}
 
-		// 常見問題：最後一題下方玩球
+		// 常見問題：最後一題下方玩毛線球（2026-12-01 使用者：「玩球太生硬」→ 球跟著前腳動）
+		// 拍球動作（anim-paw 第 0～15 格）裡前腳伸到最前面的是第 0、5、9、13 格：每伸一次，球就被碰到、往前晃一下再回來；
+		// 拍一陣子後，在前腳伸出去那格用力一拍，球滾出去慢慢停下，貓愣一下再跑去追（快追到時放慢）；
+		// 快到邊邊：貓跑過球、在另一邊轉身往回拍（不再原地跳過球）
 		var faq = document.getElementById( 'faq' );
 		if ( faq ) {
 			var floor = document.createElement( 'div' ); floor.className = 'kuri-ocat-floor'; floor.setAttribute( 'aria-hidden', 'true' );
@@ -236,43 +239,52 @@
 			var stage = document.createElement( 'div' ); stage.className = 'kuri-ocat-stage';
 			var player = actor( 'kuri-ocat--ball' ), ball = document.createElement( 'i' );
 			ball.className = 'kuri-ocat__ball';
-			var px = 0, bx = 0, spin = 0;
+			var px = 0, bx = 0, spin = 0, hit = null;
+			var TAPS = { 0: 1, 5: 1, 9: 1, 13: 1 }, TIP = 20 / 499; // 前腳尖在拍球圖裡離貓臉那側的距離（比例）
 			var B = function () { return ball.offsetWidth; };
-			var lim = function () { return floor.clientWidth * 0.78; }; // 右邊留給右下角的白貓店長
+			var lim = function () { return floor.clientWidth * 0.78; }; // 球只滾到左邊 78%，右邊留給右下角的白貓店長
+			var tip = function () { return W( 'paw' ) * TIP; };
 			var tx = function ( x ) { return 'translateX(' + Math.round( x ) + 'px)'; };
 			var bt = function ( x, r ) { return 'translateX(' + Math.round( x ) + 'px) rotate(' + Math.round( r ) + 'deg)'; };
-			var pawAt = function ( x, d ) { return d < 0 ? x - B() * 0.55 : x + W( 'paw' ) - B() * 0.45; }; // 拍球姿勢時球在前腳尖
-			var catAt = function ( b, d ) { return d < 0 ? b + B() * 0.55 : b - W( 'paw' ) + B() * 0.45; };
-			var clampX = function ( x ) { return Math.max( B(), Math.min( x, lim() - W( 'paw' ) - B() ) ); };
+			var pawAt = function ( x, d ) { return d < 0 ? x + tip() - B() / 2 : x + W( 'paw' ) - tip() - B() / 2; }; // 拍球姿勢時球在前腳尖下
+			var catAt = function ( b, d ) { return d < 0 ? b - tip() + B() / 2 : b - W( 'paw' ) + tip() + B() / 2; };
+			var clampX = function ( x ) { return Math.max( 0, Math.min( x, floor.clientWidth - W( 'paw' ) ) ); };
+			var roomOf = function ( d ) { return d > 0 ? lim() - B() - bx : bx - W( 'paw' ); }; // 往左也留一隻貓的寬度，繞到球另一邊才站得下
 			var setPaw = function () { play( player, 'paw' ); player.style.transform = tx( px ); bx = pawAt( px, player.fd ); ball.style.transform = bt( bx, spin ); };
+			player.onFrame = function ( f ) {
+				if ( player.anim !== 'paw' || ! TAPS[ f ] ) { return; }
+				if ( hit ) { var h = hit; hit = null; h(); return; }
+				var k = player.fd * 5 * cs(); // 輕輕碰到：球往前晃一下再回來
+				ball.animate( [ { transform: bt( bx, spin ) }, { transform: bt( bx + k, spin + player.fd * 35 ), offset: 0.35 }, { transform: bt( bx, spin ) } ], { duration: 450, easing: 'ease-out' } );
+			};
 			lifecycle( faq, player, function () {
 				stage.appendChild( player ); stage.appendChild( ball ); floor.appendChild( stage );
-				player.fd = 1; px = B(); setPaw();
+				player.fd = 1; px = 0; setPaw();
 				addEventListener( 'resize', function () { px = clampX( px ); if ( player.anim === 'paw' ) { setPaw(); } } );
 				scareable( player );
 			}, function () {
-				var d = player.fd;
-				var room = d > 0 ? lim() - B() - bx : bx;
-				var turn = Promise.resolve();
-				if ( room < 150 ) { // 快到邊邊：跳過球到另一邊
-					turn = nap( player, 400 ).then( function () {
-						var from = px; d = player.fd; player.fd = -d; px = clampX( catAt( bx, -d ) );
-						play( player, 'run' ); player.style.transform = tx( px );
-						var kf = [ 0, 0.25, 0.5, 0.75, 1 ].map( function ( t ) { return { transform: 'translate(' + Math.round( from + ( px - from ) * t ) + 'px,' + Math.round( -40 * cs() * 4 * t * ( 1 - t ) ) + 'px)' }; } );
-						return player.animate( kf, { duration: 520, easing: 'ease-in-out' } ).finished;
-					} ).then( function () { setPaw(); return nap( player, 700 ); } );
+				var d = player.fd, pre = Promise.resolve();
+				if ( roomOf( d ) < 150 ) { // 跑過球，到另一邊轉身
+					pre = nap( player, 300 ).then( function () {
+						var from = px, to = clampX( catAt( bx, -d ) );
+						play( player, 'run', 14 ); player.style.transform = tx( from );
+						return move( player, tx( from ), tx( to ), Math.max( 450, Math.abs( to - from ) / 200 * 1000 ), 'ease-in-out' ).then( function () { px = to; player.fd = -d; } );
+					} ).then( function () { return calm( player ); } ).then( function () { setPaw(); return nap( player, 500 ); } );
 				}
-				return turn.then( function () { return nap( player, rnd( 900, 1800 ) ); } ).then( function () {
-					d = player.fd; room = d > 0 ? lim() - B() - bx : bx;
-					var dist = Math.max( 40, Math.min( room - 6, rnd( 150, 320 ) ) ), nb = bx + d * dist, ns = spin + d * dist / ( B() / 2 ) * 180 / Math.PI;
-					var roll = move( ball, bt( bx, spin ), bt( nb, ns ), 700 + dist * 2.2, 'cubic-bezier(.2,.7,.3,1)' );
-					bx = nb; spin = ns;
-					return nap( player, 350 ).then( function () { // 愣一下才追
-						var to = clampX( catAt( nb, d ) ), from = px; px = to;
-						play( player, 'run' ); player.style.transform = tx( from );
-						return Promise.all( [ roll, move( player, tx( from ), tx( to ), Math.abs( to - from ) / 210 * 1000 ) ] );
-					} );
-				} ).then( function () { return calm( player ); } ).then( function () { setPaw(); return nap( player, rnd( 600, 1400 ) ); } );
+				return pre.then( function () { return nap( player, rnd( 1600, 3000 ) ); } ) // 先輕輕拍幾下
+					.then( function () { return new Promise( function ( r ) { hit = r; } ); } ) // 等前腳伸出去那一格才用力拍
+					.then( function () {
+						d = player.fd;
+						var dist = Math.max( 40, Math.min( roomOf( d ) - 6, rnd( 160, 320 ) ) ), nb = bx + d * dist, ns = spin + d * dist / ( B() / 2 ) * 180 / Math.PI;
+						var roll = move( ball, bt( bx, spin ), bt( nb, ns ), 600 + dist * 2.4, 'cubic-bezier(.15,.75,.35,1)' );
+						bx = nb; spin = ns;
+						return nap( player, 280 ).then( function () { // 愣一下才追
+							var to = clampX( catAt( nb, d ) ), from = px; px = to;
+							play( player, 'run', 14 ); player.style.transform = tx( from );
+							return Promise.all( [ roll, move( player, tx( from ), tx( to ), Math.max( 500, Math.abs( to - from ) / 230 * 1000 ), 'cubic-bezier(.35,.1,.45,1)' ) ] );
+						} );
+					} )
+					.then( function () { return calm( player ); } ).then( function () { setPaw(); return nap( player, 300 ); } );
 			} );
 		}
 
