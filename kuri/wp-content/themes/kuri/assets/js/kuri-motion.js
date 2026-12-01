@@ -62,178 +62,221 @@
 		}
 	}
 
-	// ---------- 橘貓（2026-11-29 貓咪改版第 2 輪）：好動、好奇、怕生 ----------
-	// 交通：視窗左緣探頭（圖在 pattern 裡）；本週推薦卡片上緣走來走去；關於我們兩張照片之間跳；常見問題下方玩球、追球。
-	// 滑鼠靠近就嚇一跳躲開，離開 2 秒後回來（只在有滑鼠的裝置）。開了「減少動態效果」：貓都在，但不走、不跳、不躲。
-	// 圖片網址從這支程式的網址推（靜態展示版的路徑也對）；區塊快捲到才建立元素、載入圖片，不影響首屏。
+	// ---------- 橘貓（2026-12-01 改用 Gemini 生成的連續動作）：好動、好奇、怕生 ----------
+	// 素材：tools/build-cat-anim.py 把每段 GIF 去背、挑出頭尾接得上的一段，存成橫排連續圖 anim-<動作>.webp，這裡每秒換 10 格。
+	// 交通：從視窗左緣探出來（先播一次探出來，再循環笑著眨眼）；本週推薦卡片上緣走一走、坐下休息；
+	// 關於我們：坐在照片上，每隔幾秒跳到另一張照片；常見問題下方：拍球、球滾走就跑去追，快到邊邊就跳過球轉身。
+	// 怕生（只在有滑鼠的裝置）：滑鼠移到貓旁邊 → 嚇一跳炸毛（坐在照片上的直接跳走、探頭的縮回去），2.5 秒後恢復。
+	// 開了「減少動態效果」：貓都在，停在一格不動、不走、不跳、不躲。區塊快捲到才建立元素、載入圖片，不影響首屏。
 	var CAT = ( ( document.currentScript && document.currentScript.src ) || '' ).replace( /js\/kuri-motion\.js.*$/, 'img/cats/' );
 	var still = matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 	var mouse = matchMedia( '(hover: hover) and (pointer: fine)' ).matches;
+	// 每個動作：n 格、顯示寬高（電腦版 CSS px，手機版乘 --cs）、intro 先播幾格、once 只播一次、face 圖本身朝哪邊（-1 左、1 右、0 正面）
+	var SPR = {
+		walk: { n: 14, w: 140, h: 96, face: -1 }, run: { n: 14, w: 127, h: 76, face: -1 }, sit: { n: 16, w: 108, h: 92, face: 0 },
+		jump: { n: 30, w: 175, h: 106, face: 1, once: 1 }, paw: { n: 16, w: 137, h: 74, face: -1 },
+		peek: { n: 24, w: 80, h: 169, intro: 15, face: 0 }, scared: { n: 22, w: 147, h: 101, face: -1, once: 1 }
+	};
 	var wait = function ( ms ) { return new Promise( function ( r ) { setTimeout( r, ms ); } ); };
 	var rnd = function ( a, b ) { return a + Math.random() * ( b - a ); };
-	var catImg = function ( name, cls ) { var i = new Image(); i.src = CAT + name + '.webp'; i.alt = ''; i.decoding = 'async'; if ( cls ) { i.className = cls; } return i; };
-	var catBox = function ( cls ) { var d = document.createElement( 'div' ); d.className = 'kuri-ocat ' + cls; d.setAttribute( 'aria-hidden', 'true' ); return d; };
-	// 位移用 Web Animations 做，做完把終點寫回 style 再取消動畫（避免最後一格閃一下）
+	var cs = function () { return parseFloat( getComputedStyle( root ).getPropertyValue( '--cs' ) ) || 1; };
+	var W = function ( name ) { return SPR[ name ].w * cs(); };
+	var H = function ( name ) { return SPR[ name ].h * cs(); };
+	var live = [];
+	var actor = function ( cls ) {
+		var el = document.createElement( 'div' ); el.className = 'kuri-ocat ' + cls; el.setAttribute( 'aria-hidden', 'true' );
+		el.spr = document.createElement( 'i' ); el.spr.className = 'kuri-ocat__spr'; el.appendChild( el.spr );
+		el.fd = -1; live.push( el ); return el;
+	};
+	var frame = function ( el, f ) { var m = SPR[ el.anim ]; el.f = f; el.spr.style.backgroundPositionX = ( m.n > 1 ? f / ( m.n - 1 ) * 100 : 0 ) + '%'; };
+	var face = function ( el, dir ) { el.fd = dir; // 不能叫 el.dir：那是 HTML 內建的文字方向屬性，存數字會變空字串
+		 var m = SPR[ el.anim ]; el.classList.toggle( 'is-flip', !! m.face && dir !== m.face ); };
+	// 換動作：once 的動作播完 resolve；循環的動作立刻 resolve
+	var play = function ( el, name, fps ) {
+		var m = SPR[ name ]; el.anim = name; el.fps = fps || 10;
+		var s = el.spr.style;
+		s.backgroundImage = 'url(' + CAT + 'anim-' + name + '.webp)'; s.backgroundSize = ( m.n * 100 ) + '% 100%';
+		s.width = 'calc(var(--cs) * ' + m.w + 'px)'; s.height = 'calc(var(--cs) * ' + m.h + 'px)';
+		face( el, el.fd ); frame( el, still ? ( m.intro ? m.intro - 1 : 0 ) : 0 ); el.acc = 0;
+		return new Promise( function ( r ) { el.done = m.once ? r : null; if ( ! m.once ) { r(); } } );
+	};
+	// 所有貓共用一個計時（看得到的才換格）
+	var last = 0;
+	var tick = function ( t ) {
+		var dt = Math.min( 200, t - ( last || t ) ); last = t;
+		live.forEach( function ( el ) {
+			if ( ! el.anim || ! el.seen || el.hold ) { return; }
+			var m = SPR[ el.anim ]; el.acc += dt;
+			var step = 1000 / el.fps;
+			while ( el.acc >= step ) {
+				el.acc -= step;
+				var f = el.f + 1;
+				if ( f >= m.n ) {
+					if ( m.once ) { f = m.n - 1; if ( el.done ) { var d = el.done; el.done = null; d(); } } else { f = m.intro || 0; }
+				}
+				frame( el, f );
+				if ( el.onFrame ) { el.onFrame( f ); }
+			}
+		} );
+		requestAnimationFrame( tick );
+	};
 	var move = function ( el, from, to, ms, easing ) {
 		var an = el.animate( [ { transform: from }, { transform: to } ], { duration: ms, easing: easing || 'linear', fill: 'forwards' } );
-		return an.finished.then( function () { el.style.transform = to; an.cancel(); } );
+		el.an = an;
+		return an.finished.then( function () { el.style.transform = to; an.cancel(); el.an = null; } );
 	};
-	var shy = []; // 怕生的貓：{ el, scare(), calm() }
-	// 區塊捲到附近才開始動，捲走就停（目前這一步做完才停）
-	var lifecycle = function ( target, build, loop ) {
-		var built = false, seen = false, busy = false;
+	// 被嚇到的時候暫停：等恢復才往下做
+	var calm = function ( el ) { return new Promise( function ( r ) { ( function chk() { if ( el.scared ) { setTimeout( chk, 120 ); } else { r(); } } )(); } ); };
+	var nap = function ( el, ms ) { return wait( ms ).then( function () { return calm( el ); } ); };
+	var shy = [];
+	var scareable = function ( el, back ) { // 嚇一跳炸毛，2.5 秒後換回原本的動作
+		shy.push( { el: el, scare: function () {
+			if ( el.scared || el.busy ) { return; }
+			el.scared = el.anim; if ( el.an ) { el.an.pause(); }
+			play( el, 'scared' );
+		}, calm: function () {
+			if ( ! el.scared ) { return; }
+			var prev = el.scared; el.scared = null; play( el, back ? back() : prev ); if ( el.an ) { el.an.play(); }
+		} } );
+	};
+	var lifecycle = function ( target, el, build, loop ) {
+		var built = false, busy = false;
 		var run = function () {
 			if ( busy || still ) { return; }
 			busy = true;
-			( function step() { if ( ! seen ) { busy = false; return; } loop().then( step ); } )();
+			( function step() { if ( ! el.seen ) { busy = false; return; } loop().then( step ); } )();
 		};
 		new IntersectionObserver( function ( es ) {
-			seen = es[ 0 ].isIntersecting;
-			if ( seen && ! built ) { built = true; build(); setTimeout( run, 900 ); } else if ( seen ) { run(); }
+			el.seen = es[ 0 ].isIntersecting;
+			if ( el.seen && ! built ) { built = true; build(); setTimeout( run, 700 ); } else if ( el.seen ) { run(); }
 		}, { rootMargin: '150px 0px' } ).observe( target );
 	};
 
 	if ( 'IntersectionObserver' in window && Element.prototype.animate ) {
-		// 交通：探頭（is-in 時從左緣滑出來）
-		var peeks = document.querySelectorAll( '.kuri-peek' );
-		var pio = new IntersectionObserver( function ( es ) {
-			es.forEach( function ( e ) { if ( e.isIntersecting ) { e.target.classList.add( 'is-in' ); pio.unobserve( e.target ); } } );
-		}, { rootMargin: '0px 0px -20% 0px' } );
-		peeks.forEach( function ( el ) {
-			pio.observe( el );
-			shy.push( { el: el, scare: function () { el.classList.add( 'is-shy' ); }, calm: function () { el.classList.remove( 'is-shy' ); } } );
-		} );
+		if ( ! still ) { requestAnimationFrame( tick ); }
 
-		// 本週推薦：沿卡片上緣走來走去（避開右上角的蒙布朗小插畫）
+		// 交通：從左緣探出來
+		var peekBox = document.querySelector( '.kuri-peek' );
+		if ( peekBox ) {
+			var peeker = actor( 'kuri-ocat--peek' );
+			peekBox.appendChild( peeker );
+			new IntersectionObserver( function ( es ) {
+				peeker.seen = es[ 0 ].isIntersecting;
+				if ( peeker.seen && ! peeker.anim ) { play( peeker, 'peek' ); peekBox.classList.add( 'is-in' ); }
+			}, { rootMargin: '0px 0px -15% 0px' } ).observe( peekBox );
+			shy.push( { el: peekBox, scare: function () { peekBox.classList.add( 'is-shy' ); }, calm: function () { peekBox.classList.remove( 'is-shy' ); if ( ! still ) { play( peeker, 'peek' ); } } } );
+		}
+
+		// 本週推薦：沿卡片上緣走一走，停下來坐著甩尾巴
 		var pick = document.querySelector( '.kuri-menu__pick' );
 		if ( pick ) {
-			var walker, wx = 8;
-			var wPos = function ( x ) { return 'translateX(' + Math.round( x ) + 'px)'; };
-			var walkTo = function ( x, speed ) {
-				var from = wx; wx = x;
-				walker.classList.toggle( 'is-right', x > from );
-				walker.classList.add( 'is-walking' );
-				return move( walker, wPos( from ), wPos( x ), Math.abs( x - from ) / speed * 1000 ).then( function () { walker.classList.remove( 'is-walking' ); } );
-			};
-			lifecycle( pick, function () {
-				walker = catBox( 'kuri-ocat--walk is-right' ); walker.appendChild( catImg( 'orange-walk' ) );
-				walker.style.transform = wPos( wx ); pick.appendChild( walker );
-				shy.push( { el: walker, scare: function () { walker.classList.add( 'is-shy' ); }, calm: function () { walker.classList.remove( 'is-shy' ); } } );
+			var walker = actor( 'kuri-ocat--walk' ), wx = 8;
+			var wt = function ( x ) { return 'translateX(' + Math.round( x ) + 'px)'; };
+			var centerOn = function ( name ) { return wx + ( W( 'walk' ) - W( name ) ) / 2; }; // 換成坐姿時中心對齊
+			lifecycle( pick, walker, function () {
+				pick.appendChild( walker ); walker.style.transform = wt( wx );
+				play( walker, 'sit' ); walker.style.transform = wt( centerOn( 'sit' ) );
+				scareable( walker );
 			}, function () {
-				var max = Math.max( 20, pick.clientWidth * 0.62 - walker.offsetWidth );
+				var max = Math.max( 20, pick.clientWidth * 0.62 - W( 'walk' ) );
 				var to = wx < max / 2 ? rnd( max * 0.7, max ) : rnd( 8, max * 0.3 );
-				return walkTo( to, rnd( 70, 110 ) ).then( function () { return wait( rnd( 1200, 2600 ) ); } );
+				var from = wx; wx = to;
+				return calm( walker ).then( function () {
+					walker.fd = to > from ? 1 : -1;
+					play( walker, 'walk' ); walker.style.transform = wt( from );
+					return move( walker, wt( from ), wt( to ), Math.abs( to - from ) / 62 * 1000 );
+				} )
+					.then( function () { return calm( walker ); } )
+					.then( function () { play( walker, 'sit' ); walker.style.transform = wt( centerOn( 'sit' ) ); return nap( walker, rnd( 2200, 4200 ) ); } );
 			} );
 		}
 
-		// 關於我們：在兩張照片的上緣之間跳來跳去（照片有歪，貓跟著照片的角度坐）
+		// 關於我們：坐在照片上緣，每隔幾秒跳到另一張（照片有歪，坐的時候跟著照片角度）
 		var vis = document.querySelector( '.kuri-about__visual' );
 		var pa = vis && vis.querySelector( '.kuri-about__photo--a' ), pb = vis && vis.querySelector( '.kuri-about__photo--b' );
 		if ( pa && pb ) {
-			var jumper, onA = true, jumping = false;
+			var jumper = actor( 'kuri-ocat--sit' ), onA = true;
 			var spot = function ( ph, u ) { // 照片上緣某一點（u：-0.5 左端 … 0.5 右端），算進照片的旋轉
 				var deg = parseFloat( getComputedStyle( ph ).rotate ) || 0, t = deg * Math.PI / 180;
 				var cx = ph.offsetLeft + ph.offsetWidth / 2, cy = ph.offsetTop + ph.offsetHeight / 2, dx = u * ph.offsetWidth, dy = -ph.offsetHeight / 2;
 				return { x: cx + dx * Math.cos( t ) - dy * Math.sin( t ), y: cy + dx * Math.sin( t ) + dy * Math.cos( t ), r: deg };
 			};
-			var jPos = function ( p, sx, sy ) {
-				return 'translate(' + Math.round( p.x - jumper.offsetWidth / 2 ) + 'px,' + Math.round( p.y - jumper.offsetHeight + 3 ) + 'px) rotate(' + p.r.toFixed( 1 ) + 'deg) scale(' + ( sx || 1 ) + ',' + ( sy || 1 ) + ')';
-			};
-			var here = function () { return onA ? spot( pa, 0.22 ) : spot( pb, -0.1 ); };
+			var here = function () { return onA ? spot( pa, 0.2 ) : spot( pb, -0.05 ); };
+			var jt = function ( p, name ) { return 'translate(' + Math.round( p.x - W( name ) / 2 ) + 'px,' + Math.round( p.y - H( name ) + 4 ) + 'px) rotate(' + p.r.toFixed( 1 ) + 'deg)'; };
+			var sitDown = function () { play( jumper, 'sit' ); jumper.style.transform = jt( here(), 'sit' ); };
 			var jump = function () {
-				if ( jumping ) { return Promise.resolve(); }
-				jumping = true;
+				if ( jumper.busy ) { return Promise.resolve(); }
+				jumper.busy = true;
 				var p0 = here(); onA = ! onA; var p1 = here();
-				jumper.classList.toggle( 'is-right', p1.x > p0.x ); // 坐姿圖是正面，翻面只影響尾巴方向
-				var h = 50 + Math.abs( p1.x - p0.x ) * 0.25 + Math.max( 0, p0.y - p1.y ) * 0.3, kf = [], n = 16;
-				for ( var i = 0; i <= n; i++ ) {
-					var t = i / n;
-					kf.push( { transform: jPos( { x: p0.x + ( p1.x - p0.x ) * t, y: p0.y + ( p1.y - p0.y ) * t - h * 4 * t * ( 1 - t ), r: p0.r + ( p1.r - p0.r ) * t }, 1 - 0.08 * Math.sin( Math.PI * t ), 1 + 0.1 * Math.sin( Math.PI * t ) ) } );
-				}
-				return move( jumper, jPos( p0 ), jPos( p0, 1.08, 0.82 ), 180, 'ease-out' ) // 蹲低
-					.then( function () {
-						var an = jumper.animate( kf, { duration: 520 + Math.hypot( p1.x - p0.x, p1.y - p0.y ) * 0.6, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'forwards' } );
-						return an.finished.then( function () { jumper.style.transform = jPos( p1, 1.1, 0.85 ); an.cancel(); } );
-					} )
-					.then( function () { return move( jumper, jPos( p1, 1.1, 0.85 ), jPos( p1 ), 260, 'cubic-bezier(.34,1.56,.64,1)' ); } ) // 落地彈一下
-					.then( function () { jumping = false; } );
+				jumper.fd = p1.x > p0.x ? 1 : -1;
+				// 跳躍那段：第 0～9 格蹲低、10～24 格在空中、25～29 格落地；每秒 15 格（2 秒）。位移只在空中那段
+				var dist = Math.hypot( p1.x - p0.x, p1.y - p0.y ), arc = 20 + dist * 0.12;
+				jumper.style.transform = jt( p0, 'jump' );
+				jumper.onFrame = function ( f ) {
+					var t = Math.min( 1, Math.max( 0, ( f - 10 ) / 14 ) ), e = t * t * ( 3 - 2 * t );
+					jumper.style.transform = jt( { x: p0.x + ( p1.x - p0.x ) * e, y: p0.y + ( p1.y - p0.y ) * e - arc * 4 * e * ( 1 - e ), r: p0.r + ( p1.r - p0.r ) * e }, 'jump' );
+				};
+				return play( jumper, 'jump', 15 ).then( function () { jumper.onFrame = null; sitDown(); jumper.busy = false; } );
 			};
-			var placeJumper = function () { if ( jumper && ! jumping ) { jumper.style.transform = jPos( here() ); } };
-			lifecycle( vis, function () {
-				jumper = catBox( 'kuri-ocat--sit' );
-				jumper.appendChild( catImg( 'orange-sit-tail', 'kuri-ocat__tail' ) ); jumper.appendChild( catImg( 'orange-sit-body', 'kuri-ocat__body' ) );
-				vis.appendChild( jumper );
-				var body = jumper.lastChild;
-				if ( body.complete ) { placeJumper(); } else { body.addEventListener( 'load', placeJumper ); }
+			var placeJumper = function () { if ( jumper.anim === 'sit' ) { jumper.style.transform = jt( here(), 'sit' ); } };
+			lifecycle( vis, jumper, function () {
+				vis.appendChild( jumper ); sitDown();
 				addEventListener( 'resize', placeJumper );
-				shy.push( { el: jumper, scare: function () { if ( ! still ) { jump(); } }, calm: function () {} } ); // 怕生：直接跳到另一張照片
+				shy.push( { el: jumper, scare: function () { jump(); }, calm: function () {} } ); // 怕生：直接跳到另一張照片
 			}, function () {
-				return wait( rnd( 3000, 5500 ) ).then( jump );
+				return wait( rnd( 3500, 6000 ) ).then( jump );
 			} );
 		}
 
-		// 常見問題：最後一題下方玩球；拍一下球滾走，換走路的圖追過去；快到邊邊就轉身往回拍
+		// 常見問題：最後一題下方玩球
 		var faq = document.getElementById( 'faq' );
 		if ( faq ) {
-			var floor = document.createElement( 'div' );
-			floor.className = 'kuri-ocat-floor'; floor.setAttribute( 'aria-hidden', 'true' );
+			var floor = document.createElement( 'div' ); floor.className = 'kuri-ocat-floor'; floor.setAttribute( 'aria-hidden', 'true' );
 			faq.appendChild( floor );
-			var player, toy, pose, cx = 0, face = 1, bx = 0, spin = 0;
-			var W = function () { return player.offsetWidth; };
-			var lim = function () { return floor.clientWidth * 0.78; }; // 右邊留給右下角的白貓店長，兩隻不疊在一起
-			var B = function () { return toy.offsetWidth; };
-			var paw = function ( x, f ) { var w = W(); return f < 0 ? x : x + w - B(); }; // 貓在 x、朝 f 時球的位置
-			var catAt = function ( b, f ) { var w = W(); return f < 0 ? b : b - w + B(); };
+			var stage = document.createElement( 'div' ); stage.className = 'kuri-ocat-stage';
+			var player = actor( 'kuri-ocat--ball' ), ball = document.createElement( 'i' );
+			ball.className = 'kuri-ocat__ball';
+			var px = 0, bx = 0, spin = 0;
+			var B = function () { return ball.offsetWidth; };
+			var lim = function () { return floor.clientWidth * 0.78; }; // 右邊留給右下角的白貓店長
 			var tx = function ( x ) { return 'translateX(' + Math.round( x ) + 'px)'; };
 			var bt = function ( x, r ) { return 'translateX(' + Math.round( x ) + 'px) rotate(' + Math.round( r ) + 'deg)'; };
-			var setPose = function () { player.style.transform = tx( cx ); player.classList.toggle( 'is-right', face > 0 ); bx = paw( cx, face ); toy.style.transform = bt( bx, spin ); };
-			lifecycle( faq, function () {
-				var stage = document.createElement( 'div' ); stage.className = 'kuri-ocat-stage';
-				player = catBox( 'kuri-ocat--ball' );
-				pose = catImg( 'orange-ball', 'kuri-ocat__pose' );
-				player.appendChild( pose ); player.appendChild( catImg( 'orange-walk', 'kuri-ocat__chase' ) );
-				toy = catImg( 'orange-ball-toy', 'kuri-ocat__toy' );
-				stage.appendChild( player ); stage.appendChild( toy ); floor.appendChild( stage );
-				cx = 0; face = 1; setPose();
-				addEventListener( 'resize', function () { cx = Math.min( cx, Math.max( 0, floor.clientWidth - W() ) ); setPose(); } );
-				shy.push( { el: player, scare: function () { player.classList.add( 'is-shy' ); }, calm: function () { player.classList.remove( 'is-shy' ); } } );
+			var pawAt = function ( x, d ) { return d < 0 ? x - B() * 0.55 : x + W( 'paw' ) - B() * 0.45; }; // 拍球姿勢時球在前腳尖
+			var catAt = function ( b, d ) { return d < 0 ? b + B() * 0.55 : b - W( 'paw' ) + B() * 0.45; };
+			var clampX = function ( x ) { return Math.max( B(), Math.min( x, lim() - W( 'paw' ) - B() ) ); };
+			var setPaw = function () { play( player, 'paw' ); player.style.transform = tx( px ); bx = pawAt( px, player.fd ); ball.style.transform = bt( bx, spin ); };
+			lifecycle( faq, player, function () {
+				stage.appendChild( player ); stage.appendChild( ball ); floor.appendChild( stage );
+				player.fd = 1; px = B(); setPaw();
+				addEventListener( 'resize', function () { px = clampX( px ); if ( player.anim === 'paw' ) { setPaw(); } } );
+				scareable( player );
 			}, function () {
-				var maxB = lim() - B();
-				var room = face > 0 ? maxB - bx : bx;
+				var d = player.fd;
+				var room = d > 0 ? lim() - B() - bx : bx;
 				var turn = Promise.resolve();
-				if ( room < 140 ) { // 快到邊邊：轉身
-					turn = wait( 500 ).then( function () { // 跳過球到另一邊
-						var from = cx; face = -face; cx = Math.max( 0, Math.min( catAt( bx, face ), lim() - W() ) );
-						player.classList.toggle( 'is-right', face > 0 );
-						var kf = [ 0, 0.25, 0.5, 0.75, 1 ].map( function ( t ) { return { transform: 'translate(' + Math.round( from + ( cx - from ) * t ) + 'px,' + Math.round( -36 * 4 * t * ( 1 - t ) ) + 'px)' }; } );
-						player.style.transform = tx( cx ); // 動畫結束那一格就停在終點
-						return player.animate( kf, { duration: 460, easing: 'ease-in-out' } ).finished.then( function () { setPose(); return wait( 600 ); } );
-					} );
+				if ( room < 150 ) { // 快到邊邊：跳過球到另一邊
+					turn = nap( player, 400 ).then( function () {
+						var from = px; d = player.fd; player.fd = -d; px = clampX( catAt( bx, -d ) );
+						play( player, 'run' ); player.style.transform = tx( px );
+						var kf = [ 0, 0.25, 0.5, 0.75, 1 ].map( function ( t ) { return { transform: 'translate(' + Math.round( from + ( px - from ) * t ) + 'px,' + Math.round( -40 * cs() * 4 * t * ( 1 - t ) ) + 'px)' }; } );
+						return player.animate( kf, { duration: 520, easing: 'ease-in-out' } ).finished;
+					} ).then( function () { setPaw(); return nap( player, 700 ); } );
 				}
-				return turn.then( function () {
-					room = face > 0 ? maxB - bx : bx;
-					var d = Math.min( room - 4, rnd( 140, 300 ) ), nb = bx + face * d, ns = spin + face * d / ( B() / 2 ) * 180 / Math.PI;
-					pose.animate( [ { rotate: '0deg' }, { rotate: ( face > 0 ? 7 : -7 ) + 'deg', translate: ( face * 4 ) + 'px 0' }, { rotate: '0deg' } ], { duration: 420, easing: 'ease-in-out' } ); // 拍球
-					return wait( 200 ).then( function () {
-						var roll = move( toy, bt( bx, spin ), bt( nb, ns ), 700 + d * 2, 'cubic-bezier(.2,.7,.3,1)' );
-						bx = nb; spin = ns;
-						return wait( 450 ).then( function () { // 愣一下才追
-							var to = Math.max( 0, Math.min( catAt( nb, face ), lim() - W() ) );
-							player.classList.add( 'is-chasing' );
-							var run = move( player, tx( cx ), tx( to ), Math.abs( to - cx ) / 190 * 1000 );
-							cx = to;
-							return Promise.all( [ roll, run ] );
-						} );
+				return turn.then( function () { return nap( player, rnd( 900, 1800 ) ); } ).then( function () {
+					d = player.fd; room = d > 0 ? lim() - B() - bx : bx;
+					var dist = Math.max( 40, Math.min( room - 6, rnd( 150, 320 ) ) ), nb = bx + d * dist, ns = spin + d * dist / ( B() / 2 ) * 180 / Math.PI;
+					var roll = move( ball, bt( bx, spin ), bt( nb, ns ), 700 + dist * 2.2, 'cubic-bezier(.2,.7,.3,1)' );
+					bx = nb; spin = ns;
+					return nap( player, 350 ).then( function () { // 愣一下才追
+						var to = clampX( catAt( nb, d ) ), from = px; px = to;
+						play( player, 'run' ); player.style.transform = tx( from );
+						return Promise.all( [ roll, move( player, tx( from ), tx( to ), Math.abs( to - from ) / 210 * 1000 ) ] );
 					} );
-				} ).then( function () {
-					player.classList.remove( 'is-chasing' ); setPose();
-					return wait( rnd( 900, 2200 ) );
-				} );
+				} ).then( function () { return calm( player ); } ).then( function () { setPaw(); return nap( player, rnd( 600, 1400 ) ); } );
 			} );
 		}
 
-		// 怕生：滑鼠「移動到」貓 90px 內就躲，躲 2.5 秒一定回來，回來後 4 秒內不會再被嚇
-		// （2026-11-29 使用者回報玩球的貓不見：原本滑鼠停在貓附近、或滑鼠不動只捲動頁面，貓就一直躲著不回來）
+		// 怕生：滑鼠「移動到」貓 90px 內就被嚇到，2.5 秒一定恢復，之後 4 秒內不會再被嚇
 		if ( mouse && ! still ) {
 			var mx = -1e4, my = -1e4, queued = 0;
 			var check = function () {
@@ -252,8 +295,6 @@
 			};
 			addEventListener( 'pointermove', function ( e ) { mx = e.clientX; my = e.clientY; if ( ! queued ) { queued = requestAnimationFrame( check ); } }, { passive: true } );
 		}
-	} else {
-		Array.prototype.forEach.call( document.querySelectorAll( '.kuri-peek' ), function ( el ) { el.classList.add( 'is-in' ); } );
 	}
 
 	var buddy = document.querySelector( '.kuri-buddy' );
