@@ -87,18 +87,29 @@
 	var live = [];
 	var actor = function ( cls ) {
 		var el = document.createElement( 'div' ); el.className = 'kuri-ocat ' + cls; el.setAttribute( 'aria-hidden', 'true' );
-		el.spr = document.createElement( 'i' ); el.spr.className = 'kuri-ocat__spr'; el.appendChild( el.spr );
-		el.fd = -1; live.push( el ); return el;
+		el.layers = {}; el.fd = -1; live.push( el ); return el;
 	};
+	// 每個動作一層、各自固定一張連續圖，換動作只切換哪一層顯示（2026-12-03 使用者：「怎麼有時候會一閃一閃的」：
+	// 原本換動作是改同一個元素的背景圖，瀏覽器偶爾來不及準備新圖，那一格會空白）。區塊快捲到時先把這隻貓會用到的圖都疊好
+	var layer = function ( el, name ) {
+		if ( ! el.layers[ name ] ) {
+			var m = SPR[ name ], i = document.createElement( 'i' ), s = i.style;
+			i.className = 'kuri-ocat__spr';
+			s.backgroundImage = 'url(' + CAT + 'anim-' + name + '.webp)'; s.backgroundSize = ( m.n * 100 ) + '% 100%';
+			s.width = 'calc(var(--cs) * ' + m.w + 'px)'; s.height = 'calc(var(--cs) * ' + m.h + 'px)';
+			el.appendChild( i ); el.layers[ name ] = i;
+		}
+		return el.layers[ name ];
+	};
+	var preload = function ( el, names ) { names.forEach( function ( n ) { layer( el, n ); } ); };
 	var frame = function ( el, f ) { var m = SPR[ el.anim ]; el.f = f; var d = el.rev ? m.n - 1 - f : f; el.spr.style.backgroundPositionX = ( m.n > 1 ? d / ( m.n - 1 ) * 100 : 0 ) + '%'; };
 	var face = function ( el, dir ) { el.fd = dir; // 不能叫 el.dir：那是 HTML 內建的文字方向屬性，存數字會變空字串
 		 var m = SPR[ el.anim ]; el.classList.toggle( 'is-flip', !! m.face && dir !== m.face ); };
 	// 換動作：once 的動作播完 resolve；循環的動作立刻 resolve
 	var play = function ( el, name, fps, rev ) { // rev：倒著播（過渡動作反方向用）
 		var m = SPR[ name ]; el.anim = name; el.fps = fps || 10; el.rev = !! rev;
-		var s = el.spr.style;
-		s.backgroundImage = 'url(' + CAT + 'anim-' + name + '.webp)'; s.backgroundSize = ( m.n * 100 ) + '% 100%';
-		s.width = 'calc(var(--cs) * ' + m.w + 'px)'; s.height = 'calc(var(--cs) * ' + m.h + 'px)';
+		var next = layer( el, name );
+		if ( el.spr !== next ) { if ( el.spr ) { el.spr.classList.remove( 'is-on' ); } next.classList.add( 'is-on' ); el.spr = next; }
 		face( el, el.fd ); frame( el, still ? ( m.intro ? m.intro - 1 : 0 ) : 0 ); el.acc = 0;
 		return new Promise( function ( r ) { el.done = m.once ? r : null; if ( ! m.once ) { r(); } } );
 	};
@@ -176,7 +187,7 @@
 			var wt = function ( x ) { return 'translateX(' + Math.round( x ) + 'px)'; };
 			var centerOn = function ( name, x ) { return ( x === undefined ? wx : x ) + ( W( 'walk' ) - W( name ) ) / 2; }; // 坐姿、過渡跟走路圖中心對齊（x：走路圖的位置，預設目前位置）
 			lifecycle( pick, walker, function () {
-				pick.appendChild( walker ); walker.style.transform = wt( wx );
+				pick.appendChild( walker ); walker.style.transform = wt( wx ); preload( walker, [ 'sit', 'walk2sit', 'walk', 'scared' ] );
 				play( walker, 'sit' ); walker.style.transform = wt( centerOn( 'sit' ) );
 				scareable( walker );
 			}, function () {
@@ -227,7 +238,7 @@
 			};
 			var placeJumper = function () { if ( jumper.anim === 'sit' ) { jumper.style.transform = jt( here(), 'sit' ); } };
 			lifecycle( vis, jumper, function () {
-				vis.appendChild( jumper ); sitDown();
+				vis.appendChild( jumper ); preload( jumper, [ 'sit', 'jump' ] ); sitDown();
 				addEventListener( 'resize', placeJumper );
 				shy.push( { el: jumper, scare: function () { jump(); }, calm: function () {} } ); // 怕生：直接跳到另一張照片
 			}, function () {
@@ -269,7 +280,7 @@
 				ball.animate( [ { transform: bt( bx, spin ) }, { transform: bt( bx + k, spin + player.fd * 35 ), offset: 0.35 }, { transform: bt( bx, spin ) } ], { duration: 450, easing: 'ease-out' } );
 			};
 			lifecycle( faq, player, function () {
-				stage.appendChild( player ); stage.appendChild( ball ); floor.appendChild( stage );
+				stage.appendChild( player ); stage.appendChild( ball ); floor.appendChild( stage ); preload( player, [ 'paw', 'run2paw', 'run', 'scared' ] );
 				player.fd = 1; px = 0; setPaw();
 				addEventListener( 'resize', function () { px = clampX( px ); if ( player.anim === 'paw' ) { setPaw(); } } );
 				scareable( player );

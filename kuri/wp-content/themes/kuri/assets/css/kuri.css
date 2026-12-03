@@ -248,6 +248,7 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 .kuri-section { position: relative; }
 .kuri-ocat { position: absolute; z-index: 3; pointer-events: none; line-height: 0; }
 .kuri-ocat__spr { display: block; background-repeat: no-repeat; background-position: 0 0; }
+.kuri-ocat__spr:not(.is-on) { position: absolute; left: 0; bottom: 0; visibility: hidden; } /* 其他動作的圖先疊著、不顯示（換動作時不用重新載圖） */
 .kuri-ocat.is-flip .kuri-ocat__spr { scale: -1 1; }
 /* 本週推薦卡片上緣 */
 .kuri-ocat--walk { left: 0; bottom: calc(100% - 3px); }
