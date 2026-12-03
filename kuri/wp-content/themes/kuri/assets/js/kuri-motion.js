@@ -220,7 +220,15 @@
 				return { x: cx + dx * Math.cos( t ) - dy * Math.sin( t ), y: cy + dx * Math.sin( t ) + dy * Math.cos( t ), r: deg };
 			};
 			var here = function () { return onA ? spot( pa, 0.2 ) : spot( pb, -0.05 ); };
-			var jt = function ( p, name ) { return 'translate(' + Math.round( p.x - W( name ) / 2 ) + 'px,' + Math.round( p.y - H( name ) + 4 ) + 'px) rotate(' + p.r.toFixed( 1 ) + 'deg)'; };
+			// o：跳躍圖裡貓身體中心偏離畫面中心多少、腳底離畫面底多遠（顯示 px，圖朝右時）。換成坐姿時以身體中心、腳底對齊，
+			// 不然落地換圖那一刻會抖一下（2026-12-03 使用者：「橘貓跳躍完後怎麼抖一下」：落地那格的貓偏右 13.5px、腳低 2.7px）
+			var SIT_GAP = 4.1, JO = { s: { x: -7.8, g: 3.1 }, e: { x: 13.5, g: 1.4 } };
+			var jt = function ( p, name, o ) {
+				var dx = 0, dy = 0;
+				if ( o ) { dx = o.x * ( jumper.fd === 1 ? 1 : -1 ) * cs(); dy = ( o.g - SIT_GAP ) * cs(); }
+				return 'translate(' + Math.round( p.x - W( name ) / 2 - dx ) + 'px,' + Math.round( p.y - H( name ) + 4 + dy ) + 'px) rotate(' + p.r.toFixed( 1 ) + 'deg)';
+			};
+			var JOt = function ( t ) { return { x: JO.s.x + ( JO.e.x - JO.s.x ) * t, g: JO.s.g + ( JO.e.g - JO.s.g ) * t }; };
 			var sitDown = function () { play( jumper, 'sit' ); jumper.style.transform = jt( here(), 'sit' ); };
 			var jump = function () {
 				if ( jumper.busy ) { return Promise.resolve(); }
@@ -229,17 +237,17 @@
 				jumper.fd = p1.x > p0.x ? 1 : -1;
 				// 跳躍那段：第 0～9 格蹲低、10～24 格在空中、25～29 格落地；每秒 15 格（2 秒）。位移只在空中那段
 				var dist = Math.hypot( p1.x - p0.x, p1.y - p0.y ), arc = 36 + dist * 0.22 + Math.max( 0, p0.y - p1.y ) * 0.4;
-				jumper.style.transform = jt( p0, 'jump' );
+				jumper.style.transform = jt( p0, 'jump', JO.s );
 				// 重力感（2026-12-03 使用者：「跳躍多點重力感」）：空中那段用真的拋物線（水平等速、垂直 y＝拋物線，時間線性），
 				// 每個畫面都更新（不再跟著每秒 15 格一跳一跳）；起跳拉長一下、落地壓扁再彈回
 				var flight = null, P = function ( t ) { return { x: p0.x + ( p1.x - p0.x ) * t, y: p0.y + ( p1.y - p0.y ) * t - arc * 4 * t * ( 1 - t ), r: p0.r + ( p1.r - p0.r ) * t }; };
 				jumper.onFrame = function ( f ) {
 					if ( f === 10 && ! flight ) {
 						jumper.animate( [ { scale: '0.9 1.12' }, { scale: '1 1' } ], { duration: 220, easing: 'ease-out' } );
-						var kf = []; for ( var k = 0; k <= 24; k++ ) { kf.push( { transform: jt( P( k / 24 ), 'jump' ) } ); }
+						var kf = []; for ( var k = 0; k <= 24; k++ ) { kf.push( { transform: jt( P( k / 24 ), 'jump', JOt( k / 24 ) ) } ); }
 						flight = jumper.animate( kf, { duration: 14 / 15 * 1000, easing: 'linear', fill: 'forwards' } );
 						flight.finished.then( function () {
-							jumper.style.transform = jt( P( 1 ), 'jump' ); flight.cancel();
+							jumper.style.transform = jt( P( 1 ), 'jump', JO.e ); flight.cancel();
 							jumper.animate( [ { scale: '1.14 0.84' }, { scale: '0.96 1.05', offset: 0.55 }, { scale: '1 1' } ], { duration: 320, easing: 'ease-out' } );
 						} );
 					}
