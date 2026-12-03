@@ -363,11 +363,11 @@
 			clearTimeout( idleT );
 			idleT = setTimeout( function () { if ( bubble.hidden ) { buddy.classList.add( 'is-sleep' ); } }, 20000 );
 		};
-		// 店長的動作（2026-12-03 換成生成的連續圖）：平常＝甩尾巴、眨眼一輪後停一下；被點＝開心瞇眼播一次；睡著＝打瞌睡後慢慢點頭。
+		// 店長的動作（2026-12-03 換成生成的連續圖）：平常＝甩尾巴、眨眼一輪後停一下，大約三輪有一輪改成抓癢（抓 3 下）；被點＝開心瞇眼播一次；睡著＝打瞌睡後慢慢點頭。
 		// 看 buddy 的 is-happy／is-sleep 換動作；開了「減少動態效果」只換成那個動作的一格，不播
 		var shop = buddy.querySelector( '.kuri-shopcat' );
 		if ( shop ) {
-			var SL = {}, SN = { idle: 6, happy: 5, sleep: 3 }, sCur = 'idle', sGen = 0;
+			var SL = {}, SN = { idle: 6, happy: 5, sleep: 3, scratch: 5 }, sCur = 'idle', sGen = 0;
 			shop.querySelectorAll( '.kuri-shopcat__spr' ).forEach( function ( i ) { SL[ i.getAttribute( 'data-a' ) ] = i; } );
 			var sShow = function ( a, i ) {
 				if ( a !== sCur ) { SL[ sCur ].classList.remove( 'is-on' ); SL[ a ].classList.add( 'is-on' ); sCur = a; }
@@ -375,12 +375,16 @@
 			};
 			var sRun = function () {
 				var a = buddy.classList.contains( 'is-happy' ) ? 'happy' : ( buddy.classList.contains( 'is-sleep' ) ? 'sleep' : 'idle' );
-				var g = ++sGen, i = 0;
+				var g = ++sGen, i = 0, scr = false, SCR = [ 1, 2, 3, 2, 3, 2, 3, 4, 0 ];
 				if ( still ) { sShow( a, a === 'sleep' ? 1 : ( a === 'happy' ? 2 : 0 ) ); return; }
 				( function step() {
 					if ( g !== sGen ) { return; }
 					var ms;
-					if ( a === 'idle' ) { sShow( a, i ); ms = 170; i++; if ( i >= SN.idle ) { i = 0; ms = 1600 + Math.random() * 2600; } }
+					if ( a === 'idle' && scr ) { // 抓癢：歪頭抬腳 → 來回抓 3 下 → 放下 → 回到坐姿
+						sShow( 'scratch', SCR[ i ] ); ms = 140; i++;
+						if ( i >= SCR.length ) { scr = false; i = 0; sShow( 'idle', 0 ); ms = 1600 + Math.random() * 2600; }
+					}
+					else if ( a === 'idle' ) { sShow( a, i ); ms = 170; i++; if ( i >= SN.idle ) { i = 0; ms = 1600 + Math.random() * 2600; scr = Math.random() < 0.33; } }
 					else if ( a === 'happy' ) { sShow( a, Math.min( i, SN.happy - 1 ) ); ms = 130; i++; if ( i > SN.happy + 3 ) { return; } }
 					else { sShow( a, i === 0 ? 0 : 1 + ( i % 2 ) ); ms = i === 0 ? 700 : 950; i++; }
 					setTimeout( step, ms );
