@@ -363,6 +363,35 @@
 			clearTimeout( idleT );
 			idleT = setTimeout( function () { if ( bubble.hidden ) { buddy.classList.add( 'is-sleep' ); } }, 20000 );
 		};
+		// 店長的動作（2026-12-03 換成生成的連續圖）：平常＝甩尾巴、眨眼一輪後停一下；被點＝開心瞇眼播一次；睡著＝打瞌睡後慢慢點頭。
+		// 看 buddy 的 is-happy／is-sleep 換動作；開了「減少動態效果」只換成那個動作的一格，不播
+		var shop = buddy.querySelector( '.kuri-shopcat' );
+		if ( shop ) {
+			var SL = {}, SN = { idle: 6, happy: 5, sleep: 3 }, sCur = 'idle', sGen = 0;
+			shop.querySelectorAll( '.kuri-shopcat__spr' ).forEach( function ( i ) { SL[ i.getAttribute( 'data-a' ) ] = i; } );
+			var sShow = function ( a, i ) {
+				if ( a !== sCur ) { SL[ sCur ].classList.remove( 'is-on' ); SL[ a ].classList.add( 'is-on' ); sCur = a; }
+				SL[ a ].style.backgroundPositionX = ( i / ( SN[ a ] - 1 ) * 100 ) + '%';
+			};
+			var sRun = function () {
+				var a = buddy.classList.contains( 'is-happy' ) ? 'happy' : ( buddy.classList.contains( 'is-sleep' ) ? 'sleep' : 'idle' );
+				var g = ++sGen, i = 0;
+				if ( still ) { sShow( a, a === 'sleep' ? 1 : ( a === 'happy' ? 2 : 0 ) ); return; }
+				( function step() {
+					if ( g !== sGen ) { return; }
+					var ms;
+					if ( a === 'idle' ) { sShow( a, i ); ms = 170; i++; if ( i >= SN.idle ) { i = 0; ms = 1600 + Math.random() * 2600; } }
+					else if ( a === 'happy' ) { sShow( a, Math.min( i, SN.happy - 1 ) ); ms = 130; i++; if ( i > SN.happy + 3 ) { return; } }
+					else { sShow( a, i === 0 ? 0 : 1 + ( i % 2 ) ); ms = i === 0 ? 700 : 950; i++; }
+					setTimeout( step, ms );
+				} )();
+			};
+			new MutationObserver( function () {
+				var a = buddy.classList.contains( 'is-happy' ) ? 'happy' : ( buddy.classList.contains( 'is-sleep' ) ? 'sleep' : 'idle' );
+				if ( a !== shop.state ) { shop.state = a; sRun(); }
+			} ).observe( buddy, { attributes: true, attributeFilter: [ 'class' ] } );
+			shop.state = 'idle'; sRun();
+		}
 		[ 'scroll', 'mousemove', 'keydown', 'touchstart' ].forEach( function ( ev ) { addEventListener( ev, wake, { passive: true } ); } );
 		btn.addEventListener( 'mouseenter', wake );
 		wake();
