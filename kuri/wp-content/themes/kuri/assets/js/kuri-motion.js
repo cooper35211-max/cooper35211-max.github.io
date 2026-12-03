@@ -78,7 +78,8 @@
 		peek: { n: 24, w: 56, h: 118, intro: 15, face: 0 } /* 探頭 2026-12-01 縮小（原本 80px 寬） */, scared: { n: 22, w: 147, h: 101, face: -1, once: 1 },
 		// 過渡（2026-12-03 用 sprite-motion 技能以 GPT Image 補生）：走路→停下→轉身→坐下、追球→煞車→趴低；倒著播就是反方向
 		walk2sit: { n: 5, w: 122, h: 90, face: -1, once: 1 }, run2paw: { n: 4, w: 139, h: 81, face: -1, once: 1 },
-		land2sit: { n: 3, w: 126, h: 90, face: 1, once: 1 } // 跳躍落地後坐起來（2026-12-03 補）
+		land2sit: { n: 3, w: 126, h: 90, face: 1, once: 1 },
+		land: { n: 3, w: 129, h: 82, face: 1, once: 1 } // 跳躍落地後坐起來、落地緩衝（2026-12-03 補）
 	};
 	var wait = function ( ms ) { return new Promise( function ( r ) { setTimeout( r, ms ); } ); };
 	var rnd = function ( a, b ) { return a + Math.random() * ( b - a ); };
@@ -245,7 +246,10 @@
 				var dist = Math.hypot( p1.x - p0.x, p1.y - p0.y ), arc = 24 + dist * 0.18 + Math.max( 0, p0.y - p1.y ) * 0.4;
 				var P = function ( t ) { return { x: p0.x + ( p1.x - p0.x ) * t, y: p0.y + ( p1.y - p0.y ) * t - arc * 4 * t * ( 1 - t ), r: p0.r + ( p1.r - p0.r ) * t }; };
 				var flyMs = ( F1 - F0 ) / JFPS * 1000, t0 = 0, raf = 0;
-				var place = function ( t, f ) { jumper.style.transform = jt( P( t ), 'jump', { x: JX[ f ], g: f < F0 ? JG[ f ] : ( f >= F1 ? 1.4 : 1.7 + ( 1.4 - 1.7 ) * t ) } ); };
+				// LEAD：著地時前腳要剛好踩在之後站穩的位置（落地緩衝那組圖前腳在身體中心前 38px，跳躍圖第 20 格前腳在 64.1px），
+				// 所以空中逐步把身體往後補 26.1px，著地後身體再往前移到前腳上方（後腳落地），前腳不動
+				var LEAD = 26.1;
+				var place = function ( t, f ) { jumper.style.transform = jt( P( t ), 'jump', { x: JX[ f ] + ( f >= F0 ? LEAD * t : 0 ), g: f < F0 ? JG[ f ] : ( f >= F1 ? 1.4 : 1.7 + ( 1.4 - 1.7 ) * t ) } ); };
 				var fly = function ( now ) {
 					var t = Math.min( 1, ( now - t0 ) / flyMs );
 					place( t, jumper.f );
@@ -255,19 +259,27 @@
 				jumper.onFrame = function ( f ) {
 					if ( f < F0 ) { place( 0, f ); return; }
 					if ( f === F0 && ! t0 ) { t0 = performance.now(); jumper.animate( [ { scale: '0.92 1.1' }, { scale: '1 1' } ], { duration: 200, easing: 'ease-out' } ); raf = requestAnimationFrame( fly ); return; }
-					if ( f === F1 ) { cancelAnimationFrame( raf ); place( 1, f ); jumper.animate( [ { scale: '1.14 0.84' }, { scale: '0.96 1.05', offset: 0.55 }, { scale: '1 1' } ], { duration: 320, easing: 'ease-out' } ); return; }
-					if ( f > F1 ) { place( 1, f ); }
+					if ( f === F1 ) { cancelAnimationFrame( raf ); place( 1, f ); if ( landed ) { var r = landed; landed = null; r(); } }
 				};
 				// 落地後坐起來：3 格過渡（側面趴低 → 斜側身 → 正面坐好），每格補回圖內偏移（身體中心、腳底），接到坐姿不會跳
-				var LO = [ 11.0, 7.4, 3.0 ], landPos = function ( f ) { jumper.style.transform = jt( here(), 'land2sit', { x: LO[ f ] || 0, g: 2.0 } ); };
-				return play( jumper, 'jump', JFPS ).then( function () {
-					cancelAnimationFrame( raf ); jumper.onFrame = landPos; landPos( 0 );
+				// 2026-12-03 使用者：「落地還是往前突進一段」→ 原本跳躍圖第 21～29 格裡貓著地後還往前衝；改成第 20 格著地就換成補生的
+				// 「落地緩衝」3 格（前腳不動、後腳落下、身體下沉再站穩），再接「坐起來」3 格。每格都以身體中心、腳底對齊
+				var LD = [ 7.5, 9.2, 10.2 ], LO = [ 11.0, 7.4, 3.0 ], landed = null;
+				var landPos = function ( f ) { jumper.style.transform = jt( here(), 'land', { x: LD[ f ] || 0, g: 2.0 } ); };
+				var sitPos = function ( f ) { jumper.style.transform = jt( here(), 'land2sit', { x: LO[ f ] || 0, g: 2.0 } ); };
+				var touch = new Promise( function ( r ) { landed = r; } );
+				play( jumper, 'jump', JFPS );
+				return touch.then( function () {
+					jumper.onFrame = landPos; landPos( 0 );
+					return play( jumper, 'land', 9 );
+				} ).then( function () {
+					jumper.onFrame = sitPos; sitPos( 0 );
 					return play( jumper, 'land2sit', 8 );
 				} ).then( function () { jumper.onFrame = null; sitDown(); jumper.busy = false; } );
 			};
 			var placeJumper = function () { if ( jumper.anim === 'sit' ) { jumper.style.transform = jt( here(), 'sit' ); } };
 			lifecycle( vis, jumper, function () {
-				vis.appendChild( jumper ); preload( jumper, [ 'sit', 'jump', 'land2sit' ] ); sitDown();
+				vis.appendChild( jumper ); preload( jumper, [ 'sit', 'jump', 'land', 'land2sit' ] ); sitDown();
 				addEventListener( 'resize', placeJumper );
 				shy.push( { el: jumper, scare: function () { jump(); }, calm: function () {} } ); // 怕生：直接跳到另一張照片
 			}, function () {
