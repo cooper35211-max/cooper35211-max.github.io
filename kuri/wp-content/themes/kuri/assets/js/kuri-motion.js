@@ -75,7 +75,9 @@
 	var SPR = {
 		walk: { n: 14, w: 140, h: 96, face: -1 }, run: { n: 14, w: 127, h: 76, face: -1 }, sit: { n: 16, w: 108, h: 92, face: 0 },
 		jump: { n: 30, w: 175, h: 106, face: 1, once: 1 }, paw: { n: 16, w: 137, h: 74, face: -1 },
-		peek: { n: 24, w: 56, h: 118, intro: 15, face: 0 } /* 探頭 2026-12-01 縮小（原本 80px 寬） */, scared: { n: 22, w: 147, h: 101, face: -1, once: 1 }
+		peek: { n: 24, w: 56, h: 118, intro: 15, face: 0 } /* 探頭 2026-12-01 縮小（原本 80px 寬） */, scared: { n: 22, w: 147, h: 101, face: -1, once: 1 },
+		// 過渡（2026-12-03 用 sprite-motion 技能以 GPT Image 補生）：走路→停下→轉身→坐下、追球→煞車→趴低；倒著播就是反方向
+		walk2sit: { n: 5, w: 122, h: 90, face: -1, once: 1 }, run2paw: { n: 4, w: 139, h: 81, face: -1, once: 1 }
 	};
 	var wait = function ( ms ) { return new Promise( function ( r ) { setTimeout( r, ms ); } ); };
 	var rnd = function ( a, b ) { return a + Math.random() * ( b - a ); };
@@ -88,28 +90,17 @@
 		el.spr = document.createElement( 'i' ); el.spr.className = 'kuri-ocat__spr'; el.appendChild( el.spr );
 		el.fd = -1; live.push( el ); return el;
 	};
-	var frame = function ( el, f ) { var m = SPR[ el.anim ]; el.f = f; el.spr.style.backgroundPositionX = ( m.n > 1 ? f / ( m.n - 1 ) * 100 : 0 ) + '%'; };
+	var frame = function ( el, f ) { var m = SPR[ el.anim ]; el.f = f; var d = el.rev ? m.n - 1 - f : f; el.spr.style.backgroundPositionX = ( m.n > 1 ? d / ( m.n - 1 ) * 100 : 0 ) + '%'; };
 	var face = function ( el, dir ) { el.fd = dir; // 不能叫 el.dir：那是 HTML 內建的文字方向屬性，存數字會變空字串
 		 var m = SPR[ el.anim ]; el.classList.toggle( 'is-flip', !! m.face && dir !== m.face ); };
 	// 換動作：once 的動作播完 resolve；循環的動作立刻 resolve
-	var play = function ( el, name, fps ) {
-		var m = SPR[ name ]; el.anim = name; el.fps = fps || 10;
+	var play = function ( el, name, fps, rev ) { // rev：倒著播（過渡動作反方向用）
+		var m = SPR[ name ]; el.anim = name; el.fps = fps || 10; el.rev = !! rev;
 		var s = el.spr.style;
 		s.backgroundImage = 'url(' + CAT + 'anim-' + name + '.webp)'; s.backgroundSize = ( m.n * 100 ) + '% 100%';
 		s.width = 'calc(var(--cs) * ' + m.w + 'px)'; s.height = 'calc(var(--cs) * ' + m.h + 'px)';
 		face( el, el.fd ); frame( el, still ? ( m.intro ? m.intro - 1 : 0 ) : 0 ); el.acc = 0;
 		return new Promise( function ( r ) { el.done = m.once ? r : null; if ( ! m.once ) { r(); } } );
-	};
-	// 換動作時交叉淡入淡出（2026-12-01 使用者：「本週甜點那隻貓換動作的轉場有點怪」：側面走路一格就變正面坐著，會跳一下）。
-	// 舊的那張留在原地（dx：舊位置減新位置）、維持原本的翻面，0.3 秒淡出；新的同時淡入
-	var swap = function ( el, name, dx, fps ) {
-		if ( still || ! el.anim ) { return play( el, name, fps ); }
-		var g = el.spr.cloneNode( false );
-		g.classList.add( 'kuri-ocat__ghost' ); g.style.left = Math.round( dx || 0 ) + 'px'; g.style.scale = el.classList.contains( 'is-flip' ) ? '-1 1' : '1 1';
-		el.appendChild( g );
-		g.animate( [ { opacity: 1 }, { opacity: 0 } ], { duration: 300, easing: 'ease-out', fill: 'forwards' } ).finished.then( function () { g.remove(); } );
-		el.spr.animate( [ { opacity: 0 }, { opacity: 1 } ], { duration: 300, easing: 'ease-in' } );
-		return play( el, name, fps );
 	};
 	// 所有貓共用一個計時（看得到的才換格）
 	var last = 0;
@@ -142,7 +133,7 @@
 	var shy = [];
 	var scareable = function ( el, back ) { // 嚇一跳炸毛，2.5 秒後換回原本的動作
 		shy.push( { el: el, scare: function () {
-			if ( el.scared || el.busy ) { return; }
+			if ( el.scared || el.busy || SPR[ el.anim ].once ) { return; } // 過渡動作播到一半不嚇（不然播完的通知會被蓋掉，貓會卡住）
 			el.scared = el.anim; if ( el.an ) { el.an.pause(); }
 			play( el, 'scared' );
 		}, calm: function () {
@@ -178,12 +169,12 @@
 			shy.push( { el: peekBox, scare: function () { peekBox.classList.add( 'is-shy' ); }, calm: function () { peekBox.classList.remove( 'is-shy' ); if ( ! still ) { play( peeker, 'peek' ); } } } );
 		}
 
-		// 本週推薦：沿卡片上緣走一走，停下來坐著甩尾巴
+		// 本週推薦：沿卡片上緣走一走，停下來坐著甩尾巴（2026-12-03 中間補了站起來／坐下的過渡動作）
 		var pick = document.querySelector( '.kuri-menu__pick' );
 		if ( pick ) {
 			var walker = actor( 'kuri-ocat--walk' ), wx = 8;
 			var wt = function ( x ) { return 'translateX(' + Math.round( x ) + 'px)'; };
-			var centerOn = function ( name ) { return wx + ( W( 'walk' ) - W( name ) ) / 2; }; // 換成坐姿時中心對齊
+			var centerOn = function ( name, x ) { return ( x === undefined ? wx : x ) + ( W( 'walk' ) - W( name ) ) / 2; }; // 坐姿、過渡跟走路圖中心對齊（x：走路圖的位置，預設目前位置）
 			lifecycle( pick, walker, function () {
 				pick.appendChild( walker ); walker.style.transform = wt( wx );
 				play( walker, 'sit' ); walker.style.transform = wt( centerOn( 'sit' ) );
@@ -192,13 +183,18 @@
 				var max = Math.max( 20, pick.clientWidth * 0.62 - W( 'walk' ) );
 				var to = wx < max / 2 ? rnd( max * 0.7, max ) : rnd( 8, max * 0.3 );
 				var from = wx; wx = to;
+				// 站起來（坐下的過渡倒著播）→ 走 → 停下坐好（過渡正著播）；過渡和坐姿都以走路圖的中心對齊
 				return calm( walker ).then( function () {
 					walker.fd = to > from ? 1 : -1;
-					swap( walker, 'walk', centerOn( 'sit' ) - from ); walker.style.transform = wt( from );
-					return wait( 260 ).then( function () { return move( walker, wt( from ), wt( to ), Math.abs( to - from ) / 62 * 1000 ); } ); // 等坐姿淡出完才起步
+					walker.style.transform = wt( centerOn( 'walk2sit', from ) );
+					return play( walker, 'walk2sit', 8, true );
+				} ).then( function () {
+					play( walker, 'walk' ); walker.style.transform = wt( from );
+					return move( walker, wt( from ), wt( to ), Math.abs( to - from ) / 62 * 1000 );
 				} )
 					.then( function () { return calm( walker ); } )
-					.then( function () { swap( walker, 'sit', wx - centerOn( 'sit' ) ); walker.style.transform = wt( centerOn( 'sit' ) ); return nap( walker, rnd( 2200, 4200 ) ); } );
+					.then( function () { walker.style.transform = wt( centerOn( 'walk2sit' ) ); return play( walker, 'walk2sit', 8 ); } )
+					.then( function () { play( walker, 'sit' ); walker.style.transform = wt( centerOn( 'sit' ) ); return nap( walker, rnd( 2200, 4200 ) ); } );
 			} );
 		}
 
@@ -262,6 +258,10 @@
 			var clampX = function ( x ) { return Math.max( 0, Math.min( x, floor.clientWidth - W( 'paw' ) ) ); };
 			var roomOf = function ( d ) { return d > 0 ? lim() - B() - bx : bx - W( 'paw' ); }; // 往左也留一隻貓的寬度，繞到球另一邊才站得下
 			var setPaw = function () { play( player, 'paw' ); player.style.transform = tx( px ); bx = pawAt( px, player.fd ); ball.style.transform = bt( bx, spin ); };
+			// 過渡（2026-12-03）：從趴著拍球起身開跑＝「追球→趴低」倒著播；追到球＝正著播。都以拍球圖的中心對齊
+			var tAt = function ( x ) { return tx( x + ( W( 'paw' ) - W( 'run2paw' ) ) / 2 ); };
+			var getUp = function ( x ) { player.style.transform = tAt( x ); return play( player, 'run2paw', 12, true ); };
+			var settle = function ( x ) { player.style.transform = tAt( x ); return play( player, 'run2paw', 10 ); };
 			player.onFrame = function ( f ) {
 				if ( player.anim !== 'paw' || ! TAPS[ f ] ) { return; }
 				if ( hit ) { var h = hit; hit = null; h(); return; }
@@ -276,11 +276,13 @@
 			}, function () {
 				var d = player.fd, pre = Promise.resolve();
 				if ( roomOf( d ) < 150 ) { // 跑過球，到另一邊轉身
-					pre = nap( player, 300 ).then( function () {
-						var from = px, to = clampX( catAt( bx, -d ) );
-						play( player, 'run', 14 ); player.style.transform = tx( from );
-						return move( player, tx( from ), tx( to ), Math.max( 450, Math.abs( to - from ) / 200 * 1000 ), 'ease-in-out' ).then( function () { px = to; player.fd = -d; } );
-					} ).then( function () { return calm( player ); } ).then( function () { setPaw(); return nap( player, 500 ); } );
+					var from0 = px, to0 = clampX( catAt( bx, -d ) );
+					pre = nap( player, 300 ).then( function () { return getUp( from0 ); } ).then( function () {
+						play( player, 'run', 14 ); player.style.transform = tx( from0 );
+						return move( player, tx( from0 ), tx( to0 ), Math.max( 450, Math.abs( to0 - from0 ) / 200 * 1000 ), 'ease-in-out' );
+					} ).then( function () { return calm( player ); } )
+						.then( function () { px = to0; return settle( px ); } )
+						.then( function () { player.fd = -d; setPaw(); return nap( player, 500 ); } );
 				}
 				return pre.then( function () { return nap( player, rnd( 1600, 3000 ) ); } ) // 先輕輕拍幾下
 					.then( function () { return new Promise( function ( r ) { hit = r; } ); } ) // 等前腳伸出去那一格才用力拍
@@ -289,13 +291,14 @@
 						var dist = Math.max( 40, Math.min( roomOf( d ) - 6, rnd( 160, 320 ) ) ), nb = bx + d * dist, ns = spin + d * dist / ( B() / 2 ) * 180 / Math.PI;
 						var roll = move( ball, bt( bx, spin ), bt( nb, ns ), 600 + dist * 2.4, 'cubic-bezier(.15,.75,.35,1)' );
 						bx = nb; spin = ns;
-						return nap( player, 280 ).then( function () { // 愣一下才追
-							var to = clampX( catAt( nb, d ) ), from = px; px = to;
+						var to = clampX( catAt( nb, d ) ), from = px; px = to;
+						var chase = nap( player, 200 ).then( function () { return getUp( from ); } ).then( function () { // 愣一下、起身才追
 							play( player, 'run', 14 ); player.style.transform = tx( from );
-							return Promise.all( [ roll, move( player, tx( from ), tx( to ), Math.max( 500, Math.abs( to - from ) / 230 * 1000 ), 'cubic-bezier(.35,.1,.45,1)' ) ] );
+							return move( player, tx( from ), tx( to ), Math.max( 500, Math.abs( to - from ) / 230 * 1000 ), 'cubic-bezier(.35,.1,.45,1)' );
 						} );
+						return Promise.all( [ roll, chase ] );
 					} )
-					.then( function () { return calm( player ); } ).then( function () { setPaw(); return nap( player, 300 ); } );
+					.then( function () { return calm( player ); } ).then( function () { return settle( px ); } ).then( function () { setPaw(); return nap( player, 300 ); } );
 			} );
 		}
 
