@@ -228,11 +228,21 @@
 				var p0 = here(); onA = ! onA; var p1 = here();
 				jumper.fd = p1.x > p0.x ? 1 : -1;
 				// 跳躍那段：第 0～9 格蹲低、10～24 格在空中、25～29 格落地；每秒 15 格（2 秒）。位移只在空中那段
-				var dist = Math.hypot( p1.x - p0.x, p1.y - p0.y ), arc = 20 + dist * 0.12;
+				var dist = Math.hypot( p1.x - p0.x, p1.y - p0.y ), arc = 36 + dist * 0.22 + Math.max( 0, p0.y - p1.y ) * 0.4;
 				jumper.style.transform = jt( p0, 'jump' );
+				// 重力感（2026-12-03 使用者：「跳躍多點重力感」）：空中那段用真的拋物線（水平等速、垂直 y＝拋物線，時間線性），
+				// 每個畫面都更新（不再跟著每秒 15 格一跳一跳）；起跳拉長一下、落地壓扁再彈回
+				var flight = null, P = function ( t ) { return { x: p0.x + ( p1.x - p0.x ) * t, y: p0.y + ( p1.y - p0.y ) * t - arc * 4 * t * ( 1 - t ), r: p0.r + ( p1.r - p0.r ) * t }; };
 				jumper.onFrame = function ( f ) {
-					var t = Math.min( 1, Math.max( 0, ( f - 10 ) / 14 ) ), e = t * t * ( 3 - 2 * t );
-					jumper.style.transform = jt( { x: p0.x + ( p1.x - p0.x ) * e, y: p0.y + ( p1.y - p0.y ) * e - arc * 4 * e * ( 1 - e ), r: p0.r + ( p1.r - p0.r ) * e }, 'jump' );
+					if ( f === 10 && ! flight ) {
+						jumper.animate( [ { scale: '0.9 1.12' }, { scale: '1 1' } ], { duration: 220, easing: 'ease-out' } );
+						var kf = []; for ( var k = 0; k <= 24; k++ ) { kf.push( { transform: jt( P( k / 24 ), 'jump' ) } ); }
+						flight = jumper.animate( kf, { duration: 14 / 15 * 1000, easing: 'linear', fill: 'forwards' } );
+						flight.finished.then( function () {
+							jumper.style.transform = jt( P( 1 ), 'jump' ); flight.cancel();
+							jumper.animate( [ { scale: '1.14 0.84' }, { scale: '0.96 1.05', offset: 0.55 }, { scale: '1 1' } ], { duration: 320, easing: 'ease-out' } );
+						} );
+					}
 				};
 				return play( jumper, 'jump', 15 ).then( function () { jumper.onFrame = null; sitDown(); jumper.busy = false; } );
 			};
@@ -344,7 +354,7 @@
 		var menu = document.getElementById( 'menu' );
 		buddy.hidden = false;
 		var sync = function () {
-			var show = heroGone && ! atReserve && ! atMenu;
+			var show = true; // 2026-12-03 使用者：「白貓可以長住在右下角」→ 不再因為首屏、本週甜點、訂位表單躲起來（原本：heroGone && ! atReserve && ! atMenu）
 			buddy.classList.toggle( 'is-up', show ); if ( ! show ) { buddy.classList.remove( 'is-saying' ); }
 			btn.tabIndex = show ? 0 : -1;
 			if ( ! show ) { toggle( false ); }
@@ -363,11 +373,11 @@
 			clearTimeout( idleT );
 			idleT = setTimeout( function () { if ( bubble.hidden ) { buddy.classList.add( 'is-sleep' ); } }, 20000 );
 		};
-		// 店長的動作（2026-12-03 換成生成的連續圖）：平常＝甩尾巴、眨眼一輪後停一下，大約三輪有一輪改成抓癢（抓 3 下）；被點＝開心瞇眼播一次；睡著＝打瞌睡後慢慢點頭。
+		// 店長的動作（2026-12-03 換成生成的連續圖）：平常＝甩尾巴、眨眼一輪後停一下，之後六成機會穿插抓癢／打哈欠／洗臉其中一個；被點＝開心瞇眼播一次；睡著＝打瞌睡後慢慢點頭。
 		// 看 buddy 的 is-happy／is-sleep 換動作；開了「減少動態效果」只換成那個動作的一格，不播
 		var shop = buddy.querySelector( '.kuri-shopcat' );
 		if ( shop ) {
-			var SL = {}, SN = { idle: 6, happy: 5, sleep: 3, scratch: 5 }, sCur = 'idle', sGen = 0;
+			var SL = {}, SN = { idle: 6, happy: 5, sleep: 3, scratch: 5, yawn: 4, wash: 4 }, sCur = 'idle', sGen = 0;
 			shop.querySelectorAll( '.kuri-shopcat__spr' ).forEach( function ( i ) { SL[ i.getAttribute( 'data-a' ) ] = i; } );
 			var sShow = function ( a, i ) {
 				if ( a !== sCur ) { SL[ sCur ].classList.remove( 'is-on' ); SL[ a ].classList.add( 'is-on' ); sCur = a; }
@@ -375,16 +385,18 @@
 			};
 			var sRun = function () {
 				var a = buddy.classList.contains( 'is-happy' ) ? 'happy' : ( buddy.classList.contains( 'is-sleep' ) ? 'sleep' : 'idle' );
-				var g = ++sGen, i = 0, scr = false, SCR = [ 1, 2, 3, 2, 3, 2, 3, 4, 0 ];
+				// 待機時穿插的小動作：抓癢（來回抓 3 下）、打哈欠伸懶腰、舔爪洗臉。[動作, 播放順序, 每格毫秒]
+				var EXTRA = [ [ 'scratch', [ 1, 2, 3, 2, 3, 2, 3, 4, 0 ], 140 ], [ 'yawn', [ 1, 2, 2, 2, 2, 3, 3, 0 ], 190 ], [ 'wash', [ 1, 2, 1, 2, 1, 3, 2, 3, 0 ], 170 ] ];
+				var g = ++sGen, i = 0, scr = null;
 				if ( still ) { sShow( a, a === 'sleep' ? 1 : ( a === 'happy' ? 2 : 0 ) ); return; }
 				( function step() {
 					if ( g !== sGen ) { return; }
 					var ms;
-					if ( a === 'idle' && scr ) { // 抓癢：歪頭抬腳 → 來回抓 3 下 → 放下 → 回到坐姿
-						sShow( 'scratch', SCR[ i ] ); ms = 140; i++;
-						if ( i >= SCR.length ) { scr = false; i = 0; sShow( 'idle', 0 ); ms = 1600 + Math.random() * 2600; }
+					if ( a === 'idle' && scr ) {
+						sShow( scr[ 0 ], scr[ 1 ][ i ] ); ms = scr[ 2 ]; i++;
+						if ( i >= scr[ 1 ].length ) { scr = null; i = 0; sShow( 'idle', 0 ); ms = 1600 + Math.random() * 2600; }
 					}
-					else if ( a === 'idle' ) { sShow( a, i ); ms = 170; i++; if ( i >= SN.idle ) { i = 0; ms = 1600 + Math.random() * 2600; scr = Math.random() < 0.33; } }
+					else if ( a === 'idle' ) { sShow( a, i ); ms = 170; i++; if ( i >= SN.idle ) { i = 0; ms = 1400 + Math.random() * 2200; scr = Math.random() < 0.6 ? EXTRA[ Math.floor( Math.random() * EXTRA.length ) ] : null; } }
 					else if ( a === 'happy' ) { sShow( a, Math.min( i, SN.happy - 1 ) ); ms = 130; i++; if ( i > SN.happy + 3 ) { return; } }
 					else { sShow( a, i === 0 ? 0 : 1 + ( i % 2 ) ); ms = i === 0 ? 700 : 950; i++; }
 					setTimeout( step, ms );

@@ -12,11 +12,25 @@
 
 	// ---------- 延後載入 WPCafe（inc/wpcafe-lazy.php 把它的腳本改成 type="text/plain"）----------
 	var started = false;
+	// 2026-12-03 使用者：「表單好像會很久才跑出來」（模擬一般網路，捲到訂位區後約 5.4 秒）。原因：腳本一支執行完才下載下一支，
+	// WPCafe 執行後又再一支一支去抓表單用的分塊。改成：一開始就用 preload 同時下載全部腳本和表單會用到的分塊（執行順序不變），
+	// 而且訪客第一次捲動或點擊就開始載（不用等捲到訂位區附近）；Lighthouse 不會捲動，所以不影響首屏分數
+	var CHUNKS = ['1213.20d34a70', 'common-83637d9b.b65853d1', 'common-1a8fd494.4a1389e2', 'common-ef8a24ff.b629ad98', 'common-d1e7a7dc.5023b75a', 'common-a6e3c14d.fe2119ec', 'common-7ae94da2.6438db68', 'common-a349378c.abab9fbe', 'common-f413f2d5.18777c3f', 'common-947bf6d1.4f6ff594', 'common-1648e2f5.2817336b', 'common-6a3b8705.3613aa96', 'common-9a8b795a.ec698a10', '3592.0f54d8f8', '1826.6c635a17', '9013.2ea9b5c6']; // 跟 tools/build-static.sh 複製的分塊同一份清單（WPCafe 3.1.0）
+	var preload = function ( href ) {
+		if ( ! href || document.querySelector( 'link[rel=preload][href="' + href + '"]' ) ) { return; }
+		var l = document.createElement( 'link' ); l.rel = 'preload'; l.as = 'script'; l.href = href; document.head.appendChild( l );
+	};
 	function loadWpcafe() {
 		if ( started ) { return; }
 		started = true;
 		document.querySelectorAll( 'link[data-kuri-lazy-css]' ).forEach( function ( l ) { l.href = l.dataset.href; } );
 		var list = Array.prototype.slice.call( document.querySelectorAll( 'script[data-kuri-lazy]' ) );
+		list.forEach( function ( s ) { preload( s.dataset.src ); } );
+		var main = list.filter( function ( s ) { return s.dataset.src && s.dataset.src.indexOf( '/wp-cafe/' ) > -1; } )[ 0 ];
+		if ( main ) {
+			var base = main.dataset.src.slice( 0, main.dataset.src.indexOf( '/wp-cafe/' ) + 9 ) + 'assets/build/chunks/js/';
+			CHUNKS.forEach( function ( c ) { preload( base + c + '.js' ); } );
+		}
 		( function next() {
 			var old = list.shift();
 			if ( ! old ) { return; }
@@ -42,6 +56,7 @@
 		var lio = new IntersectionObserver( function ( es ) { if ( es[ 0 ].isIntersecting ) { lio.disconnect(); loadWpcafe(); } }, { rootMargin: '1200px 0px' } );
 		lio.observe( root );
 		document.addEventListener( 'click', function ( e ) { var a = e.target.closest && e.target.closest( 'a[href$="#reserve"]' ); if ( a ) { loadWpcafe(); } } );
+		[ 'scroll', 'pointerdown', 'touchstart', 'keydown' ].forEach( function ( ev ) { addEventListener( ev, loadWpcafe, { once: true, passive: true } ); } );
 	}
 	if ( ! window.MutationObserver ) { return; }
 	var MONTHS = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };

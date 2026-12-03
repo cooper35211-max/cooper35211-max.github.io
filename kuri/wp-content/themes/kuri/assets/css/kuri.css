@@ -327,13 +327,15 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 .kuri-buddy { bottom: 6px; }
 .kuri-buddy.is-up .kuri-buddy__cat { translate: 0 0; } /* 坐姿整隻露出來 */
 /* 2026-12-03 新的白貓店長：三個動作各一層連續圖，JS 換格、切換顯示哪一層（換層不用重新載圖，不會閃） */
-.kuri-shopcat { display: block; position: relative; width: 100%; aspect-ratio: 109 / 174; color: var(--wp--preset--color--contrast); }
+.kuri-shopcat { display: block; position: relative; width: 100%; aspect-ratio: 109 / 176; color: var(--wp--preset--color--contrast); }
 .kuri-shopcat__spr { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 0 0; visibility: hidden; }
 .kuri-shopcat__spr.is-on { visibility: visible; }
 .kuri-shopcat__spr.is-idle { background-image: url("../img/cats/anim-white-idle.webp"); background-size: 600% 100%; }
 .kuri-shopcat__spr.is-happy { background-image: url("../img/cats/anim-white-happy.webp"); background-size: 500% 100%; }
 .kuri-shopcat__spr.is-sleep { background-image: url("../img/cats/anim-white-sleep.webp"); background-size: 300% 100%; }
 .kuri-shopcat__spr.is-scratch { background-image: url("../img/cats/anim-white-scratch.webp"); background-size: 500% 100%; }
+.kuri-shopcat__spr.is-yawn { background-image: url("../img/cats/anim-white-yawn.webp"); background-size: 400% 100%; }
+.kuri-shopcat__spr.is-wash { background-image: url("../img/cats/anim-white-wash.webp"); background-size: 400% 100%; }
 .kuri-shopcat__zzz { position: absolute; right: -4%; top: 4%; font-weight: 600; line-height: 1; opacity: 0; transition: opacity 0.4s ease; }
 .kuri-shopcat__zzz b { display: inline-block; font-size: 1.15rem; }
 .kuri-shopcat__zzz b + b { font-size: 0.85rem; vertical-align: top; }
