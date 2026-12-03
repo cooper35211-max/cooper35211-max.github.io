@@ -222,7 +222,8 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 .kuri-menu__pick > .kuri-menu__pick-deco { position: absolute; width: clamp(90px, 10vw, 130px); height: auto; right: -14px; top: -28px; rotate: 8deg; pointer-events: none; }
 .kuri-menu__thumbs { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center; }
 .kuri-menu__thumbs img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 4px solid var(--wp--preset--color--white); box-shadow: 0 0 0 2px var(--wp--preset--color--accent-6); }
-.kuri-menu__thumbs span { display: block; margin-top: 0.5rem; font-size: var(--wp--preset--font-size--small); }
+.kuri-menu__thumbs > figure { margin: 0; }
+.kuri-menu__thumbs figcaption { margin: 0.5rem 0 0; font-size: var(--wp--preset--font-size--small); }
 
 /* C 關於我們：拱門插畫左上、右下各疊一張照片 */
 .kuri-about__visual { position: relative; padding: 2.5rem 2.5rem 3rem 3rem; }
