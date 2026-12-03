@@ -221,42 +221,47 @@
 				return { x: cx + dx * Math.cos( t ) - dy * Math.sin( t ), y: cy + dx * Math.sin( t ) + dy * Math.cos( t ), r: deg };
 			};
 			var here = function () { return onA ? spot( pa, 0.2 ) : spot( pb, -0.05 ); };
-			// o：跳躍圖裡貓身體中心偏離畫面中心多少、腳底離畫面底多遠（顯示 px，圖朝右時）。換成坐姿時以身體中心、腳底對齊，
-			// 不然落地換圖那一刻會抖一下（2026-12-03 使用者：「橘貓跳躍完後怎麼抖一下」：落地那格的貓偏右 13.5px、腳低 2.7px）
-			var SIT_GAP = 4.1, JO = { s: { x: -7.8, g: 3.1 }, e: { x: 13.5, g: 1.4 } };
+			// o：圖裡貓身體中心偏離畫面中心多少、腳底離畫面底多遠（顯示 px，圖朝右時）。換圖時以身體中心、腳底對齊，
+			// 不然換圖那一刻會抖（2026-12-03 使用者：「橘貓跳躍完後怎麼抖一下」）
+			var SIT_GAP = 4.1;
 			var jt = function ( p, name, o ) {
 				var dx = 0, dy = 0;
 				if ( o ) { dx = o.x * ( jumper.fd === 1 ? 1 : -1 ) * cs(); dy = ( o.g - SIT_GAP ) * cs(); }
 				return 'translate(' + Math.round( p.x - W( name ) / 2 - dx ) + 'px,' + Math.round( p.y - H( name ) + 4 + dy ) + 'px) rotate(' + p.r.toFixed( 1 ) + 'deg)';
 			};
-			var JOt = function ( t ) { return { x: JO.s.x + ( JO.e.x - JO.s.x ) * t, g: JO.s.g + ( JO.e.g - JO.s.g ) * t }; };
+			// 跳躍圖逐格量出來的貓身體中心（JX）與腳底離地（JG）。圖裡的貓第 13～19 格離地、第 20 格落地，自己會往前伸展約 17px
+			var JX = [ -7.8, -6.4, -4.8, -1.4, 0.1, 1.4, 2, 0.9, -1.1, -2.7, -2.8, -2.9, -1.1, 3.9, 5.6, 6.9, 6.7, 7.9, 11.1, 12.8, 14.9, 12.8, 12.6, 13.2, 12, 11.1, 9.6, 10.5, 12.6, 13.5 ];
+			var JG = [ 3.1, 3.1, 2.1, 2.1, 2.1, 2.1, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7, 2.1 ], F0 = 12, F1 = 20, JFPS = 12;
 			var sitDown = function () { play( jumper, 'sit' ); jumper.style.transform = jt( here(), 'sit' ); };
 			var jump = function () {
 				if ( jumper.busy ) { return Promise.resolve(); }
 				jumper.busy = true;
 				var p0 = here(); onA = ! onA; var p1 = here();
 				jumper.fd = p1.x > p0.x ? 1 : -1;
-				// 跳躍那段：第 0～9 格蹲低、10～24 格在空中、25～29 格落地；每秒 15 格（2 秒）。位移只在空中那段
-				var dist = Math.hypot( p1.x - p0.x, p1.y - p0.y ), arc = 36 + dist * 0.22 + Math.max( 0, p0.y - p1.y ) * 0.4;
-				jumper.style.transform = jt( p0, 'jump', JO.s );
-				// 重力感（2026-12-03 使用者：「跳躍多點重力感」）：空中那段用真的拋物線（水平等速、垂直 y＝拋物線，時間線性），
-				// 每個畫面都更新（不再跟著每秒 15 格一跳一跳）；起跳拉長一下、落地壓扁再彈回
-				var flight = null, P = function ( t ) { return { x: p0.x + ( p1.x - p0.x ) * t, y: p0.y + ( p1.y - p0.y ) * t - arc * 4 * t * ( 1 - t ), r: p0.r + ( p1.r - p0.r ) * t }; };
+				// 跳躍那段：第 0～11 格蹲低、12～20 格在空中（跟圖裡貓真的離地、落地的格數對齊）、21～29 格落地後穩住；每秒 12 格。
+				// 2026-12-03 使用者：「落地還是往前突進了一段」：原本程式讓貓飛到第 24 格，但圖裡第 20 格就落地了，腳著地還被往前推；
+				// 另外逐格扣掉圖裡貓自己的前後位移（JX），前進只來自程式的拋物線
+				// 重力感：空中用真的拋物線（水平等速、垂直拋物線、時間線性），每個畫面更新；起跳拉長一下、落地壓扁再彈回
+				var dist = Math.hypot( p1.x - p0.x, p1.y - p0.y ), arc = 24 + dist * 0.18 + Math.max( 0, p0.y - p1.y ) * 0.4;
+				var P = function ( t ) { return { x: p0.x + ( p1.x - p0.x ) * t, y: p0.y + ( p1.y - p0.y ) * t - arc * 4 * t * ( 1 - t ), r: p0.r + ( p1.r - p0.r ) * t }; };
+				var flyMs = ( F1 - F0 ) / JFPS * 1000, t0 = 0, raf = 0;
+				var place = function ( t, f ) { jumper.style.transform = jt( P( t ), 'jump', { x: JX[ f ], g: f < F0 ? JG[ f ] : ( f >= F1 ? 1.4 : 1.7 + ( 1.4 - 1.7 ) * t ) } ); };
+				var fly = function ( now ) {
+					var t = Math.min( 1, ( now - t0 ) / flyMs );
+					place( t, jumper.f );
+					if ( t < 1 ) { raf = requestAnimationFrame( fly ); }
+				};
+				place( 0, 0 );
 				jumper.onFrame = function ( f ) {
-					if ( f === 10 && ! flight ) {
-						jumper.animate( [ { scale: '0.9 1.12' }, { scale: '1 1' } ], { duration: 220, easing: 'ease-out' } );
-						var kf = []; for ( var k = 0; k <= 24; k++ ) { kf.push( { transform: jt( P( k / 24 ), 'jump', JOt( k / 24 ) ) } ); }
-						flight = jumper.animate( kf, { duration: 14 / 15 * 1000, easing: 'linear', fill: 'forwards' } );
-						flight.finished.then( function () {
-							jumper.style.transform = jt( P( 1 ), 'jump', JO.e ); flight.cancel();
-							jumper.animate( [ { scale: '1.14 0.84' }, { scale: '0.96 1.05', offset: 0.55 }, { scale: '1 1' } ], { duration: 320, easing: 'ease-out' } );
-						} );
-					}
+					if ( f < F0 ) { place( 0, f ); return; }
+					if ( f === F0 && ! t0 ) { t0 = performance.now(); jumper.animate( [ { scale: '0.92 1.1' }, { scale: '1 1' } ], { duration: 200, easing: 'ease-out' } ); raf = requestAnimationFrame( fly ); return; }
+					if ( f === F1 ) { cancelAnimationFrame( raf ); place( 1, f ); jumper.animate( [ { scale: '1.14 0.84' }, { scale: '0.96 1.05', offset: 0.55 }, { scale: '1 1' } ], { duration: 320, easing: 'ease-out' } ); return; }
+					if ( f > F1 ) { place( 1, f ); }
 				};
 				// 落地後坐起來：3 格過渡（側面趴低 → 斜側身 → 正面坐好），每格補回圖內偏移（身體中心、腳底），接到坐姿不會跳
 				var LO = [ 11.0, 7.4, 3.0 ], landPos = function ( f ) { jumper.style.transform = jt( here(), 'land2sit', { x: LO[ f ] || 0, g: 2.0 } ); };
-				return play( jumper, 'jump', 15 ).then( function () {
-					jumper.onFrame = landPos; landPos( 0 );
+				return play( jumper, 'jump', JFPS ).then( function () {
+					cancelAnimationFrame( raf ); jumper.onFrame = landPos; landPos( 0 );
 					return play( jumper, 'land2sit', 8 );
 				} ).then( function () { jumper.onFrame = null; sitDown(); jumper.busy = false; } );
 			};
