@@ -77,7 +77,8 @@
 		jump: { n: 30, w: 175, h: 106, face: 1, once: 1 }, paw: { n: 16, w: 137, h: 74, face: -1 },
 		peek: { n: 24, w: 56, h: 118, intro: 15, face: 0 } /* 探頭 2026-12-01 縮小（原本 80px 寬） */, scared: { n: 22, w: 147, h: 101, face: -1, once: 1 },
 		// 過渡（2026-12-03 用 sprite-motion 技能以 GPT Image 補生）：走路→停下→轉身→坐下、追球→煞車→趴低；倒著播就是反方向
-		walk2sit: { n: 5, w: 122, h: 90, face: -1, once: 1 }, run2paw: { n: 4, w: 139, h: 81, face: -1, once: 1 }
+		walk2sit: { n: 5, w: 122, h: 90, face: -1, once: 1 }, run2paw: { n: 4, w: 139, h: 81, face: -1, once: 1 },
+		land2sit: { n: 3, w: 126, h: 90, face: 1, once: 1 } // 跳躍落地後坐起來（2026-12-03 補）
 	};
 	var wait = function ( ms ) { return new Promise( function ( r ) { setTimeout( r, ms ); } ); };
 	var rnd = function ( a, b ) { return a + Math.random() * ( b - a ); };
@@ -252,11 +253,16 @@
 						} );
 					}
 				};
-				return play( jumper, 'jump', 15 ).then( function () { jumper.onFrame = null; sitDown(); jumper.busy = false; } );
+				// 落地後坐起來：3 格過渡（側面趴低 → 斜側身 → 正面坐好），每格補回圖內偏移（身體中心、腳底），接到坐姿不會跳
+				var LO = [ 11.0, 7.4, 3.0 ], landPos = function ( f ) { jumper.style.transform = jt( here(), 'land2sit', { x: LO[ f ] || 0, g: 2.0 } ); };
+				return play( jumper, 'jump', 15 ).then( function () {
+					jumper.onFrame = landPos; landPos( 0 );
+					return play( jumper, 'land2sit', 8 );
+				} ).then( function () { jumper.onFrame = null; sitDown(); jumper.busy = false; } );
 			};
 			var placeJumper = function () { if ( jumper.anim === 'sit' ) { jumper.style.transform = jt( here(), 'sit' ); } };
 			lifecycle( vis, jumper, function () {
-				vis.appendChild( jumper ); preload( jumper, [ 'sit', 'jump' ] ); sitDown();
+				vis.appendChild( jumper ); preload( jumper, [ 'sit', 'jump', 'land2sit' ] ); sitDown();
 				addEventListener( 'resize', placeJumper );
 				shy.push( { el: jumper, scare: function () { jump(); }, calm: function () {} } ); // 怕生：直接跳到另一張照片
 			}, function () {
