@@ -217,3 +217,26 @@ a { color: inherit; }
 	.ocat .walk { width: 96px; height: 66px; }
 	.ocat .sit { width: 74px; height: 63px; }
 }
+/* 黑貓的另外兩個位置 */
+.bcat { cursor: pointer; visibility: hidden; }
+.bcat.on { visibility: visible; }
+.bc { position: absolute; cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(14px) scale(.85); transform-origin: 50% 100%; transition: opacity .35s, transform .45s cubic-bezier(.2, .9, .3, 1.3), visibility 0s .45s; }
+.bc.on { opacity: 1; visibility: visible; transform: none; transition: opacity .3s, transform .45s cubic-bezier(.2, .9, .3, 1.3), visibility 0s; }
+.bc .scared { visibility: hidden; background-image: url("cats/anim-black-scared.webp"); background-size: 2200% 100%; width: 126px; height: 87px; left: 50%; margin-left: -63px; }
+.bc.fright .scared { visibility: visible; }
+.bc.fright .sit, .bc.fright .paw, .bc.fright .ball { visibility: hidden; }
+.bsit { left: 9%; bottom: calc(100% - 12px); width: 93px; height: 79px; }
+.bsit .sit { width: 93px; height: 79px; background-image: url("cats/anim-black-sit.webp"); background-size: 1600% 100%; }
+.bplay { left: 3%; bottom: -13%; width: 150px; height: 66px; }
+.bplay .paw { left: 30px; width: 118px; height: 64px; background-image: url("cats/anim-black-paw.webp"); background-size: 1600% 100%; }
+.bplay .ball { position: absolute; left: 4px; bottom: 2px; width: 22px; height: 22px; transform-origin: 50% 90%; }
+.bplay .ball.hit { animation: nudge .45s ease-out; }
+@keyframes nudge { 30% { transform: translateX(-5px) rotate(-25deg); } 70% { transform: translateX(-2px) rotate(-8deg); } }
+@media (max-width: 900px) {
+	.bsit { transform-origin: 50% 100%; width: 74px; height: 63px; }
+	.bsit .sit { width: 74px; height: 63px; }
+	.bplay { width: 120px; height: 52px; }
+	.bplay .paw { left: 24px; width: 94px; height: 51px; }
+	.bplay .ball { width: 18px; height: 18px; }
+	.bc .scared { width: 100px; height: 69px; margin-left: -50px; }
+}
