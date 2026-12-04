@@ -41,14 +41,15 @@
 			</div>
 			<div class="hero-art" aria-hidden="true">
 				<div class="f f1"><div class="browser"><img src="cards/seiyu-desktop.webp" alt="" width="1280" height="800"></div>
-					<div class="bc bsit"><i class="spr sit"></i><i class="spr scared"></i></div>
+					<div class="bc bsit"><i class="spr sit"></i><i class="spr swipe"></i><i class="spr scared"></i><svg class="sball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c96f5a"/><path d="M4 9c5 1 11 6 13 13M7 4c4 3 9 9 10 16M14 2.5c2 4 5 8 7.5 10M3 14c4-1 9 0 13 4" fill="none" stroke="#f3d3c6" stroke-width="1.2" stroke-linecap="round"/><path d="M21 15c1.5 2 1 5-1.5 6.5" fill="none" stroke="#c96f5a" stroke-width="1.2" stroke-linecap="round"/></svg></div>
 				</div>
 				<div class="f f2"><div class="browser"><img src="cards/hemu-shop-desktop.webp" alt="" width="1280" height="800"></div></div>
 				<div class="f f3"><div class="browser"><img src="cards/kuri-desktop.webp" alt="" width="1280" height="800"></div>
 					<div class="bcat"><i class="spr"></i></div>
 					<button class="wcat" type="button" tabindex="-1" title="摸摸白貓"><i class="spr idle"></i><i class="spr happy"></i></button>
 				</div>
-				<div class="bc bplay"><i class="spr paw"></i><i class="spr scared"></i><svg class="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c96f5a"/><path d="M4 9c5 1 11 6 13 13M7 4c4 3 9 9 10 16M14 2.5c2 4 5 8 7.5 10M3 14c4-1 9 0 13 4" fill="none" stroke="#f3d3c6" stroke-width="1.2" stroke-linecap="round"/><path d="M21 15c1.5 2 1 5-1.5 6.5" fill="none" stroke="#c96f5a" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+				<div class="bg-pos"><div class="bc bground"><div class="flipper"><i class="spr stretch"></i><i class="spr loaf"></i><i class="spr pounce"></i><i class="spr paw"></i><i class="spr scared"></i></div></div></div>
+				<span class="gball"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c96f5a"/><path d="M4 9c5 1 11 6 13 13M7 4c4 3 9 9 10 16M14 2.5c2 4 5 8 7.5 10M3 14c4-1 9 0 13 4" fill="none" stroke="#f3d3c6" stroke-width="1.2" stroke-linecap="round"/><path d="M21 15c1.5 2 1 5-1.5 6.5" fill="none" stroke="#c96f5a" stroke-width="1.2" stroke-linecap="round"/></svg></span>
 				<div class="ocat"><i class="spr walk"></i><i class="spr sit"></i></div>
 			</div>
 			<dl class="facts">
@@ -266,64 +267,171 @@
 		if (busy || still) return; busy = true; idle.stop(); idle.show(false); happy.show(true);
 		happy.play(false, function () { setTimeout(function () { happy.show(false); idle.show(true); idle.frame(0); busy = false; setTimeout(idleLoop, 1200); }, 500); });
 	});
-	// 黑貓：輪流在三個地方出現——從畫面後面探頭、坐在後面那張畫面上緣甩尾巴、在左下角拍毛線球；點牠會嚇一跳換地方
+	// 黑貓：輪流在三個地方出現
+	// 1 從畫面後面探頭眨眼；2 坐在後面那張畫面上緣甩尾巴，再把毛線球撥下去；
+	// 3 在左下角伸懶腰、趴成吐司打盹、醒來拍球、壓低屁股扭一扭撲向毛線球。
+	// 在地上時滑鼠靠近會撲過去；點牠會嚇一跳換地方
 	(function () {
-		var peekEl = art.querySelector('.bcat .spr');
-		var sitBox = art.querySelector('.bsit'), playBox = art.querySelector('.bplay'), ball = playBox.querySelector('.ball');
-		var timers = [];
+		var K = function () { return parseFloat(getComputedStyle(art).getPropertyValue('--k')) || 1; };
+		function layer(el, n) { return { el: el, n: n, f: function (i) { el.style.backgroundPositionX = (n > 1 ? i / (n - 1) * 100 : 0) + '%'; } }; }
+		function only(box, l) { box.querySelectorAll('.spr').forEach(function (s) { s.style.visibility = s === l.el ? 'visible' : 'hidden'; }); }
+		var timers = [], raf = 0;
 		function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
-		function clear() { timers.forEach(clearTimeout); timers = []; }
-		function frames(el, n) { return function (i) { el.style.backgroundPositionX = (i / (n - 1) * 100) + '%'; }; }
-		function run(set, from, to, fps, done, each) {
-			var d = to > from ? 1 : -1, i = from; set(i); if (each) each(i);
-			(function step() { later(function () { if (i === to) { if (done) done(); return; } i += d; set(i); if (each) each(i); step(); }, 1000 / fps); })();
+		function clear() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); }
+		function run(l, from, to, fps, done, each) {
+			var d = to > from ? 1 : -1, i = from; l.f(i); if (each) each(i);
+			(function step() { later(function () { if (i === to) { if (done) done(); return; } i += d; l.f(i); if (each) each(i); step(); }, 1000 / fps); })();
 		}
-		var peek = frames(peekEl, 24);
-		var sitF = frames(sitBox.querySelector('.sit'), 16), sitScared = sitBox.querySelector('.scared');
-		var pawF = frames(playBox.querySelector('.paw'), 16), playScared = playBox.querySelector('.scared');
-		if (still) { art.querySelector('.bcat').classList.add('on'); peek(14); return; }
-		var spot = 0, busy = false;
-		function next() { clear(); busy = false; spot = (spot + 1) % 3; later(go, 1800 + Math.random() * 2500); }
-		function go() { [doPeek, doSit, doPlay][spot](); }
-		var peekBox = art.querySelector('.bcat');
+		function loop(l, fps, times, done, each) {
+			(function again() { run(l, 0, l.n - 1, fps, function () { if (--times > 0) again(); else done(); }, each); })();
+		}
+		// 依序執行 [影格, 停留毫秒] 的清單
+		function poses(l, list, done) {
+			var k = 0;
+			(function step() { if (k >= list.length) { if (done) done(); return; } l.f(list[k][0]); later(step, list[k++][1]); })();
+		}
+		function show(box, on) { box.classList.toggle('on', on); }
+
+		var peekBox = art.querySelector('.bcat'), peek = layer(peekBox.querySelector('.spr'), 24);
+		var shelf = art.querySelector('.bsit'), sball = shelf.querySelector('.sball');
+		var sit = layer(shelf.querySelector('.sit'), 16), swipe = layer(shelf.querySelector('.swipe'), 4), shelfScared = layer(shelf.querySelector('.scared'), 22);
+		var gpos = art.querySelector('.bg-pos'), ground = gpos.querySelector('.bground'), flipper = ground.querySelector('.flipper');
+		var stretch = layer(ground.querySelector('.stretch'), 5), loaf = layer(ground.querySelector('.loaf'), 4), pounce = layer(ground.querySelector('.pounce'), 4);
+		var paw = layer(ground.querySelector('.paw'), 16), groundScared = layer(ground.querySelector('.scared'), 22);
+		var gball = art.querySelector('.gball');
+		if (still) { peekBox.classList.add('on'); peek.f(14); return; }
+
+		var spot = 0, busy = false, canPounce = false, gx = 0, gy = 0, ballX = -1;
+		function next() { clear(); busy = false; canPounce = false; spot = (spot + 1) % 3; later(go, 1800 + Math.random() * 2200); }
+		function go() { [doPeek, doShelf, doGround][spot](); }
+
+		// 1 探頭
 		function doPeek() {
 			peekBox.classList.add('on');
 			var n = 2 + Math.floor(Math.random() * 3);
 			run(peek, 0, 14, 12, function blink() {
 				run(peek, 15, 23, 10, function () {
 					if (--n > 0) later(blink, 900 + Math.random() * 1600);
-					else later(function () { run(peek, 14, 0, 16, hidePeek); }, 1200);
+					else later(function () { run(peek, 14, 0, 16, function () { peekBox.classList.remove('on'); next(); }); }, 1200);
 				});
 			});
 		}
-		function hidePeek() { peekBox.classList.remove('on'); next(); }
-		function loop(set, n, fps, times, done, each) {
-			(function again() { run(set, 0, n - 1, fps, function () { if (--times > 0) again(); else done(); }, each); })();
-		}
-		function show(box, on) { box.classList.toggle('on', on); }
-		function doSit() {
-			show(sitBox, true);
-			var t = 3 + Math.floor(Math.random() * 3);
-			loop(sitF, 16, 10, t, function () { show(sitBox, false); later(next, 500); });
-		}
-		function doPlay() {
-			show(playBox, true);
-			loop(pawF, 16, 12, 4 + Math.floor(Math.random() * 3), function () { show(playBox, false); later(next, 500); }, function (i) {
-				// 前腳伸到最前面的那幾格，毛線球被碰到晃一下
-				if (i === 0 || i === 5 || i === 9 || i === 13) { ball.classList.remove('hit'); void ball.offsetWidth; ball.classList.add('hit'); }
+
+		// 2 坐在畫面上緣，把毛線球撥下去
+		function doShelf() {
+			gball.classList.remove('on'); ballX = -1;
+			sball.style.visibility = 'visible';
+			only(shelf, sit); sit.f(0); show(shelf, true);
+			loop(sit, 10, 2, function () {
+				only(shelf, swipe);
+				poses(swipe, [[0, 700], [1, 450], [0, 350], [1, 300]], function () {
+					swipe.f(2); dropBall();
+					poses(swipe, [[2, 380], [3, 1400], [0, 900]], function () { show(shelf, false); later(next, 500); });
+				});
 			});
 		}
-		function scare(box, layer) {
-			if (busy || !box.classList.contains('on')) return;
-			busy = true; clear(); box.classList.add('fright');
-			run(frames(layer, 22), 0, 21, 22, function () { show(box, false); later(function () { box.classList.remove('fright'); next(); }, 450); });
+		function ballGroundY() { gball.style.transform = 'translate(0,0)'; return gball.getBoundingClientRect().bottom; }
+		function dropBall() {
+			var r = sball.getBoundingClientRect(), ar = art.getBoundingClientRect();
+			sball.style.visibility = 'hidden';
+			var x = r.left - ar.left, h = ballGroundY() - r.bottom, vy = 0, vx = -40 * K(), last = performance.now(), bounces = 0;
+			gball.classList.add('on');
+			(function fall(now) {
+				var dt = Math.min(.04, (now - last) / 1000); last = now;
+				vy += 2200 * dt; h -= vy * dt; x += vx * dt;
+				if (h <= 0) { h = 0; if (bounces++ < 2) vy = -vy * .42; else { vy = 0; } vx *= .7; }
+				gball.style.transform = 'translate(' + x + 'px,' + (-h) + 'px) rotate(' + (x * 6) + 'deg)';
+				if (h > 0 || bounces < 3) raf = requestAnimationFrame(fall); else ballX = x;
+			})(last);
 		}
-		sitBox.addEventListener('click', function () { scare(sitBox, sitScared); });
-		playBox.addEventListener('click', function () { scare(playBox, playScared); });
-		art.querySelector('.bcat').addEventListener('click', function () {
-			if (busy || spot !== 0) return; busy = true; clear(); run(peek, 14, 0, 30, hidePeek);
+		function rollBall(dx) {
+			if (ballX < 0) return;
+			var from = ballX, to = Math.max(0, ballX + dx), t0 = performance.now();
+			(function roll(now) {
+				var p = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - p, 3);
+				ballX = from + (to - from) * e;
+				gball.style.transform = 'translate(' + ballX + 'px,0) rotate(' + (ballX * 6) + 'deg)';
+				if (p < 1) raf = requestAnimationFrame(roll);
+			})(t0);
+		}
+
+		// 3 在地上：伸懶腰 → 吐司打盹 → 拍球 → 撲球
+		function place(lift) { gpos.style.transform = 'translate(' + (gx - gpos.offsetWidth / 2) + 'px,' + (-(lift || 0)) + 'px)'; }
+		function face(right) { flipper.classList.toggle('r', !!right); }
+		function doGround() {
+			var k = K(), bw = 22 * k;
+			if (ballX < 0) { ballX = art.clientWidth * .04; gball.style.transform = 'translate(' + ballX + 'px,0)'; gball.classList.add('on'); }
+			gx = ballX + bw + 70 * k; face(false); place();
+			only(ground, stretch); stretch.f(0); show(ground, true);
+			canPounce = true;
+			later(function () {
+				canPounce = false;
+				run(stretch, 0, 4, 7, function () {
+					poses(stretch, [[4, 500], [0, 700]], function () {
+						only(ground, loaf); canPounce = true;
+						poses(loaf, [[0, 1600], [1, 900]], function () {
+							canPounce = false;
+							var naps = 5 + Math.floor(Math.random() * 4), list = [];
+							for (var i = 0; i < naps; i++) list.push([2, 1300], [3, 700]);
+							list.push([2, 600], [1, 700], [0, 900]);
+							poses(loaf, list, function () {
+								only(ground, paw); canPounce = true;
+								loop(paw, 12, 3, stalkBall, function (i) { if (i === 0 || i === 5 || i === 9 || i === 13) nudge(); });
+							});
+						});
+					});
+				});
+			}, 900);
+		}
+		function nudge() {
+			var g = gball.firstChild; g.classList.remove('hit'); void g.getBoundingClientRect(); g.classList.add('hit');
+		}
+		function leap(toX, done) {
+			var from = gx, t0 = performance.now(), dur = 320, hgt = 26 * K();
+			(function fly(now) {
+				var p = Math.min(1, (now - t0) / dur);
+				gx = from + (toX - from) * p; place(Math.sin(p * Math.PI) * hgt);
+				if (p < 1) raf = requestAnimationFrame(fly); else done();
+			})(t0);
+		}
+		function pounceTo(toX, done) {
+			canPounce = false; only(ground, pounce);
+			face(toX > gx);
+			poses(pounce, [[0, 420], [1, 170], [0, 150], [1, 170], [0, 150], [1, 220]], function () {
+				pounce.f(2);
+				leap(toX, function () { pounce.f(3); place(0); done(); });
+			});
+		}
+		function stalkBall() {
+			var k = K();
+			pounceTo(Math.max(70 * k, ballX + 30 * k + 70 * k - 46 * k), function () {
+				rollBall(-60 * k);
+				later(function () { show(ground, false); later(next, 500); }, 1300);
+			});
+		}
+		// 滑鼠靠近地上的黑貓：撲過去
+		art.addEventListener('mousemove', function (e) {
+			if (spot !== 2 || busy || !canPounce || !ground.classList.contains('on')) return;
+			var r = art.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+			if (my < r.height * .55 || Math.abs(mx - gx) > 240 || Math.abs(mx - gx) < 40) return;
+			clear();
+			var k = K(), toX = Math.max(70 * k, Math.min(art.clientWidth * .42, mx));
+			pounceTo(toX, function () { later(function () { show(ground, false); later(next, 500); }, 1200); });
 		});
-		peek(0); sitF(0); pawF(0);
+
+		function scare(box, l) {
+			if (busy || !box.classList.contains('on')) return;
+			busy = true; clear(); only(box, l);
+			if (box === ground) place(0);
+			run(l, 0, 21, 22, function () { show(box, false); later(next, 450); });
+		}
+		shelf.addEventListener('click', function () { scare(shelf, shelfScared); });
+		ground.addEventListener('click', function () { scare(ground, groundScared); });
+		peekBox.addEventListener('click', function () {
+			if (busy || spot !== 0) return; busy = true; clear();
+			run(peek, 14, 0, 30, function () { peekBox.classList.remove('on'); next(); });
+		});
+		peek.f(0);
 		later(go, 2600);
 	})();
 	// 橘貓：沿著底部走一段、坐下休息，再往另一邊走
