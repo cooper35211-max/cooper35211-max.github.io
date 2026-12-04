@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>其他作品：PCB 與射頻電路｜劉顓賢（CL）</title>
+<meta name="description" content="KiCad 電路板設計與 2.4 GHz 射頻電路作品，包含電路板圖、原理圖與量測結果。">
+<link rel="canonical" href="https://cooper35211-max.github.io/other.html">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="portfolio.css">
+</head>
+<body>
+<header>
+	<div class="wrap">
+		<a class="back" href="./">← 回網站作品集</a>
+		<h1>其他作品：PCB 與射頻電路</h1>
+		<p>KiCad 電路板設計，以及 2.4 GHz 微波電路的模擬、製板與量測。</p>
+	</div>
+</header>
+<main>
+	<div class="wrap">
+		<section>
+			<h2 class="section-title">PCB 電路板設計</h2>
+			<p class="section-desc">KiCad 原理圖、Layout 到出檔。</p>
+			<div class="grid">
+				<article class="card">
+					<img src="pcb-weather-station/card.webp" alt="ESP32 微氣象站控制板正面絲印圖" width="768" height="847">
+					<div class="body">
+						<span class="tag">雙層板｜ESP32・感測器・NB-IoT</span>
+						<h3>ESP32 微氣象站控制板</h3>
+						<p>整合 5 種感測器、NB-IoT、microSD 與 RTC，由飛線原型改成正式電路板，韌體也自己寫。ERC、DRC、一致性檢查皆為 0。</p>
+						<a class="btn" href="pcb-weather-station/">看設計內容</a>
+					</div>
+				</article>
+				<article class="card">
+					<img src="rf/card.webp" alt="2.4 GHz Wilkinson 功率分配器實體電路板，接上三個 SMA 接頭" width="768" height="480">
+					<div class="body">
+						<span class="tag">微帶線電路｜2.4 GHz・HFSS・VNA</span>
+						<h3>Wilkinson 功率分配器等 4 件</h3>
+						<p>HFSS 模擬、自己蝕刻製板、VNA 量測。實測隔離度 27.5 dB、功率不平衡 0.02 dB、相位不平衡 4.11°，皆符合規格。另有分支線耦合器、環形諧振器、Butler Matrix。</p>
+						<a class="btn" href="rf/">看設計與量測</a>
+					</div>
+				</article>
+			</div>
+		</section>
+	</div>
+</main>
+</body>
+</html>
