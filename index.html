@@ -40,10 +40,10 @@
 				</div>
 			</div>
 			<div class="hero-art">
-				<div class="f f1"><div class="browser" aria-hidden="true"><img src="cards/seiyu-desktop.webp" alt="" width="1280" height="800"></div>
+				<div class="f f1" aria-hidden="true"><div class="browser"><img src="cards/seiyu-desktop.webp" alt="" width="1280" height="800"></div></div>
+				<div class="f f2" aria-hidden="true"><div class="browser"><img src="cards/hemu-shop-desktop.webp" alt="" width="1280" height="800"></div>
 					<div class="bc bsit" aria-hidden="true"><i class="spr sit"></i><i class="spr swipe"></i><i class="spr scared"></i><svg class="sball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c96f5a"/><path d="M4 9c5 1 11 6 13 13M7 4c4 3 9 9 10 16M14 2.5c2 4 5 8 7.5 10M3 14c4-1 9 0 13 4" fill="none" stroke="#f3d3c6" stroke-width="1.2" stroke-linecap="round"/><path d="M21 15c1.5 2 1 5-1.5 6.5" fill="none" stroke="#c96f5a" stroke-width="1.2" stroke-linecap="round"/></svg></div>
 				</div>
-				<div class="f f2" aria-hidden="true"><div class="browser"><img src="cards/hemu-shop-desktop.webp" alt="" width="1280" height="800"></div></div>
 				<div class="f f3"><div class="browser" aria-hidden="true"><img src="cards/kuri-desktop.webp" alt="" width="1280" height="800"></div>
 					<div class="bcat" aria-hidden="true"><i class="spr"></i></div>
 					<button class="wcat" type="button" aria-label="白貓店長：幫你挑一個作品看" aria-expanded="false" aria-controls="ask"><i class="spr idle"></i><i class="spr happy"></i></button>
@@ -493,12 +493,14 @@
 	// 橘貓：沿著底部走一段、坐下休息，再往另一邊走
 	var oc = art.querySelector('.ocat');
 	var walk = sprite(oc.querySelector('.walk'), 14, 14), sit = sprite(oc.querySelector('.sit'), 16, 10);
-	var x = 0.62, dir = -1, last = 0, state = 'sit', until = 0;
+	var x = 0.8, dir = -1, last = 0, state = 'sit', until = 0;
+	// 左邊約 46% 留給地上的黑貓，橘貓只在右邊走
+	function minX() { var W = art.clientWidth, w = oc.clientWidth; return Math.min(0.8, W * 0.46 / Math.max(1, W - w)); }
 	function place() { oc.style.transform = 'translateX(' + (x * (art.clientWidth - oc.clientWidth)) + 'px) scaleX(' + (dir < 0 ? 1 : -1) + ')'; }
 	function toSit() { state = 'sit'; walk.stop(); walk.show(false); sit.show(true); sit.play(true); until = performance.now() + 3500 + Math.random() * 3000; }
 	function toWalk() {
 		state = 'walk'; sit.stop(); sit.show(false); walk.show(true); walk.play(true);
-		if (x < 0.5) dir = 1; else if (x > 0.85) dir = -1; else if (Math.random() < 0.5) dir = -dir;
+		var lo = minX(); if (x < lo + 0.12) dir = 1; else if (x > 0.88) dir = -1; else if (Math.random() < 0.5) dir = -dir;
 		until = 0.12 + Math.random() * 0.3;
 	}
 	walk.show(false); sit.show(true); sit.frame(0); place();
@@ -513,7 +515,7 @@
 			else if (state === 'walk') {
 				var w = art.clientWidth - oc.clientWidth, step = 62 * dt / Math.max(w, 1);
 				x += dir * step; until -= step;
-				if (x <= 0.36 || x >= 1) { x = Math.max(0.36, Math.min(1, x)); toSit(); }
+				var lo2 = minX(); if (x <= lo2 || x >= 1) { x = Math.max(lo2, Math.min(1, x)); toSit(); }
 				else if (until <= 0) toSit();
 				place();
 			}
