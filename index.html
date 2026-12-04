@@ -46,7 +46,7 @@
 				</div>
 				<div class="f f3"><div class="browser" aria-hidden="true"><img src="cards/kuri-desktop.webp" alt="" width="1280" height="800"></div>
 					<div class="bcat" aria-hidden="true"><i class="spr"></i></div>
-					<button class="wcat" type="button" aria-label="白貓店長：幫你挑一個作品看" aria-expanded="false" aria-controls="ask"><i class="spr idle"></i><i class="spr happy"></i></button>
+					<button class="wcat" type="button" aria-label="白貓店長：幫你挑一個作品看" aria-expanded="false" aria-controls="ask"><i class="spr idle"></i><i class="spr happy"></i><i class="wq" aria-hidden="true">?</i></button>
 					<div class="ask" id="ask" role="dialog" aria-label="白貓店長的作品推薦" hidden></div>
 				</div>
 				<div class="bg-pos" aria-hidden="true"><div class="bc bground"><div class="flipper"><i class="spr stretch"></i><i class="spr loaf"></i><i class="spr pounce"></i><i class="spr paw"></i><i class="spr scared"></i></div></div></div>
@@ -313,16 +313,29 @@
 	});
 	ask.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAsk(true); });
 	document.addEventListener('click', function (e) { if (e.target.isConnected && !ask.hidden && !ask.contains(e.target) && !wb.contains(e.target)) closeAsk(false); });
-	// 第一次進站：白貓先打招呼（同一次瀏覽只出現一次）
-	var seen = false; try { seen = sessionStorage.getItem('cl-ask-hint') === '1'; sessionStorage.setItem('cl-ask-hint', '1'); } catch (e) {}
-	if (!seen) setTimeout(function () {
-		if (!ask.hidden) return;
+	// 第一次進站：白貓在畫面內待滿 3.2 秒才打招呼（同一次瀏覽只出現一次）；還沒滿就捲走，等下次回到畫面再重新計時
+	var seen = false; try { seen = sessionStorage.getItem('cl-ask-hint') === '1'; } catch (e) {}
+	function showHint() {
+		if (seen || !ask.hidden) return;
+		seen = true; try { sessionStorage.setItem('cl-ask-hint', '1'); } catch (e) {}
 		ask.innerHTML = ''; ask.className = 'ask hint'; ask.hidden = false; art.classList.add('asking');
 		var h = el('button', 'ask-hint', '不知道從哪個作品看起？點我推薦喵'); h.type = 'button';
 		h.onclick = function (e) { e.stopPropagation(); cheer(); openAsk(); };
 		ask.appendChild(h);
 		setTimeout(function () { if (ask.classList.contains('hint')) closeAsk(false); }, 8000);
-	}, 3200);
+	}
+	if (!seen) {
+		var hintTimer = 0;
+		if ('IntersectionObserver' in window) {
+			var hio = new IntersectionObserver(function (es) {
+				var en = es[es.length - 1], on = en.isIntersecting && en.intersectionRatio > .98;
+				clearTimeout(hintTimer);
+				if (seen) { hio.disconnect(); return; }
+				if (on) hintTimer = setTimeout(function () { showHint(); hio.disconnect(); }, 3200);
+			}, { threshold: [0, 1] });
+			hio.observe(wb);
+		} else hintTimer = setTimeout(showHint, 3200);
+	}
 	// 黑貓：輪流在三個地方出現
 	// 1 從畫面後面探頭眨眼；2 坐在後面那張畫面上緣甩尾巴，再把毛線球撥下去；
 	// 3 在左下角伸懶腰、趴成吐司打盹、醒來拍球、壓低屁股扭一扭撲向毛線球。

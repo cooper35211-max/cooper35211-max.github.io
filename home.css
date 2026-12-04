@@ -189,6 +189,15 @@ a { color: inherit; }
 .spr { position: absolute; left: 0; bottom: 0; display: block; background-repeat: no-repeat; background-position: 0 0; }
 .wcat { --s: 1.22; position: absolute; right: 7%; bottom: calc(100% - 15px * var(--k)); width: calc(53.5px * var(--k) * var(--s)); height: calc(86px * var(--k) * var(--s)); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
 .wcat .spr { width: 100%; height: 100%; }
+/* 白貓頭上的小問號：告訴訪客可以點；問問題時藏起來 */
+.wq { position: absolute; left: -6px; top: 4%; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 13px/22px "Noto Sans TC", sans-serif; font-style: normal; text-align: center; box-shadow: 0 3px 8px -3px rgba(31, 28, 24, .5); transition: opacity .25s, transform .25s; pointer-events: none; }
+.hero-art.asking .wq { opacity: 0; transform: scale(.6); }
+.wcat:hover .wq, .wcat:focus-visible .wq { transform: scale(1.15); }
+@media (prefers-reduced-motion: no-preference) {
+	.wq { animation: wq 2.8s 2.4s ease-in-out infinite; }
+	.hero-art.asking .wq { animation: none; }
+}
+@keyframes wq { 0%, 70%, 100% { translate: 0 0; } 78% { translate: 0 -5px; } 86% { translate: 0 0; } 92% { translate: 0 -2px; } }
 .wcat .idle { background-image: url("cats/anim-white-idle.webp"); background-size: 600% 100%; }
 .wcat .happy { background-image: url("cats/anim-white-happy.webp"); background-size: 500% 100%; visibility: hidden; }
 .bcat { position: absolute; right: 100%; top: 18%; width: 62px; height: 131px; z-index: -1; transform: scaleX(-1); margin-right: -2px; }
