@@ -191,6 +191,8 @@ a { color: inherit; }
 .wcat .spr { width: 100%; height: 100%; }
 .wcat .idle { background-image: url("cats/anim-white-idle.webp"); background-size: 600% 100%; }
 .wcat .happy { background-image: url("cats/anim-white-happy.webp"); background-size: 500% 100%; visibility: hidden; }
+.bcat { position: absolute; right: 100%; top: 18%; width: 62px; height: 131px; z-index: -1; transform: scaleX(-1); margin-right: -2px; }
+.bcat .spr { width: 100%; height: 100%; background-image: url("cats/anim-black-peek.webp"); background-size: 2400% 100%; }
 .ocat { position: absolute; left: 0; bottom: -14%; width: 120px; height: 82px; transform-origin: 50% 100%; pointer-events: none; }
 .ocat .spr { left: 50%; transform: translateX(-50%); }
 .ocat .walk { width: 120px; height: 82px; background-image: url("cats/anim-walk.webp"); background-size: 1400% 100%; visibility: hidden; }
@@ -210,6 +212,7 @@ a { color: inherit; }
 	.hero-grid { grid-template-columns: 1fr; gap: 40px; }
 	.hero-art { max-width: 520px; width: 100%; margin: 0 auto 24px; }
 	.wcat { width: 70px; height: 113px; bottom: calc(100% - 20px); }
+	.bcat { width: 46px; height: 97px; }
 	.ocat { width: 96px; height: 66px; }
 	.ocat .walk { width: 96px; height: 66px; }
 	.ocat .sit { width: 74px; height: 63px; }

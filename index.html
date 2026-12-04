@@ -43,6 +43,7 @@
 				<div class="f f1"><div class="browser"><img src="cards/seiyu-desktop.webp" alt="" width="1280" height="800"></div></div>
 				<div class="f f2"><div class="browser"><img src="cards/hemu-shop-desktop.webp" alt="" width="1280" height="800"></div></div>
 				<div class="f f3"><div class="browser"><img src="cards/kuri-desktop.webp" alt="" width="1280" height="800"></div>
+					<div class="bcat"><i class="spr"></i></div>
 					<button class="wcat" type="button" tabindex="-1" title="摸摸白貓"><i class="spr idle"></i><i class="spr happy"></i></button>
 				</div>
 				<div class="ocat"><i class="spr walk"></i><i class="spr sit"></i></div>
@@ -262,6 +263,29 @@
 		if (busy || still) return; busy = true; idle.stop(); idle.show(false); happy.show(true);
 		happy.play(false, function () { setTimeout(function () { happy.show(false); idle.show(true); idle.frame(0); busy = false; setTimeout(idleLoop, 1200); }, 500); });
 	});
+	// 黑貓：從最前面那張畫面左邊探頭，眨眨眼，過一陣子縮回去
+	(function () {
+		var el = art.querySelector('.bcat .spr'), f = 0;
+		function frame(i) { f = i; el.style.backgroundPositionX = (i / 23 * 100) + '%'; }
+		function run(from, to, fps, done) {
+			var d = to > from ? 1 : -1, i = from; frame(i);
+			var t = setInterval(function () { if (i === to) { clearInterval(t); done(); return; } i += d; frame(i); }, 1000 / fps);
+		}
+		if (still) { frame(14); return; }
+		frame(0);
+		function cycle() {
+			run(0, 14, 12, function () {
+				var loops = 2 + Math.floor(Math.random() * 3);
+				(function blink() {
+					run(15, 23, 10, function () {
+						if (--loops > 0) setTimeout(blink, 900 + Math.random() * 1600);
+						else setTimeout(function () { run(14, 0, 16, function () { setTimeout(cycle, 3500 + Math.random() * 4000); }); }, 1200);
+					});
+				})();
+			});
+		}
+		setTimeout(cycle, 2600);
+	})();
 	// 橘貓：沿著底部走一段、坐下休息，再往另一邊走
 	var oc = art.querySelector('.ocat');
 	var walk = sprite(oc.querySelector('.walk'), 14, 14), sit = sprite(oc.querySelector('.sit'), 16, 10);
