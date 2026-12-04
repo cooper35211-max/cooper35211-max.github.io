@@ -187,16 +187,16 @@ a { color: inherit; }
 .hero-art .f3 { left: 13%; top: 30%; width: 78%; }
 .hero-art .f1 .browser, .hero-art .f2 .browser { filter: saturate(.85); }
 .spr { position: absolute; left: 0; bottom: 0; display: block; background-repeat: no-repeat; background-position: 0 0; }
-.wcat { position: absolute; right: 7%; bottom: calc(100% - 15px * var(--k)); width: calc(53.5px * var(--k)); height: calc(86px * var(--k)); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+.wcat { --s: 1.22; position: absolute; right: 7%; bottom: calc(100% - 15px * var(--k)); width: calc(53.5px * var(--k) * var(--s)); height: calc(86px * var(--k) * var(--s)); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
 .wcat .spr { width: 100%; height: 100%; }
 .wcat .idle { background-image: url("cats/anim-white-idle.webp"); background-size: 600% 100%; }
 .wcat .happy { background-image: url("cats/anim-white-happy.webp"); background-size: 500% 100%; visibility: hidden; }
 .bcat { position: absolute; right: 100%; top: 18%; width: 62px; height: 131px; z-index: -1; transform: scaleX(-1); margin-right: -2px; }
 .bcat .spr { width: 100%; height: 100%; background-image: url("cats/anim-black-peek.webp"); background-size: 2400% 100%; }
-.ocat { position: absolute; left: 0; bottom: calc(-92px * var(--k)); width: calc(140px * var(--k)); height: calc(96px * var(--k)); transform-origin: 50% 100%; pointer-events: none; }
+.ocat { --s: 1.1; position: absolute; left: 0; bottom: calc(-92px * var(--k)); width: calc(140px * var(--k) * var(--s)); height: calc(96px * var(--k) * var(--s)); transform-origin: 50% 100%; pointer-events: none; }
 .ocat .spr { left: 50%; transform: translateX(-50%); }
-.ocat .walk { width: calc(140px * var(--k)); height: calc(96px * var(--k)); background-image: url("cats/anim-walk.webp"); background-size: 1400% 100%; visibility: hidden; }
-.ocat .sit { width: calc(108px * var(--k)); height: calc(92px * var(--k)); background-image: url("cats/anim-sit.webp"); background-size: 1600% 100%; }
+.ocat .walk { width: calc(140px * var(--k) * var(--s)); height: calc(96px * var(--k) * var(--s)); background-image: url("cats/anim-walk.webp"); background-size: 1400% 100%; visibility: hidden; }
+.ocat .sit { width: calc(108px * var(--k) * var(--s)); height: calc(92px * var(--k) * var(--s)); background-image: url("cats/anim-sit.webp"); background-size: 1600% 100%; }
 @media (prefers-reduced-motion: no-preference) {
 	.js .hero-art .f { opacity: 0; animation: deal .9s cubic-bezier(.2, .7, .2, 1) forwards; }
 	.js .hero-art .f1 { --r: -5deg; animation-delay: .25s; }
@@ -243,8 +243,9 @@ a { color: inherit; }
 @media (max-width: 480px) { .hero-art { --k: .8; } }
 
 /* 白貓店長的作品推薦對話框 */
-.ask { position: absolute; z-index: 4; top: 6px; right: calc(7% + 58px * var(--k)); width: min(270px, 92%); background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 16px; padding: 14px 16px 16px; box-shadow: 0 18px 36px -18px rgba(31, 28, 24, .45); font-size: .9rem; line-height: 1.6; text-align: left; }
-.ask::after { content: ""; position: absolute; right: -9px; top: 18px; width: 14px; height: 14px; background: var(--card); border: 1.5px solid var(--ink); border-left: 0; border-bottom: 0; transform: rotate(45deg); }
+/* 詢問框貼在白貓左邊，箭頭對著白貓的臉（白貓寬 53.5×1.22、高 86×1.22，腳底在 f3 上緣往下 15px） */
+.ask { position: absolute; z-index: 4; top: calc(-90px * var(--k)); right: calc(7% + 65px * var(--k) + 12px); width: min(270px, calc(100% + 13% * 1.282 - 7% - 65px * var(--k) - 28px)); background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 16px; padding: 14px 16px 16px; box-shadow: 0 18px 36px -18px rgba(31, 28, 24, .45); font-size: .9rem; line-height: 1.6; text-align: left; }
+.ask::after { content: ""; position: absolute; right: -9px; top: calc(36px * var(--k)); width: 14px; height: 14px; background: var(--card); border: 1.5px solid var(--ink); border-left: 0; border-bottom: 0; transform: rotate(45deg); }
 .ask-q { margin: 0 18px 10px 0; font-weight: 500; }
 .ask-x { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 1.2rem; line-height: 1; color: var(--muted); cursor: pointer; padding: 4px; }
 .ask-opts { display: grid; gap: 6px; }
@@ -254,7 +255,8 @@ a { color: inherit; }
 .ask-go { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ask-go .btn { padding: 7px 14px; font-size: .85rem; }
 .ask-again { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 4px; font-size: .85rem; }
-.ask.hint { width: auto; padding: 0; }
+.ask.hint { width: auto; padding: 0; top: calc(-52px * var(--k) - 22px); }
+.ask.hint::after { top: calc(50% - 8px); }
 .ask-hint { border: 0; background: none; padding: 10px 14px; color: var(--ink); font-weight: 500; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
 	.ask:not([hidden]) { animation: askin .35s cubic-bezier(.2, .9, .3, 1.2); transform-origin: 100% 20%; }
