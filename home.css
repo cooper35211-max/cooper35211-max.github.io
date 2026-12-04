@@ -119,6 +119,15 @@ a { color: inherit; }
 .steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
 .steps li::before { content: "0" counter(s); font-family: var(--serif); color: var(--accent); font-weight: 700; font-size: 1.1rem; display: block; margin-bottom: 8px; }
 .steps b { display: block; font-size: 1.05rem; margin-bottom: 6px; }
+/* 費用說明：講清楚報價含什麼、哪些由客戶自付 */
+.fee { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 16px; padding: 24px 28px; }
+.fee h3 { margin: 0 0 14px; font-size: 1.1rem; }
+.fee-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; }
+.fee-cols b { display: block; margin-bottom: 4px; }
+.fee ul { margin: 0; padding-left: 1.2em; color: var(--muted); }
+.fee li { margin: 2px 0; }
+.fee p { margin: 16px 0 0; padding-top: 14px; border-top: 1px dashed var(--line); }
+@media (max-width: 600px) { .fee { padding: 20px; } .fee-cols { grid-template-columns: 1fr; } }
 .steps span { font-size: .9rem; color: var(--ink-2); }
 @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
