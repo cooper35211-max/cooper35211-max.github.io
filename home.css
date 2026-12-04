@@ -187,7 +187,7 @@ a { color: inherit; }
 .hero-art .f3 { left: 13%; top: 30%; width: 78%; }
 .hero-art .f1 .browser, .hero-art .f2 .browser { filter: saturate(.85); }
 .spr { position: absolute; left: 0; bottom: 0; display: block; background-repeat: no-repeat; background-position: 0 0; }
-.wcat { position: absolute; right: 6%; bottom: calc(100% - 26px); width: 92px; height: 149px; padding: 0; border: 0; background: none; cursor: pointer; }
+.wcat { position: absolute; right: 7%; bottom: calc(100% - 15px * var(--k)); width: calc(53.5px * var(--k)); height: calc(86px * var(--k)); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
 .wcat .spr { width: 100%; height: 100%; }
 .wcat .idle { background-image: url("cats/anim-white-idle.webp"); background-size: 600% 100%; }
 .wcat .happy { background-image: url("cats/anim-white-happy.webp"); background-size: 500% 100%; visibility: hidden; }
@@ -211,7 +211,6 @@ a { color: inherit; }
 @media (max-width: 900px) {
 	.hero-grid { grid-template-columns: 1fr; gap: 40px; }
 	.hero-art { max-width: 520px; width: 100%; margin: 0 auto 24px; }
-	.wcat { width: 70px; height: 113px; bottom: calc(100% - 20px); }
 	.bcat { width: 46px; height: 97px; }
 	.ocat { width: 96px; height: 66px; }
 	.ocat .walk { width: 96px; height: 66px; }
@@ -244,3 +243,26 @@ a { color: inherit; }
 .gball svg.hit { animation: nudge .45s ease-out; }
 @keyframes nudge { 30% { transform: translateX(-5px) rotate(-25deg); } 70% { transform: translateX(-2px) rotate(-8deg); } }
 @media (max-width: 900px) { .hero-art { --k: .69; } }
+
+/* 白貓店長的作品推薦對話框 */
+.ask { position: absolute; z-index: 4; top: 6px; right: calc(7% + 58px * var(--k)); width: min(270px, 92%); background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 16px; padding: 14px 16px 16px; box-shadow: 0 18px 36px -18px rgba(31, 28, 24, .45); font-size: .9rem; line-height: 1.6; text-align: left; }
+.ask::after { content: ""; position: absolute; right: -9px; top: 18px; width: 14px; height: 14px; background: var(--card); border: 1.5px solid var(--ink); border-left: 0; border-bottom: 0; transform: rotate(45deg); }
+.ask-q { margin: 0 18px 10px 0; font-weight: 500; }
+.ask-x { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 1.2rem; line-height: 1; color: var(--muted); cursor: pointer; padding: 4px; }
+.ask-opts { display: grid; gap: 6px; }
+.ask-opts button, .ask-again, .ask-hint { font: inherit; text-align: left; cursor: pointer; border-radius: 10px; }
+.ask-opts button { background: var(--paper); border: 1px solid var(--line); padding: 7px 12px; color: var(--ink); }
+.ask-opts button:hover { border-color: var(--accent); color: var(--accent); }
+.ask-go { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ask-go .btn { padding: 7px 14px; font-size: .85rem; }
+.ask-again { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 4px; font-size: .85rem; }
+.ask.hint { width: auto; padding: 0; }
+.ask-hint { border: 0; background: none; padding: 10px 14px; color: var(--ink); font-weight: 500; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+	.ask:not([hidden]) { animation: askin .35s cubic-bezier(.2, .9, .3, 1.2); transform-origin: 100% 20%; }
+	.work.flash .shot { animation: flash 1.8s ease-out; }
+}
+@keyframes askin { from { opacity: 0; transform: scale(.85); } }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (max-width: 520px) { .ask-hint { white-space: normal; max-width: 180px; } }
+.hero-art.asking .f3 { z-index: 5; }

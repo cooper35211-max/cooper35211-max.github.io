@@ -39,18 +39,19 @@
 					<a class="btn line" href="#contact">聊聊你的網站</a>
 				</div>
 			</div>
-			<div class="hero-art" aria-hidden="true">
-				<div class="f f1"><div class="browser"><img src="cards/seiyu-desktop.webp" alt="" width="1280" height="800"></div>
-					<div class="bc bsit"><i class="spr sit"></i><i class="spr swipe"></i><i class="spr scared"></i><svg class="sball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c96f5a"/><path d="M4 9c5 1 11 6 13 13M7 4c4 3 9 9 10 16M14 2.5c2 4 5 8 7.5 10M3 14c4-1 9 0 13 4" fill="none" stroke="#f3d3c6" stroke-width="1.2" stroke-linecap="round"/><path d="M21 15c1.5 2 1 5-1.5 6.5" fill="none" stroke="#c96f5a" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+			<div class="hero-art">
+				<div class="f f1"><div class="browser" aria-hidden="true"><img src="cards/seiyu-desktop.webp" alt="" width="1280" height="800"></div>
+					<div class="bc bsit" aria-hidden="true"><i class="spr sit"></i><i class="spr swipe"></i><i class="spr scared"></i><svg class="sball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c96f5a"/><path d="M4 9c5 1 11 6 13 13M7 4c4 3 9 9 10 16M14 2.5c2 4 5 8 7.5 10M3 14c4-1 9 0 13 4" fill="none" stroke="#f3d3c6" stroke-width="1.2" stroke-linecap="round"/><path d="M21 15c1.5 2 1 5-1.5 6.5" fill="none" stroke="#c96f5a" stroke-width="1.2" stroke-linecap="round"/></svg></div>
 				</div>
-				<div class="f f2"><div class="browser"><img src="cards/hemu-shop-desktop.webp" alt="" width="1280" height="800"></div></div>
-				<div class="f f3"><div class="browser"><img src="cards/kuri-desktop.webp" alt="" width="1280" height="800"></div>
-					<div class="bcat"><i class="spr"></i></div>
-					<button class="wcat" type="button" tabindex="-1" title="摸摸白貓"><i class="spr idle"></i><i class="spr happy"></i></button>
+				<div class="f f2" aria-hidden="true"><div class="browser"><img src="cards/hemu-shop-desktop.webp" alt="" width="1280" height="800"></div></div>
+				<div class="f f3"><div class="browser" aria-hidden="true"><img src="cards/kuri-desktop.webp" alt="" width="1280" height="800"></div>
+					<div class="bcat" aria-hidden="true"><i class="spr"></i></div>
+					<button class="wcat" type="button" aria-label="白貓店長：幫你挑一個作品看" aria-expanded="false" aria-controls="ask"><i class="spr idle"></i><i class="spr happy"></i></button>
+					<div class="ask" id="ask" role="dialog" aria-label="白貓店長的作品推薦" hidden></div>
 				</div>
-				<div class="bg-pos"><div class="bc bground"><div class="flipper"><i class="spr stretch"></i><i class="spr loaf"></i><i class="spr pounce"></i><i class="spr paw"></i><i class="spr scared"></i></div></div></div>
-				<span class="gball"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c96f5a"/><path d="M4 9c5 1 11 6 13 13M7 4c4 3 9 9 10 16M14 2.5c2 4 5 8 7.5 10M3 14c4-1 9 0 13 4" fill="none" stroke="#f3d3c6" stroke-width="1.2" stroke-linecap="round"/><path d="M21 15c1.5 2 1 5-1.5 6.5" fill="none" stroke="#c96f5a" stroke-width="1.2" stroke-linecap="round"/></svg></span>
-				<div class="ocat"><i class="spr walk"></i><i class="spr sit"></i></div>
+				<div class="bg-pos" aria-hidden="true"><div class="bc bground"><div class="flipper"><i class="spr stretch"></i><i class="spr loaf"></i><i class="spr pounce"></i><i class="spr paw"></i><i class="spr scared"></i></div></div></div>
+				<span class="gball" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c96f5a"/><path d="M4 9c5 1 11 6 13 13M7 4c4 3 9 9 10 16M14 2.5c2 4 5 8 7.5 10M3 14c4-1 9 0 13 4" fill="none" stroke="#f3d3c6" stroke-width="1.2" stroke-linecap="round"/><path d="M21 15c1.5 2 1 5-1.5 6.5" fill="none" stroke="#c96f5a" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+				<div class="ocat" aria-hidden="true"><i class="spr walk"></i><i class="spr sit"></i></div>
 			</div>
 			<dl class="facts">
 				<div><dt>4 個</dt><dd>完整網站作品，涵蓋官網、購物、報名、訂位</dd></div>
@@ -67,7 +68,7 @@
 				<p>以下店名與案例都是虛構的示意作品。「試用後台」會在瀏覽器裡跑一個真的 WordPress，第一次打開約 15–60 秒，操作過的資料不會保存。</p>
 			</div>
 
-			<article class="work">
+			<article class="work" id="work-kuri">
 				<div class="shot reveal" style="--tint:#f1e4bd">
 					<div class="browser"><img src="cards/kuri-desktop.webp" alt="栗子樹下首頁：奶油黃底色上的手繪甜點線稿，中間手寫標語「為自己留一段甜甜的午後」與線上訂位按鈕，右下角坐著白貓店長" width="1280" height="800"></div>
 					<div class="phone"><img src="cards/kuri-mobile.webp" alt="栗子樹下手機版首頁" width="390" height="844"></div>
@@ -89,7 +90,7 @@
 				</div>
 			</article>
 
-			<article class="work">
+			<article class="work" id="work-hemu">
 				<div class="shot reveal" style="--tint:#e9e1d4">
 					<div class="browser"><img src="cards/hemu-shop-desktop.webp" alt="禾沐植萃網路商店首頁：右邊滴管精油大照片、左邊米色有機形狀裡的白山茶、中間直排標語" width="1280" height="800" loading="lazy"></div>
 					<div class="phone"><img src="cards/hemu-shop-mobile.webp" alt="禾沐植萃手機版首頁" width="390" height="844" loading="lazy"></div>
@@ -111,7 +112,7 @@
 				</div>
 			</article>
 
-			<article class="work">
+			<article class="work" id="work-seiyu">
 				<div class="shot reveal" style="--tint:#dfe3d8">
 					<div class="browser"><img src="cards/seiyu-desktop.webp" alt="青嶼茶室首頁：左邊雲霧茶園、右邊提樑壺倒茶的直式照片，中間直排手寫標語「為自己泡一壺好茶」" width="1280" height="800" loading="lazy"></div>
 					<div class="phone"><img src="cards/seiyu-mobile.webp" alt="青嶼茶室手機版首頁" width="390" height="844" loading="lazy"></div>
@@ -133,7 +134,7 @@
 				</div>
 			</article>
 
-			<article class="work">
+			<article class="work" id="work-chengze">
 				<div class="shot reveal" style="--tint:#d9dee6">
 					<div class="browser"><img src="cards/chengze-desktop.webp" alt="承澤自動化官網首頁：深藍遮罩的機械手臂產線輪播大圖，左邊是標語與金色預約按鈕" width="1280" height="800" loading="lazy"></div>
 					<div class="phone"><img src="cards/chengze-mobile.webp" alt="承澤自動化手機版首頁" width="390" height="844" loading="lazy"></div>
@@ -263,10 +264,65 @@
 		idle.play(false, function () { setTimeout(idleLoop, 1600 + Math.random() * 2600); });
 	}
 	if (!still) setTimeout(idleLoop, 1200);
-	wb.addEventListener('click', function () {
+	function cheer() {
 		if (busy || still) return; busy = true; idle.stop(); idle.show(false); happy.show(true);
 		happy.play(false, function () { setTimeout(function () { happy.show(false); idle.show(true); idle.frame(0); busy = false; setTimeout(idleLoop, 1200); }, 500); });
+	}
+	// 白貓店長問你想做哪種網站，推薦一個作品
+	var ask = document.getElementById('ask');
+	var picks = [
+		['公司、工廠的形象官網', 'work-chengze', '推薦你看「承澤自動化」：8 個頁面把產品、服務、案例講清楚，案例還能依產業篩選。'],
+		['賣商品的網路商店', 'work-hemu', '推薦你看「禾沐植萃」：逛商品、結帳到會員都有，還能打開後台下一筆測試訂單。'],
+		['課程、活動報名', 'work-seiyu', '推薦你看「青嶼茶室」：開課日程和剩餘名額一目了然，報名後會寄中文確認信。'],
+		['餐廳、咖啡店訂位', 'work-kuri', '推薦你看「栗子樹下」：一頁看完店的重點，直接選時段訂位。就是我顧的這家店喵！'],
+		['還沒想好', 'work-kuri', '那先看「栗子樹下」吧，一頁就看完，還可以真的訂位看看。其他作品往下捲就有。']
+	];
+	function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+	function closeBtn() { var c = el('button', 'ask-x', '×'); c.type = 'button'; c.setAttribute('aria-label', '關閉'); c.onclick = function () { closeAsk(true); }; return c; }
+	function openAsk() {
+		ask.innerHTML = ''; ask.className = 'ask'; ask.hidden = false; art.classList.add('asking'); wb.setAttribute('aria-expanded', 'true');
+		ask.appendChild(closeBtn());
+		ask.appendChild(el('p', 'ask-q', '喵～你想做哪一種網站？我幫你挑一個作品看。'));
+		var list = el('div', 'ask-opts');
+		picks.forEach(function (p) { var b = el('button', '', p[0]); b.type = 'button'; b.onclick = function () { answer(p); }; list.appendChild(b); });
+		ask.appendChild(list);
+		list.firstChild.focus();
+	}
+	function answer(p) {
+		cheer();
+		var art2 = document.getElementById(p[1]), demo = art2.querySelector('a.btn.line');
+		ask.innerHTML = ''; ask.appendChild(closeBtn());
+		ask.appendChild(el('p', 'ask-q', p[2]));
+		var row = el('div', 'ask-go');
+		var go = el('a', 'btn', '看這個作品'); go.href = '#' + p[1];
+		go.onclick = function (e) {
+			e.preventDefault(); closeAsk(false);
+			art2.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+			art2.classList.remove('flash'); void art2.offsetWidth; art2.classList.add('flash');
+			setTimeout(function () { art2.querySelector('.info a.btn').focus({ preventScroll: true }); }, still ? 0 : 700);
+		};
+		var demoA = el('a', 'btn line', '試用後台'); demoA.href = demo.href; demoA.target = '_blank'; demoA.rel = 'noopener';
+		var again = el('button', 'ask-again', '重新選'); again.type = 'button'; again.onclick = openAsk;
+		row.appendChild(go); row.appendChild(demoA); row.appendChild(again); ask.appendChild(row);
+		go.focus();
+	}
+	function closeAsk(refocus) { ask.hidden = true; art.classList.remove('asking'); wb.setAttribute('aria-expanded', 'false'); if (refocus) wb.focus(); }
+	wb.addEventListener('click', function () {
+		if (!ask.hidden && !ask.classList.contains('hint')) { closeAsk(false); return; }
+		cheer(); openAsk();
 	});
+	ask.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAsk(true); });
+	document.addEventListener('click', function (e) { if (e.target.isConnected && !ask.hidden && !ask.contains(e.target) && !wb.contains(e.target)) closeAsk(false); });
+	// 第一次進站：白貓先打招呼（同一次瀏覽只出現一次）
+	var seen = false; try { seen = sessionStorage.getItem('cl-ask-hint') === '1'; sessionStorage.setItem('cl-ask-hint', '1'); } catch (e) {}
+	if (!seen) setTimeout(function () {
+		if (!ask.hidden) return;
+		ask.innerHTML = ''; ask.className = 'ask hint'; ask.hidden = false; art.classList.add('asking');
+		var h = el('button', 'ask-hint', '不知道從哪個作品看起？點我推薦喵'); h.type = 'button';
+		h.onclick = function (e) { e.stopPropagation(); cheer(); openAsk(); };
+		ask.appendChild(h);
+		setTimeout(function () { if (ask.classList.contains('hint')) closeAsk(false); }, 8000);
+	}, 3200);
 	// 黑貓：輪流在三個地方出現
 	// 1 從畫面後面探頭眨眼；2 坐在後面那張畫面上緣甩尾巴，再把毛線球撥下去；
 	// 3 在左下角伸懶腰、趴成吐司打盹、醒來拍球、壓低屁股扭一扭撲向毛線球。
