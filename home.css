@@ -200,10 +200,22 @@ a { color: inherit; }
 @keyframes wq { 0%, 70%, 100% { translate: 0 0; } 78% { translate: 0 -5px; } 86% { translate: 0 0; } 92% { translate: 0 -2px; } }
 .wcat .idle { background-image: url("cats/anim-white-idle.webp"); background-size: 600% 100%; }
 .wcat .happy { background-image: url("cats/anim-white-happy.webp"); background-size: 500% 100%; visibility: hidden; }
-.bcat { position: absolute; right: 100%; top: 18%; width: 62px; height: 131px; z-index: -1; transform: scaleX(-1); margin-right: -2px; }
-.bcat .spr { width: 100%; height: 100%; background-image: url("cats/anim-black-peek.webp"); background-size: 2400% 100%; }
+/* 探頭的黑貓：在 f3 左邊、躲在框後面（z-index -1），整隻左右翻過來讓切邊貼著框；.out 時從框後面滑出來 */
+.bcat { position: absolute; right: 100%; top: 16%; width: calc(50px * var(--k)); height: calc(90.2px * var(--k)); z-index: -1; transform: scaleX(-1); margin-right: -2px; }
+.bcat .spr { width: 100%; height: 100%; background-image: url("cats/anim-black-peek.webp"); background-size: 300% 100%; transform: translateX(-100%); transition: transform .5s cubic-bezier(.3, .8, .4, 1); }
+.bcat.out .spr { transform: none; }
 .ocat { --s: 1.1; position: absolute; left: 0; bottom: calc(-92px * var(--k)); width: calc(140px * var(--k) * var(--s)); height: calc(96px * var(--k) * var(--s)); transform-origin: 50% 100%; pointer-events: none; }
 .ocat .spr { left: 50%; transform: translateX(-50%); }
+.ocat .walk, .ocat .sit { pointer-events: auto; cursor: pointer; }
+.ocat.hop { animation: hop .45s cubic-bezier(.3, .7, .4, 1); }
+@keyframes hop { 40% { translate: 0 -14px; } 70% { translate: 0 0; } 85% { translate: 0 -3px; } }
+/* 貓叫聲開關：開場圖左上角 */
+.snd { position: absolute; left: 0; top: calc(-62px * var(--k)); z-index: 6; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px 0 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 500 .8rem/1 "Noto Sans TC", sans-serif; cursor: pointer; }
+.snd:hover { border-color: var(--accent); color: var(--accent); }
+.snd svg { width: 18px; height: 18px; }
+.snd .off, .snd.muted .on { display: none; }
+.snd.muted .off { display: inline; }
+.snd.muted { color: var(--muted); }
 .ocat .walk { width: calc(140px * var(--k) * var(--s)); height: calc(96px * var(--k) * var(--s)); background-image: url("cats/anim-walk.webp"); background-size: 1400% 100%; visibility: hidden; }
 .ocat .sit { width: calc(108px * var(--k) * var(--s)); height: calc(92px * var(--k) * var(--s)); background-image: url("cats/anim-sit.webp"); background-size: 1600% 100%; }
 @media (prefers-reduced-motion: no-preference) {
@@ -220,7 +232,6 @@ a { color: inherit; }
 @media (max-width: 900px) {
 	.hero-grid { grid-template-columns: 1fr; gap: 40px; }
 	.hero-art { max-width: 520px; width: 100%; margin: calc(70px * var(--k)) auto calc(96px * var(--k) + 16px); }
-	.bcat { width: 46px; height: 97px; }
 }
 /* 黑貓：探頭以外的兩個位置（畫面上緣、左下角地上）；--k 是開場大圖裡貓的縮放比例 */
 .hero-art { --k: 1.1; }
