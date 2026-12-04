@@ -1,0 +1,63 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "栗子樹下 甜點店一頁式網站＋時段訂位（作品集示意）",
+		"description": "WordPress 區塊佈景主題＋WPCafe 時段訂位。店名、地址、電話、訂位客人、帳號皆為虛構。",
+		"author": "cooper35211-max"
+	},
+	"landingPage": "/",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "importWordPressFiles",
+			"wordPressFilesZip": {
+				"resource": "url",
+				"url": "https://cooper35211-max.github.io/kuri-playground/kuri-site.zip"
+			}
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyfive"
+			},
+			"options": {
+				"activate": false
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "wp-cafe"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "setSiteLanguage",
+			"language": "zh_TW"
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/kuri-fix-urls.php",
+			"data": {
+				"resource": "url",
+				"url": "https://cooper35211-max.github.io/kuri-playground/fix-urls.php.txt"
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/kuri-fix-urls.php';"
+		},
+		{
+			"step": "login",
+			"username": "kuri-admin",
+			"password": "kuri-demo-2026"
+		}
+	]
+}

@@ -1,0 +1,56 @@
+<?php
+// Playground 匯入後執行（只在 Playground）：
+// 1. 把資料庫裡本機站的網址（雲端重建是 http://localhost:8084）換成 Playground 的網址。
+//    序列化的值先反序列化再取代，避免長度不符把設定弄壞。做法同 seiyu-tea/playground/fix-urls.php
+// 2. 示範訂位的日期往後挪整數週，讓最早一筆落在明天以後（星期幾不變，避開週三公休），
+//    不管什麼時候打開，後台看到的都是「接下來的訂位」
+require '/wordpress/wp-load.php';
+global $wpdb;
+$new  = untrailingslashit( home_url() );
+$olds = array( 'http://localhost:8084', 'http://localhost:8080' );
+$swap = function ( $v ) use ( &$swap, $olds, $new ) {
+	if ( is_string( $v ) ) { return str_replace( $olds, $new, $v ); }
+	if ( is_array( $v ) ) { foreach ( $v as $k => $x ) { $v[ $k ] = $swap( $x ); } return $v; }
+	if ( is_object( $v ) ) { foreach ( get_object_vars( $v ) as $k => $x ) { $v->$k = $swap( $x ); } return $v; }
+	return $v;
+};
+$n = 0;
+$like = "LIKE '%localhost:808%'";
+foreach ( $wpdb->get_results( "SELECT ID, post_content, post_excerpt, guid FROM {$wpdb->posts} WHERE post_content $like OR post_excerpt $like OR guid $like" ) as $p ) {
+	$wpdb->update( $wpdb->posts, array( 'post_content' => $swap( $p->post_content ), 'post_excerpt' => $swap( $p->post_excerpt ), 'guid' => $swap( $p->guid ) ), array( 'ID' => $p->ID ) );
+	$n++;
+}
+foreach ( $wpdb->get_results( "SELECT option_name FROM {$wpdb->options} WHERE option_value $like AND option_name NOT IN ('siteurl','home')" ) as $o ) {
+	update_option( $o->option_name, $swap( get_option( $o->option_name ) ) );
+	$n++;
+}
+foreach ( $wpdb->get_results( "SELECT meta_id, meta_value FROM {$wpdb->postmeta} WHERE meta_value $like" ) as $m ) {
+	$wpdb->update( $wpdb->postmeta, array( 'meta_value' => maybe_serialize( $swap( maybe_unserialize( $m->meta_value ) ) ) ), array( 'meta_id' => $m->meta_id ) );
+	$n++;
+}
+echo "replaced $n rows -> $new\n";
+
+// 示範訂位挪到未來
+$ids = get_posts( array( 'post_type' => 'wpc_reservation', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) );
+$dates = array_filter( array_map( function ( $id ) { return get_post_meta( $id, 'date', true ); }, $ids ) );
+if ( $dates ) {
+	$tz       = wp_timezone();
+	$earliest = new DateTimeImmutable( min( $dates ), $tz );
+	$tomorrow = new DateTimeImmutable( 'tomorrow', $tz );
+	$gap      = (int) $earliest->diff( $tomorrow )->format( '%r%a' ); // 最早一筆到明天差幾天（正數表示已經太早）
+	$shift    = $gap > 0 ? (int) ceil( $gap / 7 ) * 7 : 0;
+	if ( $shift ) {
+		foreach ( $ids as $id ) {
+			$d = get_post_meta( $id, 'date', true );
+			update_post_meta( $id, 'date', ( new DateTimeImmutable( $d, $tz ) )->modify( "+$shift days" )->format( 'Y-m-d' ) );
+			foreach ( array( 'start_time', 'end_time' ) as $k ) {
+				$t = (int) get_post_meta( $id, $k, true );
+				if ( $t ) { update_post_meta( $id, $k, $t + $shift * DAY_IN_SECONDS ); }
+			}
+		}
+	}
+	echo 'reservations: ' . count( $ids ) . ", shifted $shift days\n";
+}
+update_option( 'permalink_structure', '/%postname%/' );
+flush_rewrite_rules();
+wp_cache_flush();
