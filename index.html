@@ -29,13 +29,23 @@
 
 <main id="main">
 	<section class="hero">
-		<div class="wrap">
-			<p class="eyebrow">WORDPRESS 網站製作</p>
-			<h1>幫你的店做一個<br><em>自己就能更新</em>的網站</h1>
-			<p class="lead">形象官網、網路商店、課程報名、線上訂位。設計和功能都照你的店量身做，交件附後台操作教學，換商品、改價格、加公休日都不用再找人。</p>
-			<div class="actions">
-				<a class="btn" href="#works">看作品</a>
-				<a class="btn line" href="#contact">聊聊你的網站</a>
+		<div class="wrap hero-grid">
+			<div class="hero-text">
+				<p class="eyebrow">WORDPRESS 網站製作</p>
+				<h1>幫你的店做一個<br><em>自己就能更新</em>的網站</h1>
+				<p class="lead">形象官網、網路商店、課程報名、線上訂位。設計和功能都照你的店量身做，交件附後台操作教學，換商品、改價格、加公休日都不用再找人。</p>
+				<div class="actions">
+					<a class="btn" href="#works">看作品</a>
+					<a class="btn line" href="#contact">聊聊你的網站</a>
+				</div>
+			</div>
+			<div class="hero-art" aria-hidden="true">
+				<div class="f f1"><div class="browser"><img src="cards/seiyu-desktop.webp" alt="" width="1280" height="800"></div></div>
+				<div class="f f2"><div class="browser"><img src="cards/hemu-shop-desktop.webp" alt="" width="1280" height="800"></div></div>
+				<div class="f f3"><div class="browser"><img src="cards/kuri-desktop.webp" alt="" width="1280" height="800"></div>
+					<button class="wcat" type="button" tabindex="-1" title="摸摸白貓"><i class="spr idle"></i><i class="spr happy"></i></button>
+				</div>
+				<div class="ocat"><i class="spr walk"></i><i class="spr sit"></i></div>
 			</div>
 			<dl class="facts">
 				<div><dt>4 個</dt><dd>完整網站作品，涵蓋官網、購物、報名、訂位</dd></div>
@@ -215,6 +225,73 @@
 		es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
 	}, { rootMargin: '0px 0px -10% 0px' });
 	els.forEach(function (el) { io.observe(el); });
+})();
+// 開場的貓（栗子樹下的吉祥物）
+(function () {
+	var art = document.querySelector('.hero-art');
+	if (!art) return;
+	var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	function sprite(el, n, fps) {
+		var f = 0, t = null;
+		return {
+			el: el,
+			show: function (on) { el.style.visibility = on ? 'visible' : 'hidden'; },
+			frame: function (i) { f = i; el.style.backgroundPositionX = (n > 1 ? i / (n - 1) * 100 : 0) + '%'; },
+			play: function (loop, done) {
+				var self = this; clearInterval(t); self.frame(0);
+				if (still) { if (done) done(); return; }
+				t = setInterval(function () {
+					if (f + 1 < n) self.frame(f + 1);
+					else if (loop) self.frame(0);
+					else { clearInterval(t); if (done) done(); }
+				}, 1000 / fps);
+			},
+			stop: function () { clearInterval(t); }
+		};
+	}
+	// 白貓：平常甩尾巴，播一輪停一下；點一下會開心
+	var wb = art.querySelector('.wcat');
+	var idle = sprite(wb.querySelector('.idle'), 6, 8), happy = sprite(wb.querySelector('.happy'), 5, 8), busy = false;
+	happy.show(false); idle.frame(0);
+	function idleLoop() {
+		if (busy) return;
+		idle.play(false, function () { setTimeout(idleLoop, 1600 + Math.random() * 2600); });
+	}
+	if (!still) setTimeout(idleLoop, 1200);
+	wb.addEventListener('click', function () {
+		if (busy || still) return; busy = true; idle.stop(); idle.show(false); happy.show(true);
+		happy.play(false, function () { setTimeout(function () { happy.show(false); idle.show(true); idle.frame(0); busy = false; setTimeout(idleLoop, 1200); }, 500); });
+	});
+	// 橘貓：沿著底部走一段、坐下休息，再往另一邊走
+	var oc = art.querySelector('.ocat');
+	var walk = sprite(oc.querySelector('.walk'), 14, 14), sit = sprite(oc.querySelector('.sit'), 16, 10);
+	var x = 0.62, dir = -1, last = 0, state = 'sit', until = 0;
+	function place() { oc.style.transform = 'translateX(' + (x * (art.clientWidth - oc.clientWidth)) + 'px) scaleX(' + (dir < 0 ? 1 : -1) + ')'; }
+	function toSit() { state = 'sit'; walk.stop(); walk.show(false); sit.show(true); sit.play(true); until = performance.now() + 3500 + Math.random() * 3000; }
+	function toWalk() {
+		state = 'walk'; sit.stop(); sit.show(false); walk.show(true); walk.play(true);
+		if (x < 0.25) dir = 1; else if (x > 0.75) dir = -1; else if (Math.random() < 0.5) dir = -dir;
+		until = 0.12 + Math.random() * 0.3;
+	}
+	walk.show(false); sit.show(true); sit.frame(0); place();
+	if (still) return;
+	sit.play(true); until = performance.now() + 2500;
+	var visible = true;
+	new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(art);
+	(function tick(now) {
+		var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+		if (visible) {
+			if (state === 'sit' && now > until) toWalk();
+			else if (state === 'walk') {
+				var w = art.clientWidth - oc.clientWidth, step = 62 * dt / Math.max(w, 1);
+				x += dir * step; until -= step;
+				if (x <= 0 || x >= 1) { x = Math.max(0, Math.min(1, x)); toSit(); }
+				else if (until <= 0) toSit();
+				place();
+			}
+		}
+		requestAnimationFrame(tick);
+	})(performance.now());
 })();
 </script>
 </body>

@@ -174,3 +174,43 @@ a { color: inherit; }
 }
 @keyframes rise { to { opacity: 1; transform: none; } }
 @keyframes mark { to { background-size: 100% 100%; } }
+
+/* 開場大圖：三個作品畫面疊在一起＋栗子樹下的兩隻貓 */
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.hero-grid .facts { grid-column: 1 / -1; margin-top: 40px; }
+.hero h1 { font-size: clamp(2rem, 4.4vw, 3.3rem); }
+.hero-art { position: relative; aspect-ratio: 1 / .82; }
+.hero-art .f { position: absolute; width: 74%; }
+.hero-art .browser { box-shadow: 0 24px 48px -22px rgba(31, 28, 24, .45); }
+.hero-art .f1 { left: 0; top: 4%; transform: rotate(-5deg); }
+.hero-art .f2 { right: 0; top: 0; transform: rotate(4deg); }
+.hero-art .f3 { left: 13%; top: 30%; width: 78%; }
+.hero-art .f1 .browser, .hero-art .f2 .browser { filter: saturate(.85); }
+.spr { position: absolute; left: 0; bottom: 0; display: block; background-repeat: no-repeat; background-position: 0 0; }
+.wcat { position: absolute; right: 6%; bottom: calc(100% - 26px); width: 92px; height: 149px; padding: 0; border: 0; background: none; cursor: pointer; }
+.wcat .spr { width: 100%; height: 100%; }
+.wcat .idle { background-image: url("cats/anim-white-idle.webp"); background-size: 600% 100%; }
+.wcat .happy { background-image: url("cats/anim-white-happy.webp"); background-size: 500% 100%; visibility: hidden; }
+.ocat { position: absolute; left: 0; bottom: -14%; width: 120px; height: 82px; transform-origin: 50% 100%; pointer-events: none; }
+.ocat .spr { left: 50%; transform: translateX(-50%); }
+.ocat .walk { width: 120px; height: 82px; background-image: url("cats/anim-walk.webp"); background-size: 1400% 100%; visibility: hidden; }
+.ocat .sit { width: 93px; height: 79px; background-image: url("cats/anim-sit.webp"); background-size: 1600% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+	.js .hero-art .f { opacity: 0; animation: deal .9s cubic-bezier(.2, .7, .2, 1) forwards; }
+	.js .hero-art .f1 { --r: -5deg; animation-delay: .25s; }
+	.js .hero-art .f2 { --r: 4deg; animation-delay: .4s; }
+	.js .hero-art .f3 { --r: 0deg; animation-delay: .55s; }
+	.js .hero-art .wcat, .js .hero-art .ocat .spr { opacity: 0; animation: pop .6s 1.3s forwards; }
+	.hero-art .f3 .browser { animation: bob 6s 1.6s ease-in-out infinite; }
+}
+@keyframes deal { from { opacity: 0; transform: translateY(40px) rotate(0deg) scale(.94); } to { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes pop { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+@media (max-width: 900px) {
+	.hero-grid { grid-template-columns: 1fr; gap: 40px; }
+	.hero-art { max-width: 520px; width: 100%; margin: 0 auto 24px; }
+	.wcat { width: 70px; height: 113px; bottom: calc(100% - 20px); }
+	.ocat { width: 96px; height: 66px; }
+	.ocat .walk { width: 96px; height: 66px; }
+	.ocat .sit { width: 74px; height: 63px; }
+}
