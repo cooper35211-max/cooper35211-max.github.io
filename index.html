@@ -11,13 +11,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <link rel="stylesheet" href="home.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>(function (d) {
+	d.classList.add('js');
+	// 入場動畫：同一次瀏覽只播一次；開了「減少動態效果」或存取不到 sessionStorage 就不播
+	try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('cl-intro')) { sessionStorage.setItem('cl-intro', '1'); d.classList.add('intro'); } } catch (e) {}
+})(document.documentElement);</script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
+<div class="intro-ov" aria-hidden="true"><svg class="mark big" viewBox="0 0 40 40" aria-hidden="true"><path d="M7.5 15.5 6.6 4.8c-.1-1 1-1.6 1.8-1L15.5 9.4Q20 8.2 24.5 9.4l7.1-5.6c.8-.6 1.9 0 1.8 1l-.9 10.7Q35 19.5 35 24.5 35 36.5 20 36.5T5 24.5q0-5 2.5-9Z" fill="currentColor"/><text x="20" y="29" text-anchor="middle">CL</text></svg><div class="intro-walk"><i class="pw p1"></i><i class="pw p2"></i><i class="pw p3"></i><i class="pw p4"></i><i class="icat"></i></div></div>
 <header class="top">
 	<div class="wrap">
-		<a class="brand" href="./">劉顓賢<small>WORDPRESS 網站製作</small></a>
+		<a class="brand" href="./" aria-label="CL 網站製作 首頁"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M7.5 15.5 6.6 4.8c-.1-1 1-1.6 1.8-1L15.5 9.4Q20 8.2 24.5 9.4l7.1-5.6c.8-.6 1.9 0 1.8 1l-.9 10.7Q35 19.5 35 24.5 35 36.5 20 36.5T5 24.5q0-5 2.5-9Z" fill="currentColor"/><text x="20" y="29" text-anchor="middle">CL</text></svg><span>CL 網站製作</span></a>
 		<nav aria-label="主選單">
 			<a href="#works">作品</a>
 			<a href="#services">服務</a>
@@ -576,6 +581,17 @@
 		}
 		requestAnimationFrame(tick);
 	})(performance.now());
+})();
+</script>
+<script>
+(function () {
+	var d = document.documentElement, ov = document.querySelector('.intro-ov');
+	if (!d.classList.contains('intro') || !ov) return;
+	function end() { ov.classList.add('gone'); setTimeout(function () { ov.hidden = true; }, 300); removeEventListener('keydown', end); }
+	ov.addEventListener('click', end);
+	addEventListener('keydown', end);
+	ov.addEventListener('animationend', function (e) { if (e.target === ov) ov.hidden = true; });
+	setTimeout(function () { ov.hidden = true; }, 2500);
 })();
 </script>
 </body>

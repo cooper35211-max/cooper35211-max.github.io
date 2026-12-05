@@ -28,8 +28,10 @@ a { color: inherit; }
 .top { position: sticky; top: 0; z-index: 5; background: rgba(245, 241, 234, .92); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; }
 .top.scrolled { border-bottom-color: var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-.brand { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; text-decoration: none; letter-spacing: .04em; white-space: nowrap; }
-.brand small { font-family: var(--sans); font-weight: 500; font-size: .75rem; color: var(--muted); margin-left: 8px; letter-spacing: .12em; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; text-decoration: none; letter-spacing: .04em; white-space: nowrap; color: var(--ink); }
+.mark { width: 34px; height: 34px; flex: none; color: var(--ink); overflow: visible; }
+.mark text { font-family: var(--serif); font-weight: 700; font-size: 12.5px; fill: var(--paper); letter-spacing: .02em; }
+.brand:hover .mark { color: var(--accent); }
 .top nav { display: flex; align-items: center; gap: 28px; font-size: .92rem; }
 .top nav a { text-decoration: none; color: var(--ink-2); }
 .top nav a:hover { color: var(--accent); }
@@ -37,7 +39,6 @@ a { color: inherit; }
 .top nav a.cta:hover { background: var(--accent); color: #fff; }
 @media (max-width: 720px) {
 	.top nav a:not(.cta) { display: none; }
-	.brand small { display: none; }
 }
 
 /* 開場 */
@@ -152,17 +153,17 @@ a { color: inherit; }
 
 /* 動畫：只在有 JS、且沒有開「減少動態效果」時啟用 */
 @media (prefers-reduced-motion: no-preference) {
-	.js .hero .eyebrow, .js .hero h1, .js .hero .lead, .js .hero .actions, .js .facts > div { opacity: 0; transform: translateY(18px); animation: rise .8s cubic-bezier(.2, .7, .2, 1) forwards; }
+	.js .hero .eyebrow, .js .hero h1, .js .hero .lead, .js .hero .actions, .js .facts > div { opacity: 0; transform: translateY(18px); animation: rise .8s var(--in) cubic-bezier(.2, .7, .2, 1) forwards; }
 	/* 標題與說明文字是 LCP 候選，不從透明開始，只做位移，避免拖慢 LCP */
 	.js .hero h1, .js .hero .lead { opacity: 1; }
-	.js .hero h1 { animation-delay: .08s; }
-	.js .hero .lead { animation-delay: .2s; }
-	.js .hero .actions { animation-delay: .3s; }
-	.js .facts > div:nth-child(1) { animation-delay: .45s; }
-	.js .facts > div:nth-child(2) { animation-delay: .55s; }
-	.js .facts > div:nth-child(3) { animation-delay: .65s; }
+	.js .hero h1 { animation-delay: calc(.08s + var(--in)); }
+	.js .hero .lead { animation-delay: calc(.2s + var(--in)); }
+	.js .hero .actions { animation-delay: calc(.3s + var(--in)); }
+	.js .facts > div:nth-child(1) { animation-delay: calc(.45s + var(--in)); }
+	.js .facts > div:nth-child(2) { animation-delay: calc(.55s + var(--in)); }
+	.js .facts > div:nth-child(3) { animation-delay: calc(.65s + var(--in)); }
 	.hero h1 em { background: linear-gradient(transparent 72%, rgba(168, 67, 30, .16) 72%) no-repeat 0 0 / 0 100%; }
-	.js .hero h1 em { animation: mark .9s .9s cubic-bezier(.6, 0, .2, 1) forwards; }
+	.js .hero h1 em { animation: mark .9s calc(.9s + var(--in)) cubic-bezier(.6, 0, .2, 1) forwards; }
 
 	.js .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
 	.js .reveal.in { opacity: 1; transform: none; }
@@ -229,10 +230,10 @@ a { color: inherit; }
 .ocat .sit { width: calc(108px * var(--k) * var(--s)); height: calc(92px * var(--k) * var(--s)); background-image: url("cats/anim-sit.webp"); background-size: 1600% 100%; }
 @media (prefers-reduced-motion: no-preference) {
 	.js .hero-art .f { opacity: 0; animation: deal .9s cubic-bezier(.2, .7, .2, 1) forwards; }
-	.js .hero-art .f1 { --r: -5deg; animation-delay: .25s; }
-	.js .hero-art .f2 { --r: 4deg; animation-delay: .4s; }
-	.js .hero-art .f3 { --r: 0deg; animation-delay: .55s; }
-	.js .hero-art .wcat, .js .hero-art .ocat .spr { opacity: 0; animation: pop .6s 1.3s forwards; }
+	.js .hero-art .f1 { --r: -5deg; animation-delay: calc(.25s + var(--in)); }
+	.js .hero-art .f2 { --r: 4deg; animation-delay: calc(.4s + var(--in)); }
+	.js .hero-art .f3 { --r: 0deg; animation-delay: calc(.55s + var(--in)); }
+	.js .hero-art .wcat, .js .hero-art .ocat .spr { opacity: 0; animation: pop .6s calc(1.3s + var(--in)) forwards; }
 	.hero-art .f3 .browser { animation: bob 6s 1.6s ease-in-out infinite; }
 }
 @keyframes deal { from { opacity: 0; transform: translateY(40px) rotate(0deg) scale(.94); } to { opacity: 1; transform: rotate(var(--r)); } }
@@ -295,3 +296,24 @@ a { color: inherit; }
 @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (max-width: 520px) { .ask-hint { white-space: normal; max-width: 180px; } }
 .hero-art.asking .f3 { z-index: 5; }
+
+/* 入場動畫：商標淡入、黑貓從右走到左留下腳印，接著整片往上滑開；--in 讓開場動畫等它結束再開始 */
+:root { --in: 0s; }
+.intro-ov { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+	.intro { --in: 1.25s; }
+	.intro .intro-ov { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: var(--paper); cursor: pointer; animation: ov-up .55s 1.2s cubic-bezier(.7, 0, .3, 1) forwards; }
+	.intro-ov.gone { animation: ov-fade .25s forwards; }
+	.intro-ov .mark.big { width: 76px; height: 76px; opacity: 0; transform: scale(.8); animation: mk-in .5s .05s cubic-bezier(.2, .8, .3, 1.3) forwards; }
+	.intro-walk { position: relative; width: 260px; height: 64px; border-bottom: 1px solid var(--line); overflow: hidden; }
+	.icat { position: absolute; bottom: 2px; left: 0; width: 92px; height: 63px; background: url("cats/anim-black-walk.webp") 0 0 / 1400% 100% no-repeat; transform: translateX(260px); animation: walk-x 1.15s linear forwards, walk-f .7s steps(14, jump-none) infinite; }
+	.pw { position: absolute; bottom: 5px; width: 7px; height: 5px; border-radius: 50%; background: var(--muted); opacity: 0; animation: pw-in .3s forwards; }
+	.pw.p1 { left: 196px; animation-delay: .38s; } .pw.p2 { left: 164px; bottom: 9px; animation-delay: .52s; }
+	.pw.p3 { left: 132px; animation-delay: .66s; } .pw.p4 { left: 100px; bottom: 9px; animation-delay: .8s; }
+}
+@keyframes ov-up { to { transform: translateY(-100%); visibility: hidden; } }
+@keyframes ov-fade { to { opacity: 0; visibility: hidden; } }
+@keyframes mk-in { to { opacity: 1; transform: none; } }
+@keyframes walk-x { to { transform: translateX(-100px); } }
+@keyframes walk-f { to { background-position-x: 100%; } }
+@keyframes pw-in { to { opacity: .55; } }
