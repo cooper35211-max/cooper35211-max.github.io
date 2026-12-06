@@ -57,7 +57,6 @@
 				<div class="bg-pos" aria-hidden="true"><div class="bc bground"><div class="flipper"><i class="spr stretch"></i><i class="spr loaf"></i><i class="spr pounce"></i><i class="spr paw"></i><i class="spr scared"></i></div></div></div>
 				<span class="gball" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c96f5a"/><path d="M4 9c5 1 11 6 13 13M7 4c4 3 9 9 10 16M14 2.5c2 4 5 8 7.5 10M3 14c4-1 9 0 13 4" fill="none" stroke="#f3d3c6" stroke-width="1.2" stroke-linecap="round"/><path d="M21 15c1.5 2 1 5-1.5 6.5" fill="none" stroke="#c96f5a" stroke-width="1.2" stroke-linecap="round"/></svg></span>
 				<div class="ocat" aria-hidden="true"><i class="spr walk"></i><i class="spr sit"></i></div>
-				<button class="snd" type="button" aria-pressed="true" aria-label="點貓會叫：開"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>喵</span></button>
 			</div>
 			<dl class="facts">
 				<div><dt>4 個</dt><dd>完整網站作品，涵蓋官網、購物、報名、訂位</dd></div>
@@ -251,30 +250,6 @@
 	var art = document.querySelector('.hero-art');
 	if (!art) return;
 	var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-	// 貓叫聲：只在訪客點貓時播（瀏覽器也只允許點了才出聲）；開場圖左上角的喇叭可以關，設定記在這台瀏覽器
-	// 音源：Wikimedia Commons「2015-11-24.νιαούρισμα.Νιάου.noise reduced.flac」，CC0；三隻貓用不同音高
-	var meow = (function () {
-		var btn = art.querySelector('.snd'), on = true, clips = {};
-		try { on = localStorage.getItem('cl-meow') !== 'off'; } catch (e) {}
-		function paint() { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.setAttribute('aria-label', '點貓會叫：' + (on ? '開' : '關')); btn.classList.toggle('muted', !on); }
-		paint();
-		btn.addEventListener('click', function () { on = !on; paint(); try { localStorage.setItem('cl-meow', on ? 'on' : 'off'); } catch (e) {} if (on) play('white'); });
-		function clip(name) {
-			if (!clips[name]) { clips[name] = new Audio('cats/meow-' + name + '.mp3'); clips[name].preload = 'auto'; clips[name].volume = .55; }
-			return clips[name];
-		}
-		// 第一次碰到開場圖就先載好，點下去才不會慢半拍
-		function warm() { if (on) ['white', 'orange', 'black', 'black-scared'].forEach(clip); }
-		art.addEventListener('pointerenter', warm, { once: true });
-		art.addEventListener('touchstart', warm, { once: true, passive: true });
-		function play(name) {
-			if (!on) return;
-			var a = clip(name);
-			try { a.currentTime = 0; } catch (e) {}
-			var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
-		}
-		return play;
-	})();
 	function sprite(el, n, fps) {
 		var f = 0, t = null;
 		return {
@@ -347,7 +322,7 @@
 	function closeAsk(refocus) { ask.hidden = true; art.classList.remove('asking'); wb.setAttribute('aria-expanded', 'false'); if (refocus) wb.focus(); }
 	wb.addEventListener('click', function () {
 		if (!ask.hidden && !ask.classList.contains('hint')) { closeAsk(false); return; }
-		meow('white'); cheer(); openAsk();
+		cheer(); openAsk();
 	});
 	ask.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAsk(true); });
 	document.addEventListener('click', function (e) { if (e.target.isConnected && !ask.hidden && !ask.contains(e.target) && !wb.contains(e.target)) closeAsk(false); });
@@ -358,7 +333,7 @@
 		seen = true; try { sessionStorage.setItem('cl-ask-hint', '1'); } catch (e) {}
 		ask.innerHTML = ''; ask.className = 'ask hint'; ask.hidden = false; art.classList.add('asking');
 		var h = el('button', 'ask-hint', '不知道從哪個作品看起？點我推薦喵'); h.type = 'button';
-		h.onclick = function (e) { e.stopPropagation(); meow('white'); cheer(); openAsk(); };
+		h.onclick = function (e) { e.stopPropagation(); cheer(); openAsk(); };
 		ask.appendChild(h);
 		setTimeout(function () { if (ask.classList.contains('hint')) closeAsk(false); }, 8000);
 	}
@@ -530,14 +505,14 @@
 
 		function scare(box, l) {
 			if (busy || !box.classList.contains('on')) return;
-			busy = true; clear(); only(box, l); meow('black-scared');
+			busy = true; clear(); only(box, l);
 			if (box === ground) place(0);
 			run(l, 0, 21, 22, function () { show(box, false); later(next, 450); });
 		}
 		shelf.addEventListener('click', function () { scare(shelf, shelfScared); });
 		ground.addEventListener('click', function () { scare(ground, groundScared); });
 		peekBox.addEventListener('click', function () {
-			if (busy || spot !== 0) return; busy = true; clear(); meow('black');
+			if (busy || spot !== 0) return; busy = true; clear();
 			hidePeek(350);
 		});
 		peek.f(0);
@@ -557,9 +532,8 @@
 		until = 0.12 + Math.random() * 0.3;
 	}
 	walk.show(false); sit.show(true); sit.frame(0); place();
-	// 點橘貓：叫一聲、跳一下
+	// 點橘貓：跳一下
 	oc.addEventListener('click', function () {
-		meow('orange');
 		if (still) return;
 		oc.classList.remove('hop'); void oc.offsetWidth; oc.classList.add('hop');
 	});
