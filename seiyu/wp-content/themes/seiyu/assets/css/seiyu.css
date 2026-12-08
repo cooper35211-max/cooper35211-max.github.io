@@ -777,9 +777,12 @@ html.sy-loading .sy-music { visibility: hidden; }
 
 /* ---------- 英文網頁（2026-12-08 中英雙語） ----------
  * 中文版的字距（0.08–0.3em）、直排標語、手寫中文標題字是為中文設計的；英文頁改成：
- * 標題用 Forum（英文小標本來就用的字體），字距收小，首屏標語改橫排。uppercase 的英文小標（.sy-en 等）維持原本的寬字距。
+ * 標題沿用辰宇落雁體自己的英文字母（同一套手寫筆觸，字母本來就在 seiyu-heading.woff2 裡）；它的 x 高度只有 0.32，
+ * 用 font-size-adjust 放大到一般比例。字距收小，首屏標語改橫排。uppercase 的英文小標（.sy-en 等）維持 Forum 與原本的寬字距。
  */
-html[lang^="en"] { --wp--preset--font-family--heading: Forum, "Noto Sans", "Noto Sans TC", serif; --wp--preset--font-family--body: "Noto Sans", "Noto Sans TC", sans-serif; }
+html[lang^="en"] { --wp--preset--font-family--heading: "Seiyu Heading", "Noto Sans", "Noto Sans TC", sans-serif; --wp--preset--font-family--body: "Noto Sans", "Noto Sans TC", sans-serif; }
+html[lang^="en"] :is(h1, h2, h4, h5, h6, .sy-brand__name, .sy-loader__name, .sy-hero__title) { font-size-adjust: ex-height 0.5; } /* 筆畫很細，比一般字體再放大一點 */
+html[lang^="en"] .sy-month__title { font-size-adjust: none; }
 html[lang^="en"] body { letter-spacing: 0.01em; }
 html[lang^="en"] :is(h1, h2, h3, h4, h5, h6) { letter-spacing: 0.01em; }
 html[lang^="en"] :is(.sy-brand__name) { letter-spacing: 0.04em; }
@@ -792,4 +795,5 @@ html[lang^="en"] .sy-hero__line { text-align: center; }
 html[lang^="en"] .sy-hero__line + .sy-hero__line { margin-top: 0; }
 html[lang^="en"] .sy-hero__vtext { letter-spacing: 0.14em; }
 html[lang^="en"] :is(h1, h2, h3, .sy-head__title) { text-wrap: balance; }
-html[lang^="en"] .sy-month__title small { order: 0; } /* 英文「December 2026」：年份放在月份後面 */
+html[lang^="en"] .sy-month__title small { order: 1; } /* 英文「December 2026」：年份放在月份後面 */
+html[lang^="en"] .sy-month__title > .sy-num { font-size: clamp(2rem, 9vw, 3rem); } /* 英文月份比「12月」長，手機版縮小免得超出畫面 */
