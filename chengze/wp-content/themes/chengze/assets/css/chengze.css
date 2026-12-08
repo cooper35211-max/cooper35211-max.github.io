@@ -567,3 +567,10 @@ html { scroll-behavior: smooth; }
 	.cz-jump .cz-tile a { font-size: 0.9375rem; }
 	.cz-postnav .post-navigation-link-next { text-align: left; }
 }
+
+/* 中／EN 語言切換（頁首資訊列右側，2026-12-08） */
+.cz-lang { margin: 0; white-space: nowrap; }
+.cz-lang span[aria-current] { color: var(--wp--preset--color--base); font-weight: 700; }
+.cz-lang a { font-weight: 400; text-decoration: none; padding: 2px 4px; }
+.cz-lang a:hover, .cz-lang a:focus-visible { text-decoration: underline; }
+.cz-lang span[aria-hidden] { opacity: .5; padding: 0 2px; }

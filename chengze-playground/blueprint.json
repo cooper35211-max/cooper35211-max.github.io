@@ -2,7 +2,7 @@
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
 		"title": "承澤自動化設備有限公司 企業官網（作品集示意）",
-		"description": "WordPress 區塊佈景主題＋WPForms 聯絡表單。公司、產品、案例皆為虛構。",
+		"description": "WordPress 區塊佈景主題＋WPForms 聯絡表單＋Polylang 中英雙語（右上角「中／EN」切換）。公司、產品、案例皆為虛構。",
 		"author": "cooper35211-max"
 	},
 	"landingPage": "/",
@@ -23,6 +23,16 @@
 			"pluginData": {
 				"resource": "wordpress.org/plugins",
 				"slug": "wpforms-lite"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "polylang"
 			},
 			"options": {
 				"activate": true
