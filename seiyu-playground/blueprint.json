@@ -1,8 +1,8 @@
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
-		"title": "青嶼茶室 課程報名網站（作品集示意）",
-		"description": "WordPress 區塊佈景主題＋Events Manager 報名＋WPForms 包場詢問。店名、地址、課程、帳號皆為虛構。",
+		"title": "青嶼茶室 課程報名網站＋中英雙語（作品集示意）",
+		"description": "WordPress 區塊佈景主題＋Events Manager 報名＋WPForms 包場詢問＋Polylang 中英雙語（右上角「中／EN」切換，中英文場次共用名額）。店名、地址、課程、帳號皆為虛構。",
 		"author": "cooper35211-max"
 	},
 	"landingPage": "/",
@@ -43,6 +43,16 @@
 			"pluginData": {
 				"resource": "wordpress.org/plugins",
 				"slug": "wpforms-lite"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "polylang"
 			},
 			"options": {
 				"activate": true

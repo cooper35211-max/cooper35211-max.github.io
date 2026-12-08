@@ -304,6 +304,7 @@ html.sy-reveal-on .sy-unveil.sy-reveal { opacity: 1; translate: none; }
 /* ---------- e：標題逐字浮現（程式把字拆成 .sy-ch；父層加上 .is-in 時依序出現） ---------- */
 html.sy-split-on .sy-ch { display: inline-block; opacity: 0; transition: opacity 0.8s ease; transition-delay: calc(var(--sy-d, 0s) + var(--ci, 0) * 80ms); }
 html.sy-split-on .is-in .sy-ch, html.sy-split-on .sy-ch-wrap.is-in .sy-ch { opacity: 1; }
+html.sy-split-on .sy-w { white-space: nowrap; } /* 英文單字不拆行（seiyu-motion.js 把一個字的字母包在 .sy-w） */
 @media (prefers-reduced-motion: no-preference) {
 	html.sy-split-on .sy-ch { translate: 0 0.45em; filter: blur(4px); transition: opacity 0.8s ease, translate 0.9s var(--sy-ease), filter 0.8s ease; transition-delay: calc(var(--sy-d, 0s) + var(--ci, 0) * 80ms); }
 	html.sy-split-on .is-in .sy-ch { translate: 0 0; filter: blur(0); }
@@ -718,6 +719,7 @@ html { scroll-padding-top: 2rem; }
 @media (max-width: 781px) { .sy-related { grid-template-columns: 1fr; } .sy-related-course { grid-template-columns: 6rem 1fr; } }
 .sy-404 { padding: clamp(6rem, 14vw, 10rem) var(--wp--preset--spacing--50) !important; }
 .sy-404 > * + * { margin-top: 1.5rem; }
+.sy-404 .has-text-align-center { margin-inline: auto !important; } /* 有 max-width 的置中標題要連方塊一起置中（英文標題較長時看得出偏左） */
 /* EM 7.6 報名表的實際結構（2026-11-24 量過）：section > h3.em-booking-section-title ＋ p > label＋input */
 .sy-ev .em-booking-form section { margin: 0 0 1.75rem; }
 .sy-ev .em-booking-section-title { font-family: inherit !important; font-size: 0.8125rem !important; font-weight: 500; letter-spacing: 0.2em; color: var(--sy-green); margin: 0 0 1rem !important; padding-bottom: 0.6rem; border-bottom: 1px solid var(--sy-greige); }
@@ -772,3 +774,22 @@ html { scroll-padding-top: 2rem; }
 }
 html.sy-loading .sy-music { visibility: hidden; }
 @media print { .sy-music { display: none; } }
+
+/* ---------- 英文網頁（2026-12-08 中英雙語） ----------
+ * 中文版的字距（0.08–0.3em）、直排標語、手寫中文標題字是為中文設計的；英文頁改成：
+ * 標題用 Forum（英文小標本來就用的字體），字距收小，首屏標語改橫排。uppercase 的英文小標（.sy-en 等）維持原本的寬字距。
+ */
+html[lang^="en"] { --wp--preset--font-family--heading: Forum, "Noto Sans", "Noto Sans TC", serif; --wp--preset--font-family--body: "Noto Sans", "Noto Sans TC", sans-serif; }
+html[lang^="en"] body { letter-spacing: 0.01em; }
+html[lang^="en"] :is(h1, h2, h3, h4, h5, h6) { letter-spacing: 0.01em; }
+html[lang^="en"] :is(.sy-brand__name) { letter-spacing: 0.04em; }
+html[lang^="en"] :is(.wp-element-button, .wp-block-button__link, .sy-nav, .sy-nav a, .sy-arrow, .sy-session__closed, .sy-point__title, .sy-step__time, .sy-post__date, .sy-post__title, .sy-qa summary, .sy-note__title, .sy-facts dt, .sy-chip, .sy-anchors a, .sy-tea__tags, .sy-tea__name, .sy-flowsteps h3, .sy-contact__title, .sy-article > h2, .sy-related-course__name, .sy-hero__season, .sy-lang) { letter-spacing: 0.02em; }
+html[lang^="en"] .sy-ev .em-booking-form :is(label, .em-booking-form-section-title, input[type="submit"], button[type="submit"]),
+html[lang^="en"] .sy-ev .em-booking-submit,
+html[lang^="en"] .sy-form :is(.wpforms-field-label, .wpforms-submit) { letter-spacing: 0.02em !important; }
+html[lang^="en"] .sy-hero__title { writing-mode: horizontal-tb; font-size: clamp(2rem, 2.9vw, 2.875rem); line-height: 1.2; letter-spacing: 0.01em; gap: 0.15em; }
+html[lang^="en"] .sy-hero__line { text-align: center; }
+html[lang^="en"] .sy-hero__line + .sy-hero__line { margin-top: 0; }
+html[lang^="en"] .sy-hero__vtext { letter-spacing: 0.14em; }
+html[lang^="en"] :is(h1, h2, h3, .sy-head__title) { text-wrap: balance; }
+html[lang^="en"] .sy-month__title small { order: 0; } /* 英文「December 2026」：年份放在月份後面 */

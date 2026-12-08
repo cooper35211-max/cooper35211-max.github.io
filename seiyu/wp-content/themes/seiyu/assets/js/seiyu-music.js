@@ -21,7 +21,7 @@
 
 	function render( playing ) {
 		btn.setAttribute( 'aria-pressed', wanted ? 'true' : 'false' );
-		btn.setAttribute( 'aria-label', wanted ? '背景音樂：開啟中，按一下關閉' : '背景音樂：已關閉，按一下播放' );
+		btn.setAttribute( 'aria-label', ( wanted ? btn.dataset.labelOn : btn.dataset.labelOff ) || btn.getAttribute( 'aria-label' ) ); // 文字由 PHP 輸出（分語言）
 		btn.classList.toggle( 'is-playing', !! playing );
 		btn.classList.toggle( 'is-off', ! wanted );
 	}

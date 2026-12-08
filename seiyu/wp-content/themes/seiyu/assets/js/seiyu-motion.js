@@ -14,16 +14,21 @@
 	// ---------- 標題逐字 ----------
 	function split( el ) {
 		var n = 0;
-		el.setAttribute( 'aria-label', el.textContent.replace( /\s+/g, '' ) );
+		// 報讀整句：中文字之間的空白拿掉，英文字之間留一個空白
+		el.setAttribute( 'aria-label', el.textContent.replace( /\s+/g, ' ' ).trim().replace( /([^\x00-\x7f]) (?=[^\x00-\x7f])/g, '$1' ) );
 		( function walk( node ) {
 			Array.prototype.slice.call( node.childNodes ).forEach( function ( c ) {
 				if ( c.nodeType === 3 ) {
 					var frag = document.createDocumentFragment();
+					var word = null; // 英文單字的字母包在同一個不換行的 span，免得一個字被拆到兩行（中文照樣一字一個、可在字間換行）
 					Array.from( c.textContent ).forEach( function ( ch ) {
-						if ( ! ch.trim() ) { frag.appendChild( document.createTextNode( ch ) ); return; }
+						if ( ! ch.trim() ) { word = null; frag.appendChild( document.createTextNode( ch ) ); return; }
+						var latin = /[\x21-\x7e\u00c0-\u024f\u2019]/.test( ch );
+						if ( latin && ! word ) { word = document.createElement( 'span' ); word.className = 'sy-w'; frag.appendChild( word ); }
+						if ( ! latin ) { word = null; }
 						var s = document.createElement( 'span' );
 						s.className = 'sy-ch'; s.setAttribute( 'aria-hidden', 'true' ); s.style.setProperty( '--ci', n++ ); s.textContent = ch;
-						frag.appendChild( s );
+						( word || frag ).appendChild( s );
 					} );
 					c.parentNode.replaceChild( frag, c );
 				} else if ( c.nodeType === 1 ) { walk( c ); }
@@ -60,7 +65,7 @@
 				m.hidden = ! shown;
 				n += shown;
 			} );
-			if ( announce !== false ) { count.textContent = '共 ' + n + ' 場'; }
+			if ( announce !== false ) { count.textContent = ( count.dataset.tpl || '共 %d 場' ).replace( '%d', n ); }
 		};
 		btns.forEach( function ( b ) {
 			b.addEventListener( 'click', function () {
