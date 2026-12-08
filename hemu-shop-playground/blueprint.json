@@ -2,7 +2,7 @@
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
 		"title": "禾沐植萃 HEMU Botanics 網路商店（作品集示意）",
-		"description": "WooCommerce + 綠界測試環境。品牌、商品、訂單皆為虛構。",
+		"description": "WooCommerce + 綠界測試環境，中英雙語（Polylang）。品牌、商品、訂單皆為虛構。",
 		"author": "cooper35211-max"
 	},
 	"landingPage": "/",
@@ -35,7 +35,17 @@
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "wordpress.org/plugins",
-				"slug": "ecpay-ecommerce-for-woocommerce"
+				"slug": "polylang"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "woo-poly-integration"
 			},
 			"options": {
 				"activate": true

@@ -895,3 +895,17 @@ header :is(.wp-block-search__button, .wc-block-customer-account a, .wc-block-min
 	.wp-block-post-featured-image img, .wc-block-components-product-image img, .hemu-pair__img img, .hemu-zoom img { transition: scale 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) !important; }
 	:is(.wp-block-post-featured-image a, .wc-block-components-product-image a, .hemu-pair__img, .hemu-zoom):is(:hover, :focus-visible) img { scale: 1.05; }
 }
+
+/* 英文版：中文排版用的寬字距套到英文字會太散，另外縮小 */
+html[lang^="en"] .hemu-index .en { letter-spacing: 0.04em; }
+html[lang^="en"] .hemu-index a > span:first-child { flex-shrink: 0; }
+html[lang^="en"] .hemu-kv__title { letter-spacing: 0.06em; line-height: 1.4; }
+html[lang^="en"] .hemu-kv__lead { letter-spacing: 0.04em; line-height: 1.7; }
+html[lang^="en"] .hemu-notice > * { max-width: none; }
+html[lang^="en"] {
+	--wp--preset--font-family--body: "Noto Serif", "Noto Serif TC", serif;
+	--wp--preset--font-family--heading: "Noto Serif", "Noto Serif TC", serif;
+	--wp--preset--font-family--ui: "Noto Sans", "Noto Sans TC", sans-serif;
+}
+html[lang^="en"] body { letter-spacing: 0.01em; }
+html[lang^="en"] :is(h1, h2, h3, h4, h5, h6) { letter-spacing: 0.02em; }

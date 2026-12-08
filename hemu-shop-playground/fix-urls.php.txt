@@ -44,6 +44,13 @@ foreach ( WC_Shipping_Zones::get_zones() as $z ) {
 		update_option( 'woocommerce_flat_rate_' . $iid . '_settings', array( 'title' => '宅配（展示用，Playground 限定）', 'tax_status' => 'none', 'cost' => '100' ) );
 	}
 }
+// 英文版：展示用付款的英文說明寫進 Polylang 字串翻譯；語言快取裡存著舊網址，清掉
+if ( function_exists( 'hemu_sync_gateway_strings' ) ) {
+	hemu_sync_gateway_strings();
+}
+if ( function_exists( 'PLL' ) ) {
+	PLL()->model->clean_languages_cache();
+}
 update_option( 'permalink_structure', '/%postname%/' );
 update_option( 'woocommerce_coming_soon', 'no' );
 flush_rewrite_rules();
