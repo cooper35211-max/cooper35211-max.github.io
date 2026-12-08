@@ -66,7 +66,8 @@
 		'Go to the Previous Month': '上個月', 'Go to the Next Month': '下個月', 'Choose the Month': '選擇月份', 'Choose the Year': '選擇年份',
 		'Navigation bar': '切換月份', 'Notifications alt+T': '通知（alt+T）'
 	};
-	var TEXT = { Pending: '待確認（店家確認後會寄 Email 通知）', Confirmed: '已確認', Cancelled: '已取消', 'N/A': '（無）' };
+	var EN = /^en/.test( document.documentElement.lang ); // 英文頁（2026-12-08）：WPCafe 原文就是英文，只換訂位狀態的說明，日曆、標點不動
+	var TEXT = EN ? { Pending: 'Pending (we will email you once it is confirmed)', 'N/A': '—' } : { Pending: '待確認（店家確認後會寄 Email 通知）', Confirmed: '已確認', Cancelled: '已取消', 'N/A': '（無）' };
 	function day( label ) {
 		var m = /^(Today, )?(\w+day), (\w+) (\d+)(?:st|nd|rd|th), (\d{4})(, selected)?$/.exec( label );
 		if ( ! m || ! MONTHS[ m[ 3 ] ] ) { return null; }
@@ -83,7 +84,7 @@
 			// 完成畫面那句：「名字, 已為您保留座位： 日期 ， 時間.」→「名字，已為您保留座位：日期 時間。」
 			return;
 		}
-		if ( TEXT[ t ] ) { r = TEXT[ t ]; } else if ( SHORT[ t ] && node.parentElement.closest( '[data-slot=calendar]' ) ) { r = SHORT[ t ]; } else if ( node.parentElement.closest( '[data-slot=calendar]' ) ) { r = month( t ); }
+		if ( TEXT[ t ] ) { r = TEXT[ t ]; } else if ( EN ) { r = null; } else if ( SHORT[ t ] && node.parentElement.closest( '[data-slot=calendar]' ) ) { r = SHORT[ t ]; } else if ( node.parentElement.closest( '[data-slot=calendar]' ) ) { r = month( t ); }
 		if ( r ) { node.nodeValue = s.replace( t, r ); }
 	}
 	function fixSentence( el ) {
@@ -100,12 +101,12 @@
 	function scan( base ) {
 		var w = document.createTreeWalker( base, NodeFilter.SHOW_TEXT ), n;
 		while ( ( n = w.nextNode() ) ) { fixText( n ); }
-		base.querySelectorAll( '[aria-label]' ).forEach( function ( el ) {
+		if ( ! EN ) { base.querySelectorAll( '[aria-label]' ).forEach( function ( el ) {
 			var a = el.getAttribute( 'aria-label' ), r = LABEL[ a ] || ( WD[ a ] ? '星期' + WD[ a ] : null ) || day( a ) || month( a );
 			if ( r ) { el.setAttribute( 'aria-label', r ); }
 		} );
 		base.querySelectorAll( 'option' ).forEach( function ( o ) { var r = month( o.textContent.trim() ); if ( r ) { o.textContent = r; } } );
-		base.querySelectorAll( 'p, div, span' ).forEach( function ( el ) { if ( el.children.length < 6 && el.textContent.indexOf( '已為您保留座位' ) >= 0 && ! el.querySelector( 'p, div' ) ) { fixSentence( el ); } } );
+		base.querySelectorAll( 'p, div, span' ).forEach( function ( el ) { if ( el.children.length < 6 && el.textContent.indexOf( '已為您保留座位' ) >= 0 && ! el.querySelector( 'p, div' ) ) { fixSentence( el ); } } ); }
 		// 時段、人數的下拉按鈕（Radix）沒有名稱，螢幕報讀器只念「按鈕」：用欄位標籤補 aria-label
 		// 用 aria-labelledby 指向「欄位標籤＋按鈕自己」，報讀器會念「時段 15:30」（aria-label 會蓋掉目前選的值）
 		root.querySelectorAll( 'button[role=combobox]:not([aria-labelledby])' ).forEach( function ( btn, i ) {
@@ -115,7 +116,7 @@
 			if ( ! btn.id ) { btn.id = 'kuri-cb-' + i; }
 			btn.setAttribute( 'aria-labelledby', lab.id + ' ' + btn.id );
 		} );
-		base.querySelectorAll( '[lang="en-US"]' ).forEach( function ( el ) { el.setAttribute( 'lang', 'zh-Hant-TW' ); } );
+		if ( ! EN ) { base.querySelectorAll( '[lang="en-US"]' ).forEach( function ( el ) { el.setAttribute( 'lang', 'zh-Hant-TW' ); } ); }
 	}
 	var busy = false;
 	var mo = new MutationObserver( function () {

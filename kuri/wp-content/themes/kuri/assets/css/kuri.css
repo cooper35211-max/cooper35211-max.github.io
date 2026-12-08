@@ -355,3 +355,25 @@ html.kuri-reveal-on .kuri-reveal.is-in { opacity: 1; }
 	.kuri-buddy__cat { width: 83px; }
 	.kuri-buddy__say { display: none; } /* 手機版畫面窄，自動說話會蓋到內容；點店長才出現對話框 */
 }
+
+/* ---------- 英文頁（2026-12-08 中英雙語） ---------- */
+/* 標題逐字浮現：每個單字包一層，不在字母中間換行；英文字數多，每字間隔縮短 */
+.kuri-word { display: inline-block; white-space: nowrap; }
+html[lang^="en"].kuri-split-on .kuri-ch { transition-delay: calc(var(--kuri-d, 0s) + var(--ci, 0) * 30ms); }
+/* 頁首：選單後面接「中／EN」切換（inc/i18n.php 包一層 .kuri-header__end） */
+.kuri-header__end { display: flex; align-items: center; gap: clamp(0.75rem, 2vw, 1.5rem); }
+.kuri-lang { margin: 0; display: flex; gap: 0.35em; font-size: 0.9375rem; white-space: nowrap; }
+.kuri-lang a { text-decoration: none; }
+.kuri-lang a:hover { text-decoration: underline; }
+.kuri-lang [aria-current] { font-weight: 600; }
+/* 苦累蛙的英文字母本身字距就寬：英文頁拿掉中文用的加寬字距 */
+html[lang^="en"] body { letter-spacing: 0; }
+html[lang^="en"] :is(h1, h2, h3, h4) { letter-spacing: 0.01em; }
+html[lang^="en"] .kuri-hero__title { font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.2; letter-spacing: 0; }
+html[lang^="en"] .kuri-brand__name { letter-spacing: 0.03em; }
+html[lang^="en"] .kuri-loader__name { letter-spacing: 0.08em; padding-left: 0.08em; }
+@keyframes kuri-name-en { from { opacity: 0.25; filter: blur(6px); letter-spacing: 0.3em; } to { opacity: 1; filter: blur(0); letter-spacing: 0.08em; } }
+html[lang^="en"] .kuri-loader__name { animation-name: kuri-name-en; }
+/* 區塊標題下的英文小字（ABOUT US…）在英文頁跟標題重複，不顯示 */
+html[lang^="en"] .kuri-head__en { display: none; }
+html[lang^="en"] .kuri-head__title { margin-bottom: clamp(2rem, 4vw, 3rem); }

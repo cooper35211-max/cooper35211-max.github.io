@@ -11,16 +11,21 @@
 
 	function split( el ) {
 		var n = 0;
-		el.setAttribute( 'aria-label', el.textContent.replace( /\s+/g, '' ) );
+		// 英文頁（2026-12-08 中英雙語）：報讀文字保留單字間的空格（<br> 也算一個空格），每個單字包一層不斷行的 span，免得在字母中間換行
+		var en = /^en/.test( root.lang );
+		el.setAttribute( 'aria-label', en ? ( el.innerText || el.textContent ).replace( /\s+/g, ' ' ).trim() : el.textContent.replace( /\s+/g, '' ) );
 		( function walk( node ) {
 			Array.prototype.slice.call( node.childNodes ).forEach( function ( c ) {
 				if ( c.nodeType === 3 ) {
-					var frag = document.createDocumentFragment();
+					var frag = document.createDocumentFragment(), word = null;
 					Array.from( c.textContent ).forEach( function ( ch ) {
-						if ( ! ch.trim() ) { frag.appendChild( document.createTextNode( ch ) ); return; }
+						if ( ! ch.trim() ) { word = null; frag.appendChild( document.createTextNode( ch ) ); return; }
 						var s = document.createElement( 'span' );
 						s.className = 'kuri-ch'; s.setAttribute( 'aria-hidden', 'true' ); s.style.setProperty( '--ci', n++ ); s.textContent = ch;
-						frag.appendChild( s );
+						if ( en ) {
+							if ( ! word ) { word = document.createElement( 'span' ); word.className = 'kuri-word'; word.setAttribute( 'aria-hidden', 'true' ); frag.appendChild( word ); }
+							word.appendChild( s );
+						} else { frag.appendChild( s ); }
 					} );
 					c.parentNode.replaceChild( frag, c );
 				} else if ( c.nodeType === 1 ) { walk( c ); }
@@ -398,7 +403,7 @@
 		// 店長的個性：被點會開心瞇眼；閒置 20 秒睡著（滑鼠移過去、捲動、按鍵就醒）；捲到不同區塊會說一句話
 		var happyT, idleT, sayT, said = {};
 		var say = buddy.querySelector( '.kuri-buddy__say' );
-		var LINES = { photos: '我是店長，歡迎進來坐坐喵', about: '今天的和栗蒙布朗很推薦喵', access: '營業到 6 點，週三休息喵', faq: '有問題都可以問我喵～' }; // 本週甜點、訂位區店長會躲起來，所以不在這裡
+		var LINES = ( window.kuriI18n && window.kuriI18n.lines ) || { photos: '我是店長，歡迎進來坐坐喵', about: '今天的和栗蒙布朗很推薦喵', access: '營業到 6 點，週三休息喵', faq: '有問題都可以問我喵～' }; // 英文頁由 inc/i18n.php 提供（kuriI18n.lines） // 本週甜點、訂位區店長會躲起來，所以不在這裡
 		var wake = function () {
 			buddy.classList.remove( 'is-sleep' );
 			clearTimeout( idleT );
