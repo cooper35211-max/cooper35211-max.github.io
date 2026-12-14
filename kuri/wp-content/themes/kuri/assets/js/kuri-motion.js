@@ -32,6 +32,14 @@
 			} );
 		} )( el );
 	}
+	// 套版：滿版照片首屏時頁首先透明，捲到照片快結束就換回米色底
+	if ( document.body.classList.contains( 'kuri-hero-photo' ) ) {
+		var hdr = document.querySelector( '.kuri-header' ), ph = document.querySelector( '.kuri-hero--photo' );
+		if ( hdr && ph ) {
+			var solid = function () { hdr.classList.toggle( 'is-solid', ph.getBoundingClientRect().bottom < hdr.offsetHeight + 8 || document.documentElement.classList.contains( 'has-modal-open' ) ); };
+			addEventListener( 'scroll', solid, { passive: true } ); addEventListener( 'resize', solid ); solid();
+		}
+	}
 	var heroTitle = document.querySelector( '.kuri-hero__title' );
 	var heads = document.querySelectorAll( '.kuri-split' );
 	if ( heroTitle || heads.length ) {
@@ -172,7 +180,8 @@
 		}, { rootMargin: '150px 0px' } ).observe( target );
 	};
 
-	if ( 'IntersectionObserver' in window && Element.prototype.animate ) {
+	// 套版：店家設定關掉貓咪（extras.cats）時 body 沒有 kuri-cats，橘貓整段不跑
+	if ( document.body.classList.contains( 'kuri-cats' ) && 'IntersectionObserver' in window && Element.prototype.animate ) {
 		if ( ! still ) { requestAnimationFrame( tick ); }
 
 		// 交通：從左緣探出來
