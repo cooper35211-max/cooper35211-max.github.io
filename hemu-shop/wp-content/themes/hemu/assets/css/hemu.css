@@ -1,5 +1,5 @@
 /*
- * 禾沐植萃：補充 theme.json 做不到的樣式。
+ * 網店套版：補充 theme.json 做不到的樣式。
  * 2026-11-07 改版依 skills/wp-portfolio/SKILL.md「設計品質：日系網頁的做法」：
  * 3 色（底色、文字、陶土重點色）、大留白、細線取代框框、英文小標、直排標語、拱形照片。
  */
@@ -80,7 +80,10 @@ header .hemu-main-nav { margin-right: var(--wp--preset--spacing--30); }
 .wp-block-navigation__responsive-container.is-menu-open .hemu-nav-search { display: block; width: 100%; margin-top: 1rem; }
 
 @media (max-width: 599px) {
-	header .wp-block-site-title { font-size: 1rem !important; letter-spacing: 0.1em; }
+	/* 店名長（例如「禾沐植萃 HEMU Botanics」）時手機版改兩行，右邊的語言、會員、購物車、選單圖示才不會被擠出畫面 */
+	header .wp-block-site-title { font-size: 1rem !important; letter-spacing: 0.1em; white-space: normal; min-width: 0; flex: 1 1 auto; line-height: 1.4; }
+	header .alignwide.is-content-justification-space-between { gap: 0.75rem; }
+	header .alignwide > .wp-block-group { flex: none; }
 	header .alignwide > .wp-block-group { gap: 0.5rem; }
 	header .wp-block-search { display: none; }
 	header .hemu-main-nav { order: 9; margin-right: 0; }
@@ -170,7 +173,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 	.hemu-zigzag .hemu-offset { margin-top: var(--wp--preset--spacing--50); }
 }
 
-/* 系列與膚質：文字清單＋細線 */
+/* 分類與篩選屬性：文字清單＋細線 */
 .hemu-index { border-top: 1px solid var(--wp--preset--color--accent-6); }
 .hemu-index > * {
 	display: flex; justify-content: space-between; align-items: baseline;
