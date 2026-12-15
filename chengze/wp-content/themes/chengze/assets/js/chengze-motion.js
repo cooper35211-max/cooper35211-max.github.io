@@ -1,5 +1,5 @@
 /**
- * 承澤前台互動（不使用套件）：首頁輪播、數字從 0 數上去、捲動進場。
+ * 前台互動（不使用套件）：首頁輪播、數字從 0 數上去、捲動進場。
  * 系統開啟「減少動態效果」時：輪播不自動播放（可以手動切換）、數字直接顯示、不做進場動畫。
  * 沒有 JavaScript 時：輪播只顯示第一張，其他內容照常顯示（隱藏狀態只在本程式加上 class 之後才生效）。
  */
@@ -14,7 +14,7 @@
 		var DELAY = 6000, current = 0, timer = null, playing = ! reduce, hovering = false, focusing = false;
 		slider.setAttribute( 'role', 'region' );
 		slider.setAttribute( 'aria-roledescription', '輪播' );
-		slider.setAttribute( 'aria-label', '承澤主打訊息' );
+		slider.setAttribute( 'aria-label', '主打訊息' );
 		var live = document.createElement( 'div' );
 		live.className = 'cz-slides';
 		live.setAttribute( 'aria-live', 'off' );

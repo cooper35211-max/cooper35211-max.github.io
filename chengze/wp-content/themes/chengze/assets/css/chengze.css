@@ -1,5 +1,5 @@
 /* ==========================================================================
- * 承澤：頁首選單、焦點外框、按鈕互動（2026-11-15，依 wp-portfolio skill 做完禾沐後新增的規則補上）
+ * 頁首選單、焦點外框、按鈕互動（2026-11-15，依 wp-portfolio skill 做完禾沐後新增的規則補上）
  * 寫法對照 modern-web-guidance：ui-behaviors/motion、css/individual-transform-properties、
  * visual-design/custom-text-decorations、accessibility/accessibility
  *  - 位移、縮放、色塊蓋上、線條畫出只寫在 @media (prefers-reduced-motion: no-preference) 裡；顏色變化不論設定都保留
