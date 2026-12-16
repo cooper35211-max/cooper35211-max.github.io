@@ -4,10 +4,10 @@ PRODID:-//wp-events-plugin.com//7.7.1//EN
 TZID:Asia/Taipei
 X-WR-TIMEZONE:Asia/Taipei
 BEGIN:VEVENT
-UID:23@localhost
+UID:20@localhost
 DTSTART;TZID=Asia/Taipei:20270109T140000
 DTEND;TZID=Asia/Taipei:20270109T153000
-DTSTAMP:20261215T163543Z
+DTSTAMP:20261216T050022Z
 URL:https://cooper35211-max.github.io/seiyu/en/events/first-20270109-en/
 SUMMARY:First Tasting | A first class in three Taiwanese teas
 DESCRIPTION:\nTaste your way from a light\, floral Baozhong to a roasted oo
