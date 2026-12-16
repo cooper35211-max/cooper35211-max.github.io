@@ -4,10 +4,10 @@ PRODID:-//wp-events-plugin.com//7.7.1//EN
 TZID:Asia/Taipei
 X-WR-TIMEZONE:Asia/Taipei
 BEGIN:VEVENT
-UID:102@localhost
+UID:24@localhost
 DTSTART;TZID=Asia/Taipei:20270110T103000
 DTEND;TZID=Asia/Taipei:20270110T123000
-DTSTAMP:20261208T161631Z
+DTSTAMP:20261215T163543Z
 URL:https://cooper35211-max.github.io/seiyu/en/events/oolong-20270110-en/
 SUMMARY:High Mountain Oolong | Lishan\, Alishan and Shanlinxi
 DESCRIPTION:\nAll three are high mountain oolongs\, yet each altitude and m
@@ -16,7 +16,7 @@ DESCRIPTION:\nAll three are high mountain oolongs\, yet each altitude and m
  er”.\n\n\n\nThe class lasts about 120 minutes. Teaware\, tea and snacks 
  are all provided\, and everyone takes home a pack of the day's tea. Please
   arrive 5–10 minutes early for a welcome cup.\n
-ATTACH;FMTTYPE=image/jpeg:https://cooper35211-max.github.io/seiyu/wp-content/uploads/2026/11
+ATTACH;FMTTYPE=image/jpeg:https://cooper35211-max.github.io/seiyu/wp-content/uploads/2026/12
  /course-oolong.webp
 CATEGORIES:高山烏龍
 END:VEVENT
