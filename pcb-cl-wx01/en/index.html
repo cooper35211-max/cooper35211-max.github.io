@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL-WX01 Solar Weather Station Board | CL PCB Design Portfolio</title>
+<meta name="description" content="ESP32-S3 outdoor weather station board designed in KiCad 10: USB-C and solar inputs, 18650 battery, about 22 µA sleep current, outline fitted to a Hammond 1554E enclosure. ERC, DRC and schematic parity all at 0.">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-wx01/en/">
+<link rel="alternate" hreflang="zh-Hant" href="https://cooper35211-max.github.io/pcb-cl-wx01/">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../portfolio.css">
+<style>
+.lang-switch { margin-left: 16px; }
+.hero3d { margin: 0 0 8px; }
+.hero3d img { background: radial-gradient(circle at 50% 45%, #f3f1ec 0%, #e4e0d8 100%); border-radius: 14px; }
+.render-pair img { background: #e9e6df; border-radius: 10px; }
+.power .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.power svg { width: 100%; min-width: 720px; height: auto; display: block; }
+.power .box { fill: #fff; stroke: #0b6e63; stroke-width: 1.5; }
+.power .box.main { fill: #e6efec; }
+.power text { font: 500 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1f1c18; }
+.power text.sub { font-size: 11px; fill: #6b655c; font-weight: 400; }
+.power .ln { stroke: #0b6e63; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.power .bus { stroke: #0b6e63; stroke-width: 3; }
+.power .lbl { font-size: 11px; fill: #0b6e63; font-weight: 700; }
+.points li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header>
+	<div class="wrap">
+		<a class="back" href="../../pcb/">← PCB design</a><a class="back lang-switch" href="../" hreflang="zh-Hant">中文</a>
+		<div class="bar"></div>
+		<h1>CL-WX01 Solar Weather Station Board</h1>
+		<p>PCB design | KiCad 10 | 2-layer | USB-C, solar and 18650 power | Hammond 1554E enclosure</p>
+	</div>
+</header>
+<main>
+	<div class="wrap doc">
+		<figure class="hero3d">
+			<img src="../iso.webp" alt="3D view of the CL-WX01 board: ESP32-S3 module on the top edge, USB-C, solar and battery connectors on the left, sensor connectors on the right and bottom, coin-cell holder and microSD socket in the middle" width="1400" height="1052">
+		</figure>
+
+		<h2>Overview</h2>
+		<dl class="facts">
+			<div><dt>Stack-up</dt><dd>2-layer FR-4, 1.6 mm, 1 oz</dd></div>
+			<div><dt>Size</dt><dd>78.4 × 77.5 mm (1554E inner panel outline)</dd></div>
+			<div><dt>MCU</dt><dd>ESP32-S3-WROOM-1</dd></div>
+			<div><dt>Power</dt><dd>USB-C / 6 V solar panel / 18650</dd></div>
+			<div><dt>Sleep current</dt><dd>≈ 22 µA (estimated from datasheet typicals)</dd></div>
+			<div><dt>Checks</dt><dd>ERC 0 · DRC 0 · parity 0</dd></div>
+		</dl>
+		<p>This is the next revision of my <a href="../../pcb-weather-station/">ESP32 weather station board</a>. The previous board needed USB or an external supply. This one is meant to sit outdoors with no mains power: a solar panel charges an 18650 cell, the whole board spends most of its time in deep sleep, and it wakes up on a timer to measure, upload and go back to sleep.</p>
+		<p>The sensor set is the same as before (light, air temperature and humidity, rain, soil moisture, soil temperature, NB-IoT). The real-time clock and microSD logger are now on the board itself. The outline and mounting holes follow the inner-panel drawing of the Hammond 1554E watertight enclosure, and apart from USB-C, the solar, battery and sensor cables all leave the board edge through side-entry JST-PH connectors.</p>
+
+		<h2>Power architecture</h2>
+		<figure class="power">
+			<div class="scroll" tabindex="0"><svg viewBox="0 0 900 290" role="img" aria-labelledby="pw-t">
+				<title id="pw-t">Power architecture: USB-C and solar inputs each pass a TVS and a Schottky diode, are OR-ed into the BQ24074 charger, whose SYS output feeds a 3.3 V LDO and a 5 V boost converter; the 3.3 V rail feeds sensors through a load switch; the 18650 connects to the charger through reverse-polarity protection.</title>
+				<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#0b6e63"/></marker></defs>
+				<rect class="box" x="10" y="25" width="120" height="44" rx="8"/><text x="70" y="45" text-anchor="middle">USB-C 5 V</text><text class="sub" x="70" y="60" text-anchor="middle">CC 5.1 kΩ</text>
+				<rect class="box" x="10" y="125" width="120" height="44" rx="8"/><text x="70" y="145" text-anchor="middle">Solar panel 6 V</text><text class="sub" x="70" y="160" text-anchor="middle">JST-PH</text>
+				<rect class="box" x="160" y="25" width="120" height="44" rx="8"/><text x="220" y="45" text-anchor="middle">TVS + SS14</text><text class="sub" x="220" y="60" text-anchor="middle">no back-feed</text>
+				<rect class="box" x="160" y="125" width="120" height="44" rx="8"/><text x="220" y="145" text-anchor="middle">TVS + SS14</text><text class="sub" x="220" y="160" text-anchor="middle">no back-feed</text>
+				<path class="ln" d="M130 47H158"/><path class="ln" d="M130 147H158"/>
+				<path class="ln" d="M280 47H300V90H318"/><path class="ln" d="M280 147H300V110H318"/>
+				<rect class="box main" x="320" y="60" width="150" height="80" rx="8"/><text x="395" y="92" text-anchor="middle">BQ24074</text><text class="sub" x="395" y="109" text-anchor="middle">charger + power path</text><text class="sub" x="395" y="124" text-anchor="middle">input voltage tracking</text>
+				<rect class="box" x="320" y="215" width="150" height="50" rx="8"/><text x="395" y="237" text-anchor="middle">18650 Li-ion</text><text class="sub" x="395" y="253" text-anchor="middle">P-MOS reverse protection</text>
+				<path class="ln" d="M395 213V142"/><path class="ln" d="M405 142V213"/>
+				<path class="ln" d="M470 100H518"/><text class="lbl" x="482" y="93">SYS</text>
+				<path class="bus" d="M520 45V225"/>
+				<path class="ln" d="M520 45H558"/><path class="ln" d="M520 225H558"/>
+				<rect class="box" x="560" y="22" width="150" height="46" rx="8"/><text x="635" y="42" text-anchor="middle">XC6220 LDO</text><text class="sub" x="635" y="58" text-anchor="middle">3.3 V, 8 µA quiescent</text>
+				<rect class="box" x="560" y="112" width="150" height="46" rx="8"/><text x="635" y="132" text-anchor="middle">TPS22917 switch</text><text class="sub" x="635" y="148" text-anchor="middle">switchable sensor rail</text>
+				<rect class="box" x="560" y="202" width="150" height="46" rx="8"/><text x="635" y="222" text-anchor="middle">TPS610997 boost</text><text class="sub" x="635" y="238" text-anchor="middle">5 V, true disconnect</text>
+				<path class="ln" d="M635 68V110"/>
+				<path class="ln" d="M710 45H738"/><path class="ln" d="M710 135H738"/><path class="ln" d="M710 225H738"/>
+				<rect class="box" x="740" y="22" width="150" height="46" rx="8"/><text x="815" y="42" text-anchor="middle">ESP32-S3</text><text class="sub" x="815" y="58" text-anchor="middle">deep sleep</text>
+				<rect class="box" x="740" y="112" width="150" height="46" rx="8"/><text x="815" y="132" text-anchor="middle">Sensors · RTC · SD</text><text class="sub" x="815" y="148" text-anchor="middle">I²C / 1-Wire / SPI</text>
+				<rect class="box" x="740" y="202" width="150" height="46" rx="8"/><text x="815" y="222" text-anchor="middle">AM7020 · rain gauge</text><text class="sub" x="815" y="238" text-anchor="middle">5 V modules</text>
+			</svg></div>
+			<figcaption>In sleep only the ESP32, the LDO and the charger draw current. The ESP32 switches both the 3.3 V sensor rail and the 5 V rail, and turns them on only while measuring.</figcaption>
+		</figure>
+
+		<h2>Design decisions</h2>
+		<ol class="points">
+			<li><strong>Two inputs, no back-feeding:</strong> USB-C and solar each go through a Schottky diode before they are joined, so either one can charge the battery. The BQ24074 charger was chosen for its input voltage tracking: when the solar panel voltage sags, it lowers the charge current instead of collapsing the panel.</li>
+			<li><strong>Sleep budget first, parts second:</strong> the DS3231M clock draws up to 130 µA on VCC in standby, more than the whole budget, so it runs from the switchable rail and keeps time on a CR1220 coin cell during sleep. The TVS first planned on the battery line has a leakage spec of several hundred µA; it was replaced by an ESD protection device with 10 nA maximum leakage.</li>
+			<li><strong>Reverse-polarity protection, and where protection sits:</strong> the 18650 goes through a P-MOS. The battery ESD device sits after the P-MOS: at the connector it would be forward-biased by a reversed battery and short it out.</li>
+			<li><strong>Antenna keep-out:</strong> the ESP32-S3 antenna sits on the top edge, with no copper or traces in the keep-out area on either layer.</li>
+			<li><strong>Board drawn to the enclosure:</strong> outline, corner cut-outs and the four M3 holes follow the Hammond 1554E inner-panel drawing. Connectors face three board edges so cables can exit through the side of the box.</li>
+			<li><strong>Pins chosen with care:</strong> no ESP32-S3 strapping pins are used; all analog inputs are on ADC1 so they still work with Wi-Fi on; every sensor and NB-IoT signal line has a 100 Ω series resistor.</li>
+		</ol>
+
+		<h2>Sleep current estimate</h2>
+		<div class="table-wrap">
+			<table>
+				<thead><tr><th>Item</th><th>Current (typical)</th><th>Source</th></tr></thead>
+				<tbody>
+					<tr><td>ESP32-S3 deep sleep</td><td>7 µA</td><td>ESP32-S3 datasheet</td></tr>
+					<tr><td>XC6220 LDO quiescent</td><td>8 µA</td><td>Torex product data</td></tr>
+					<tr><td>BQ24074 battery drain, no input</td><td>4.3 µA</td><td>TI datasheet SLUS810N</td></tr>
+					<tr><td>TPS610997 shutdown</td><td>0.5 µA</td><td>TI datasheet</td></tr>
+					<tr><td>Battery divider (1 MΩ + 1 MΩ)</td><td>2.1 µA</td><td>4.2 V ÷ 2 MΩ</td></tr>
+					<tr><td>Load switch and ESD leakage</td><td>&lt; 0.05 µA</td><td>TI datasheets</td></tr>
+					<tr><td><strong>Total</strong></td><td><strong>≈ 22 µA</strong></td><td>target ≤ 100 µA</td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>Board</h2>
+		<div class="pair render-pair">
+			<figure>
+				<img src="../top.webp" alt="3D top view of the board with reference designators" width="1200" height="1200" loading="lazy">
+				<figcaption>Top: power and charging on the left, RTC and coin cell in the middle, microSD on the upper right.</figcaption>
+			</figure>
+			<figure>
+				<img src="../bottom.webp" alt="3D bottom view with a solid ground pour and no copper under the antenna" width="1000" height="1000" loading="lazy">
+				<figcaption>Bottom: solid GND pour stitched to the top layer with vias; antenna keep-out along the top edge.</figcaption>
+			</figure>
+		</div>
+
+		<h2>Schematic</h2>
+		<figure>
+			<a href="../sch-power.webp"><img src="../sch-power.webp" alt="Power sheet: USB-C, solar input, charger, LDO, load switch, boost converter and protection parts" width="1800" height="1141" loading="lazy"></a>
+			<figcaption>Power sheet. Click for full size.</figcaption>
+		</figure>
+		<div class="pair">
+			<figure>
+				<a href="../sch-mcu.webp"><img src="../sch-mcu.webp" alt="MCU sheet: ESP32-S3 module, reset and boot buttons, status LEDs" width="1800" height="738" loading="lazy"></a>
+				<figcaption>MCU sheet.</figcaption>
+			</figure>
+			<figure>
+				<a href="../sch-io.webp"><img src="../sch-io.webp" alt="I/O sheet: DS3231M clock, microSD, six sensor connectors with series resistors" width="1800" height="812" loading="lazy"></a>
+				<figcaption>I/O sheet.</figcaption>
+			</figure>
+		</div>
+
+		<h2>Modules and interfaces</h2>
+		<div class="table-wrap">
+			<table>
+				<thead><tr><th>Module</th><th>Purpose</th><th>Interface</th><th>Supply</th></tr></thead>
+				<tbody>
+					<tr><td>AM7020</td><td>NB-IoT upload</td><td>UART</td><td>5 V (switched)</td></tr>
+					<tr><td>Rain gauge</td><td>Rainfall</td><td>I²C</td><td>5 V (switched)</td></tr>
+					<tr><td>BH1750</td><td>Light level</td><td>I²C</td><td>3.3 V (switched)</td></tr>
+					<tr><td>SHT30</td><td>Air temperature and humidity</td><td>I²C</td><td>3.3 V (switched)</td></tr>
+					<tr><td>Soil moisture sensor</td><td>Soil moisture</td><td>Analog (ADC1)</td><td>3.3 V (switched)</td></tr>
+					<tr><td>DS18B20</td><td>Soil temperature</td><td>1-Wire</td><td>3.3 V (switched)</td></tr>
+					<tr><td>DS3231M (on board)</td><td>Real-time clock, timed wake-up</td><td>I²C + interrupt</td><td>3.3 V (switched) + CR1220</td></tr>
+					<tr><td>microSD (on board)</td><td>Local data log</td><td>SPI</td><td>3.3 V (switched)</td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>Checks before hand-off</h2>
+		<p>One netlist table is the single source of truth. Every step has an automatic check, and each check was first shown to catch a deliberate error.</p>
+		<ol>
+			<li><strong>Pinouts against datasheets:</strong> every IC pinout was compared pin by pin with the manufacturer's datasheet; no pin without a reliable source goes on the board.</li>
+			<li><strong>Netlist table:</strong> 80 parts and 55 nets, checked for duplicate pads, non-existent pins and single-ended nets.</li>
+			<li><strong>Schematic:</strong> ERC 0, and the exported netlist is compared net by net with the table. Swapping USB D+ and D− on purpose makes the comparison fail.</li>
+			<li><strong>Board:</strong> DRC, unconnected items and schematic parity all at 0; every pad's net is compared with the table once more.</li>
+			<li><strong>Fab-aware rules:</strong> 0.3 mm minimum via drill and the clearance around the fine-pitch IC are set from JLCPCB's published capabilities.</li>
+		</ol>
+	</div>
+</main>
+<footer>© CL</footer>
+</body>
+</html>

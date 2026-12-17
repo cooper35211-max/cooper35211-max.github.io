@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL-WX01 太陽能氣象站控制板｜劉顓賢（CL）作品集</title>
+<meta name="description" content="以 KiCad 10 設計的 ESP32-S3 戶外氣象站控制板：USB-C 與太陽能雙輸入、18650 電池、休眠電流約 22 µA，板框依 Hammond 1554E 防水盒設計。ERC、DRC、一致性檢查皆為 0。">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-wx01/">
+<link rel="alternate" hreflang="en" href="https://cooper35211-max.github.io/pcb-cl-wx01/en/">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="stylesheet" href="../portfolio.css">
+<style>
+.lang-switch { margin-left: 16px; }
+.hero3d { margin: 0 0 8px; }
+.hero3d img { background: radial-gradient(circle at 50% 45%, #f3f1ec 0%, #e4e0d8 100%); border-radius: 14px; }
+.render-pair img { background: #e9e6df; border-radius: 10px; }
+.power .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.power svg { width: 100%; min-width: 720px; height: auto; display: block; }
+.power .box { fill: #fff; stroke: #0b6e63; stroke-width: 1.5; }
+.power .box.main { fill: #e6efec; }
+.power text { font: 500 13px "Noto Sans TC", system-ui, sans-serif; fill: #1f1c18; }
+.power text.sub { font-size: 11px; fill: #6b655c; font-weight: 400; }
+.power .ln { stroke: #0b6e63; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.power .bus { stroke: #0b6e63; stroke-width: 3; }
+.power .lbl { font-size: 11px; fill: #0b6e63; font-weight: 700; }
+.points li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header>
+	<div class="wrap">
+		<a class="back" href="../pcb/">← 回 PCB 設計專區</a><a class="back lang-switch" href="en/" hreflang="en">English</a>
+		<div class="bar"></div>
+		<h1>CL-WX01 太陽能氣象站控制板</h1>
+		<p>PCB 設計｜KiCad 10｜雙層板｜USB-C・太陽能・18650 供電｜Hammond 1554E 防水盒</p>
+	</div>
+</header>
+<main>
+	<div class="wrap doc">
+		<figure class="hero3d">
+			<img src="iso.webp" alt="CL-WX01 電路板 3D 斜角圖：上緣是 ESP32-S3 模組，左側為 USB-C、太陽能與電池接頭，右側與下緣為感測器接頭，中間有鈕扣電池座與 microSD 卡座" width="1400" height="1052">
+		</figure>
+
+		<h2>專案概要</h2>
+		<dl class="facts">
+			<div><dt>板層／板材</dt><dd>雙層 FR-4，1.6 mm，1 oz</dd></div>
+			<div><dt>尺寸</dt><dd>78.4 × 77.5 mm（依 1554E 內板外形）</dd></div>
+			<div><dt>主控</dt><dd>ESP32-S3-WROOM-1</dd></div>
+			<div><dt>供電</dt><dd>USB-C／6 V 太陽能板／18650</dd></div>
+			<div><dt>休眠電流</dt><dd>約 22 µA（規格書典型值估算）</dd></div>
+			<div><dt>檢查</dt><dd>ERC 0・DRC 0・一致性 0</dd></div>
+		</dl>
+		<p>這是<a href="../pcb-weather-station/">ESP32 微氣象站控制板</a>的改版。前一版要接 USB 或外部電源才能跑，這一版的目標是放到戶外、沒有插座也能長期運作：用太陽能板幫 18650 電池充電，平常讓整塊板子進入深度休眠，定時醒來量測、上傳後再睡。</p>
+		<p>感測器組合沿用前一版（光照、溫溼度、雨量、土壤濕度、土溫、NB-IoT），另外把即時時鐘與 microSD 直接做在板上，板子外形和安裝孔照 Hammond 1554E 防水盒的內板尺寸圖畫，除了 USB-C，太陽能、電池與感測器都用 JST-PH 側插接頭從板邊出線。</p>
+
+		<h2>電源架構</h2>
+		<figure class="power">
+			<div class="scroll" tabindex="0"><svg viewBox="0 0 900 290" role="img" aria-labelledby="pw-t">
+				<title id="pw-t">電源架構：USB-C 與太陽能經 TVS 與蕭特基二極體並聯進入 BQ24074 充電 IC，輸出 SYS 供給 3.3 V LDO 與 5 V 升壓；3.3 V 再經負載開關供給感測器；18650 經反接保護接到充電 IC。</title>
+				<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#0b6e63"/></marker></defs>
+				<rect class="box" x="10" y="25" width="120" height="44" rx="8"/><text x="70" y="45" text-anchor="middle">USB-C 5 V</text><text class="sub" x="70" y="60" text-anchor="middle">CC 5.1 kΩ</text>
+				<rect class="box" x="10" y="125" width="120" height="44" rx="8"/><text x="70" y="145" text-anchor="middle">太陽能板 6 V</text><text class="sub" x="70" y="160" text-anchor="middle">JST-PH</text>
+				<rect class="box" x="160" y="25" width="120" height="44" rx="8"/><text x="220" y="45" text-anchor="middle">TVS＋SS14</text><text class="sub" x="220" y="60" text-anchor="middle">防倒灌</text>
+				<rect class="box" x="160" y="125" width="120" height="44" rx="8"/><text x="220" y="145" text-anchor="middle">TVS＋SS14</text><text class="sub" x="220" y="160" text-anchor="middle">防倒灌</text>
+				<path class="ln" d="M130 47H158"/><path class="ln" d="M130 147H158"/>
+				<path class="ln" d="M280 47H300V90H318"/><path class="ln" d="M280 147H300V110H318"/>
+				<rect class="box main" x="320" y="60" width="150" height="80" rx="8"/><text x="395" y="92" text-anchor="middle">BQ24074</text><text class="sub" x="395" y="109" text-anchor="middle">充電＋電源路徑</text><text class="sub" x="395" y="124" text-anchor="middle">輸入電壓跟隨（太陽能）</text>
+				<rect class="box" x="320" y="215" width="150" height="50" rx="8"/><text x="395" y="237" text-anchor="middle">18650 鋰電池</text><text class="sub" x="395" y="253" text-anchor="middle">P-MOS 反接保護</text>
+				<path class="ln" d="M395 213V142"/><path class="ln" d="M405 142V213"/>
+				<path class="ln" d="M470 100H518"/><text class="lbl" x="482" y="93">SYS</text>
+				<path class="bus" d="M520 45V225"/>
+				<path class="ln" d="M520 45H558"/><path class="ln" d="M520 225H558"/>
+				<rect class="box" x="560" y="22" width="150" height="46" rx="8"/><text x="635" y="42" text-anchor="middle">XC6220 LDO</text><text class="sub" x="635" y="58" text-anchor="middle">3.3 V，靜態 8 µA</text>
+				<rect class="box" x="560" y="112" width="150" height="46" rx="8"/><text x="635" y="132" text-anchor="middle">TPS22917 開關</text><text class="sub" x="635" y="148" text-anchor="middle">感測器電源可關斷</text>
+				<rect class="box" x="560" y="202" width="150" height="46" rx="8"/><text x="635" y="222" text-anchor="middle">TPS610997 升壓</text><text class="sub" x="635" y="238" text-anchor="middle">5 V，關閉時斷開輸出</text>
+				<path class="ln" d="M635 68V110"/>
+				<path class="ln" d="M710 45H738"/><path class="ln" d="M710 135H738"/><path class="ln" d="M710 225H738"/>
+				<rect class="box" x="740" y="22" width="150" height="46" rx="8"/><text x="815" y="42" text-anchor="middle">ESP32-S3</text><text class="sub" x="815" y="58" text-anchor="middle">深度休眠</text>
+				<rect class="box" x="740" y="112" width="150" height="46" rx="8"/><text x="815" y="132" text-anchor="middle">感測器・RTC・SD</text><text class="sub" x="815" y="148" text-anchor="middle">I²C／1-Wire／SPI</text>
+				<rect class="box" x="740" y="202" width="150" height="46" rx="8"/><text x="815" y="222" text-anchor="middle">AM7020・雨量計</text><text class="sub" x="815" y="238" text-anchor="middle">5 V 模組</text>
+			</svg></div>
+			<figcaption>休眠時只有 ESP32、LDO 與充電 IC 在耗電；感測器的 3.3 V 和 5 V 都由 ESP32 控制開關，量測時才打開。</figcaption>
+		</figure>
+
+		<h2>設計重點</h2>
+		<ol class="points">
+			<li><strong>兩路輸入不互相倒灌：</strong>USB-C 與太陽能各經一顆蕭特基二極體再並在一起，任一路接上都能充電。充電 IC 選 BQ24074，它的輸入電壓跟隨功能會在太陽能板電壓被拉低時自動降低充電電流，不會把太陽能板拉垮。</li>
+			<li><strong>先算休眠電流，再選零件：</strong>查規格書時發現 DS3231M 時鐘晶片的待機電流最大 130 µA，一顆就超過預算，所以把它接到可關斷的電源上，休眠時由 CR1220 鈕扣電池維持時間。電池端原本規劃的 TVS，漏電規格最大數百 µA，也改成漏電最大 10 nA 的 ESD 保護元件。</li>
+			<li><strong>反接保護與保護元件的位置：</strong>18650 經 P-MOS 做反接保護。電池端的 ESD 保護元件放在 P-MOS 後面：放在接頭端的話，電池接反時它會順向導通，等於直接短路電池。</li>
+			<li><strong>天線淨空：</strong>ESP32-S3 模組的天線貼著板子上緣，天線下方與兩側的淨空區在正反兩面都不鋪銅、不走線。</li>
+			<li><strong>照防水盒畫板：</strong>板框、四角缺角與 4 個 M3 安裝孔都照 Hammond 1554E 內板的尺寸圖；接頭分別朝向三個板邊，方便在盒子側面開孔出線。</li>
+			<li><strong>腳位避開地雷：</strong>不使用 ESP32-S3 的開機設定腳（strapping pins）；類比輸入都放在 ADC1，Wi-Fi 開著時也能讀；感測器與 NB-IoT 的訊號線都串 100 Ω 電阻。</li>
+		</ol>
+
+		<h2>休眠電流估算</h2>
+		<div class="table-wrap">
+			<table>
+				<thead><tr><th>項目</th><th>電流（典型值）</th><th>依據</th></tr></thead>
+				<tbody>
+					<tr><td>ESP32-S3 深度休眠</td><td>7 µA</td><td>ESP32-S3 規格書</td></tr>
+					<tr><td>XC6220 LDO 靜態電流</td><td>8 µA</td><td>Torex 產品資料</td></tr>
+					<tr><td>BQ24074 無輸入時的電池耗電</td><td>4.3 µA</td><td>TI 規格書 SLUS810N</td></tr>
+					<tr><td>TPS610997 關閉</td><td>0.5 µA</td><td>TI 規格書</td></tr>
+					<tr><td>電池電壓分壓（1 MΩ＋1 MΩ）</td><td>2.1 µA</td><td>4.2 V ÷ 2 MΩ</td></tr>
+					<tr><td>感測器開關、ESD 保護漏電</td><td>&lt; 0.05 µA</td><td>TI 規格書</td></tr>
+					<tr><td><strong>合計</strong></td><td><strong>約 22 µA</strong></td><td>目標 ≤ 100 µA</td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>電路板</h2>
+		<div class="pair render-pair">
+			<figure>
+				<img src="top.webp" alt="電路板正面 3D 圖，標示各零件位號" width="1200" height="1200" loading="lazy">
+				<figcaption>正面：左側是電源與充電電路，中間是時鐘與鈕扣電池，右上是 microSD。</figcaption>
+			</figure>
+			<figure>
+				<img src="bottom.webp" alt="電路板背面 3D 圖，整片接地鋪銅，上緣天線區沒有銅" width="1000" height="1000" loading="lazy">
+				<figcaption>背面：整片 GND 鋪銅並以導通孔和正面接通；上緣是天線淨空區。</figcaption>
+			</figure>
+		</div>
+
+		<h2>原理圖</h2>
+		<figure>
+			<a href="sch-power.webp"><img src="sch-power.webp" alt="原理圖電源頁：USB-C、太陽能、充電 IC、LDO、負載開關、升壓 IC 與保護元件" width="1800" height="1141" loading="lazy"></a>
+			<figcaption>電源頁。點圖可看原尺寸。</figcaption>
+		</figure>
+		<div class="pair">
+			<figure>
+				<a href="sch-mcu.webp"><img src="sch-mcu.webp" alt="原理圖 MCU 頁：ESP32-S3 模組、重置與開機按鍵、狀態燈" width="1800" height="738" loading="lazy"></a>
+				<figcaption>MCU 頁。</figcaption>
+			</figure>
+			<figure>
+				<a href="sch-io.webp"><img src="sch-io.webp" alt="原理圖 I/O 頁：DS3231M 時鐘、microSD、六組感測器接頭與串聯電阻" width="1800" height="812" loading="lazy"></a>
+				<figcaption>I/O 頁。</figcaption>
+			</figure>
+		</div>
+
+		<h2>模組與介面</h2>
+		<div class="table-wrap">
+			<table>
+				<thead><tr><th>模組</th><th>用途</th><th>介面</th><th>電源</th></tr></thead>
+				<tbody>
+					<tr><td>AM7020</td><td>NB-IoT 上傳資料</td><td>UART</td><td>5 V（可關斷）</td></tr>
+					<tr><td>雨量計</td><td>雨量</td><td>I²C</td><td>5 V（可關斷）</td></tr>
+					<tr><td>BH1750</td><td>光照度</td><td>I²C</td><td>3.3 V（可關斷）</td></tr>
+					<tr><td>SHT30</td><td>空氣溫溼度</td><td>I²C</td><td>3.3 V（可關斷）</td></tr>
+					<tr><td>土壤濕度感測器</td><td>土壤濕度</td><td>類比（ADC1）</td><td>3.3 V（可關斷）</td></tr>
+					<tr><td>DS18B20</td><td>土壤溫度</td><td>1-Wire</td><td>3.3 V（可關斷）</td></tr>
+					<tr><td>DS3231M（板上）</td><td>即時時鐘，定時喚醒</td><td>I²C＋中斷</td><td>3.3 V（可關斷）＋CR1220</td></tr>
+					<tr><td>microSD（板上）</td><td>本機資料記錄</td><td>SPI</td><td>3.3 V（可關斷）</td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>交件前驗證</h2>
+		<p>接線表是唯一依據，每一步都有自動檢查，而且先確認檢查本身抓得到錯。</p>
+		<ol>
+			<li><strong>零件腳位對規格書：</strong>每顆 IC 的腳位都和原廠規格書逐腳對照，沒有可靠來源的腳位不畫。</li>
+			<li><strong>寫接線表：</strong>80 顆零件、55 個網路逐一列出，先檢查有沒有重複的焊盤、不存在的腳、只接一端的網路。</li>
+			<li><strong>產生原理圖並比對：</strong>ERC 為 0，原理圖匯出的網路表和接線表逐條比對。故意把 USB D+／D− 對調時，比對會失敗。</li>
+			<li><strong>電路板：</strong>DRC、未連接線路、原理圖一致性都為 0；每個焊盤的網路再和接線表比對一次。</li>
+			<li><strong>依板廠製程設定規則：</strong>最小導通孔 0.3 mm、細腳距 IC 周邊的線距等都照 JLCPCB 的製程能力設定。</li>
+		</ol>
+	</div>
+</main>
+<footer>© 劉顓賢（CL）</footer>
+</body>
+</html>
