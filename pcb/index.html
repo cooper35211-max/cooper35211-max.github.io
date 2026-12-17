@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>劉顓賢（CL）｜PCB 電路板設計</title>
+<meta name="description" content="Arduino／ESP32 原型做成正式電路板：原理圖、PCB Layout、Gerber 與 BOM 一次交付。交件前 ERC、DRC、原理圖一致性皆為 0，另有 2.4 GHz 射頻電路設計與量測經驗。">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb/">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
+<link rel="stylesheet" href="../home.css">
+<style>
+/* PCB 專區：沿用首頁版型，換成電路板的青綠色 */
+:root { --accent: #0b6e63; --paper-2: #e6ece8; }
+.hero h1 em { background-image: linear-gradient(transparent 72%, rgba(11, 110, 99, .16) 72%); }
+.hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+.hero-grid .facts { grid-column: 1 / -1; }
+.ba { display: grid; grid-template-columns: 1fr auto 1.25fr; gap: 14px; align-items: center; }
+.ba figure { margin: 0; }
+.ba img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(31, 28, 24, .35); background: #fff; }
+.ba .before img { aspect-ratio: 3 / 4; object-fit: cover; }
+.ba figcaption { font-size: .82rem; color: var(--muted); margin-top: 8px; text-align: center; }
+.ba figcaption b { display: block; color: var(--ink); letter-spacing: .12em; font-size: .75rem; }
+.ba .arr { font-size: 2rem; color: var(--accent); font-weight: 700; }
+.pcbshot { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pcbshot img { width: 100%; height: auto; border-radius: 10px; background: #fff; box-shadow: 0 18px 40px -18px rgba(31, 28, 24, .35); }
+.pcbshot.one { grid-template-columns: 1fr; }
+.work .scene { font-family: var(--serif); font-size: clamp(1.3rem, 2.4vw, 1.7rem); line-height: 1.45; margin: 0 0 14px; }
+.work dl { margin: 0 0 20px; display: grid; gap: 10px; font-size: .93rem; }
+.work dt { font-weight: 700; color: var(--ink); }
+.work dd { margin: 2px 0 0; color: var(--ink-2); }
+.honest { font-size: .85rem; color: var(--muted); margin: 0; }
+@media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } }
+.top nav a { white-space: nowrap; }
+@media (max-width: 420px) { .brand span { font-size: .95rem; } .top nav { gap: 8px; } .top nav a.cta { padding: 6px 14px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="top">
+	<div class="wrap">
+		<a class="brand" href="./" aria-label="CL PCB 設計 首頁"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M7.5 15.5 6.6 4.8c-.1-1 1-1.6 1.8-1L15.5 9.4Q20 8.2 24.5 9.4l7.1-5.6c.8-.6 1.9 0 1.8 1l-.9 10.7Q35 19.5 35 24.5 35 36.5 20 36.5T5 24.5q0-5 2.5-9Z" fill="currentColor"/><text x="20" y="29" text-anchor="middle">CL</text></svg><span>CL PCB 設計</span></a>
+		<nav aria-label="主選單">
+			<a href="#works">作品</a>
+			<a href="#services">服務</a>
+			<a href="#process">合作流程</a>
+			<a class="lang" href="../">網站製作</a>
+			<a class="cta" href="#contact">聯絡我</a>
+		</nav>
+	</div>
+</header>
+
+<main id="main">
+	<section class="hero">
+		<div class="wrap hero-grid">
+			<div class="hero-text">
+				<p class="eyebrow">PCB 電路板設計</p>
+				<h1>原型能動了，<br>幫你做成<em>正式電路板</em></h1>
+				<p class="lead">Arduino、ESP32 加麵包板的原型，或只有一張舊板、一份電路圖都可以。我整理成可以直接拿去打樣的電路板，原理圖、生產檔、零件清單一次交給你。</p>
+				<div class="actions">
+					<a class="btn" href="#works">看作品</a>
+					<a class="btn line" href="#contact">聊聊你的板子</a>
+				</div>
+			</div>
+			<div class="ba" aria-label="改版前後對比">
+				<figure class="before"><img src="../pcb-weather-station/prototype.webp" alt="改版前：裝在盒子裡的飛線原型，開發板與感測器用杜邦線連接" width="326" height="507"><figcaption><b>BEFORE</b>一盒飛線原型</figcaption></figure>
+				<span class="arr" aria-hidden="true">→</span>
+				<figure><img src="../pcb-weather-station/front.webp" alt="改版後：64 × 71 mm 雙層電路板正面，每組接頭都印上名稱" width="1308" height="1443"><figcaption><b>AFTER</b>64 × 71 mm 雙層板</figcaption></figure>
+			</div>
+			<dl class="facts">
+				<div><dt>0・0・0</dt><dd>交件前電氣規則、設計規則、原理圖一致性三項檢查</dd></div>
+				<div><dt>22 小時</dt><dd>原型先連續實測，確定穩定才畫進電路板</dd></div>
+				<div><dt>2.4 GHz</dt><dd>Wi-Fi／藍牙頻段射頻電路，從模擬做到儀器量測</dd></div>
+			</dl>
+		</div>
+	</section>
+
+	<section class="sec" id="works" aria-labelledby="works-h">
+		<div class="wrap">
+			<div class="sec-head reveal">
+				<h2 id="works-h">作品</h2>
+				<p>標題寫的是常見的委託情境；以下兩件都是自己動手做的實際專案，不是客戶委託。</p>
+			</div>
+
+			<article class="work">
+				<div class="shot reveal" style="--tint:#dfe9e4">
+					<div class="pcbshot">
+						<img src="../pcb-weather-station/front.webp" alt="微氣象站電路板正面絲印" width="1308" height="1443" loading="lazy">
+						<img src="../pcb-weather-station/copper.webp" alt="微氣象站電路板背面整片接地鋪銅" width="1308" height="1443" loading="lazy">
+					</div>
+				</div>
+				<div class="info reveal" style="--d:.15s">
+					<span class="num">01</span>
+					<span class="tag">ESP32 微氣象站｜雙層板・8 個感測器與模組</span>
+					<p class="scene">「原型做好了，線太多、容易鬆，想做成正式的板子」</p>
+					<dl>
+						<div><dt>原本的狀況</dt><dd>開發板和感測器用杜邦線接在盒子裡，會動但容易鬆脫，也很難再做第二台。</dd></div>
+						<div><dt>我怎麼做</dt><dd>照實際接線整理出電路圖，畫成一塊雙層板，每個接頭都印上名稱；交件前自動比對接線，三項檢查都是 0 才出檔。</dd></div>
+						<div><dt>交付了什麼</dt><dd>原理圖、電路板檔、Gerber 生產檔、22 小時實測紀錄。</dd></div>
+					</dl>
+					<div class="actions"><a class="btn" href="../pcb-weather-station/">看完整案例</a></div>
+				</div>
+			</article>
+
+			<article class="work">
+				<div class="shot reveal" style="--tint:#e9e2d4">
+					<div class="pcbshot one"><img src="../rf/photo.webp" alt="2.4 GHz 功率分配器實體電路板，接上三個 SMA 接頭" width="700" height="560" loading="lazy"></div>
+				</div>
+				<div class="info reveal" style="--d:.15s">
+					<span class="num">02</span>
+					<span class="tag">2.4 GHz 微帶線電路｜模擬・製板・量測</span>
+					<p class="scene">「產品要用 Wi-Fi／藍牙，需要懂射頻走線的人」</p>
+					<dl>
+						<div><dt>做了什麼</dt><dd>功率分配器、耦合器、環形諧振器：先用電磁模擬設計，再自己製板，最後用網路分析儀實測。</dd></div>
+						<div><dt>對你的好處</dt><dd>板子上有天線或無線模組時，知道走線、接地、板材會怎麼影響訊號，不會畫完才發現收訊不好。</dd></div>
+					</dl>
+					<div class="actions"><a class="btn" href="../rf/">看設計與量測</a></div>
+				</div>
+			</article>
+			<p class="honest reveal">更多案例（裝進指定外殼、舊板改版）製作中。</p>
+		</div>
+	</section>
+
+	<section class="sec services" id="services" aria-labelledby="svc-h">
+		<div class="wrap">
+			<div class="sec-head reveal">
+				<h2 id="svc-h">可以幫你做的事</h2>
+				<p>以雙層板為主：微控制器、感測器、無線模組、電源這類常見的電路。</p>
+			</div>
+			<div class="svc">
+				<article><h3>原型轉正式電路板</h3><p>Arduino、ESP32 加麵包板或飛線的原型，整理成電路圖和正式的電路板。</p></article>
+				<article><h3>只畫 Layout</h3><p>已經有電路圖，幫你畫成電路板並輸出生產檔，直接上傳板廠。</p></article>
+				<article><h3>舊板改版</h3><p>板子太大、零件停產、想加功能，在原本的設計上修改。</p></article>
+				<article><h3>打樣與到板協助</h3><p>協助跟板廠確認規格；板子回來後，遠端協助檢查與除錯。</p></article>
+			</div>
+			<h3 class="sub-title">交件時會拿到</h3>
+			<div class="deliver">
+				<div><b>原理圖 PDF</b><span>看得懂的電路圖，之後找誰維修都能對照。</span></div>
+				<div><b>Gerber 生產檔</b><span>含鑽孔檔，上傳板廠就能報價、下單。</span></div>
+				<div><b>零件清單 BOM</b><span>列出料號和數量，方便採購或交給工廠貼片。</span></div>
+				<div><b>3D 預覽與原始檔</b><span>先確認外觀和尺寸；附 KiCad 原始檔，日後改版不卡關。</span></div>
+			</div>
+		</div>
+	</section>
+
+	<section class="sec" id="process" aria-labelledby="process-h">
+		<div class="wrap">
+			<div class="sec-head reveal">
+				<h2 id="process-h">合作流程</h2>
+			</div>
+			<ol class="steps">
+				<li><b>需求討論</b><span>看你的原型、電路圖或舊板，確認功能、尺寸、外殼限制，再傳報價單給你。</span></li>
+				<li><b>確認原理圖</b><span>先交電路圖給你確認，接線沒問題才開始畫板。</span></li>
+				<li><b>畫板與檢查</b><span>畫電路板，附 3D 預覽讓你確認位置和尺寸；三項檢查歸零才出檔。</span></li>
+				<li><b>出檔與打樣</b><span>交付全部檔案，協助跟板廠確認規格；板子回來後協助檢查。</span></li>
+			</ol>
+			<div class="fee reveal" aria-labelledby="fee-h">
+				<h3 id="fee-h">費用怎麼算</h3>
+				<div class="fee-cols">
+					<div><b>報價包含</b><ul><li>原理圖與電路板設計</li><li>2 次修改</li><li>生產檔、零件清單、3D 預覽</li><li>到板後的遠端協助（時數報價時說明）</li></ul></div>
+					<div><b>不含在報價裡</b><ul><li>打樣、零件、貼片的費用（由你直接付給板廠）</li><li>韌體開發（需要的話另外報價）</li><li>法規認證、量產良率</li></ul></div>
+				</div>
+				<p>設計確認後才收尾款；屬於設計錯誤的地方，免費修正並重新出檔。</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="sec contact" id="contact" aria-labelledby="contact-h">
+		<div class="wrap box">
+			<div>
+				<h2 id="contact-h">有原型或電路圖？<br>先聊聊看</h2>
+				<p>傳原型照片、電路圖或舊板的照片給我，說明想要的功能和尺寸，我會回覆大概的做法和報價範圍。</p>
+			</div>
+			<ul class="ways">
+				<li><a href="https://line.me/ti/p/f7KwDaF4o8" target="_blank" rel="noopener"><b>LINE</b><span>加好友聊聊</span></a></li>
+				<li><a href="mailto:cooper35211@gmail.com"><b>Email</b><span>cooper35211@gmail.com</span></a></li>
+			</ul>
+		</div>
+	</section>
+</main>
+
+<footer class="foot">
+	<div class="wrap">
+		<span>作品為本人實際動手完成的專案，不是客戶委託。</span>
+		<a href="../">網站製作作品集</a>
+	</div>
+</footer>
+<script>
+(function () {
+	var t = document.querySelector('.top');
+	addEventListener('scroll', function () { t.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
+	document.querySelectorAll('.svc article, .deliver div, .steps li, .ways li, .contact .box > div:first-child').forEach(function (el) {
+		el.classList.add('reveal');
+		var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+		el.style.setProperty('--d', (i * 0.08) + 's');
+	});
+	var els = document.querySelectorAll('.reveal');
+	if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
+	var io = new IntersectionObserver(function (es) {
+		es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+	}, { rootMargin: '0px 0px -10% 0px' });
+	els.forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>
