@@ -9,34 +9,8 @@
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
-<link rel="stylesheet" href="../home.css">
-<style>
-/* PCB 專區：沿用首頁版型，換成電路板的青綠色 */
-:root { --accent: #0b6e63; --paper-2: #e6ece8; }
-.hero h1 em { background-image: linear-gradient(transparent 72%, rgba(11, 110, 99, .16) 72%); }
-.hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
-.hero-grid .facts { grid-column: 1 / -1; }
-.ba { display: grid; grid-template-columns: 1fr auto 1.25fr; gap: 14px; align-items: center; }
-.ba figure { margin: 0; }
-.ba img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(31, 28, 24, .35); background: #fff; }
-.ba .before img { aspect-ratio: 3 / 4; object-fit: cover; }
-.ba figcaption { font-size: .82rem; color: var(--muted); margin-top: 8px; text-align: center; }
-.ba figcaption b { display: block; color: var(--ink); letter-spacing: .12em; font-size: .75rem; }
-.ba .arr { font-size: 2rem; color: var(--accent); font-weight: 700; }
-.pcbshot { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.pcbshot img { width: 100%; height: auto; border-radius: 10px; background: #fff; box-shadow: 0 18px 40px -18px rgba(31, 28, 24, .35); }
-.pcbshot.one { grid-template-columns: 1fr; }
-.pcbshot img.dark { background: #0a1424; }
-.work .scene { font-family: var(--serif); font-size: clamp(1.3rem, 2.4vw, 1.7rem); line-height: 1.45; margin: 0 0 14px; }
-.work dl { margin: 0 0 20px; display: grid; gap: 10px; font-size: .93rem; }
-.work dt { font-weight: 700; color: var(--ink); }
-.work dd { margin: 2px 0 0; color: var(--ink-2); }
-.honest { font-size: .85rem; color: var(--muted); margin: 0; }
-@media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } }
-.top nav a { white-space: nowrap; }
-@media (max-width: 420px) { .brand span { font-size: .95rem; } .top nav { gap: 8px; } .top nav a.cta { padding: 6px 14px; } }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="../pcb.css">
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -80,8 +54,8 @@
 
 	<section class="sec" id="works" aria-labelledby="works-h">
 		<div class="wrap">
-			<div class="sec-head reveal">
-				<h2 id="works-h">作品</h2>
+			<div class="sec-head reveal" data-label="Works">
+				<h2 id="works-h" data-en="Works"><span class="zh">作品</span></h2>
 				<p>標題寫的是常見的委託情境；以下都是自己做的專案，不是客戶委託。</p>
 			</div>
 
@@ -160,8 +134,8 @@
 
 	<section class="sec services" id="services" aria-labelledby="svc-h">
 		<div class="wrap">
-			<div class="sec-head reveal">
-				<h2 id="svc-h">可以幫你做的事</h2>
+			<div class="sec-head reveal" data-label="Services">
+				<h2 id="svc-h" data-en="Services"><span class="zh">可以幫你做的事</span></h2>
 				<p>以雙層板為主：微控制器、感測器、無線模組、電源這類常見的電路。</p>
 			</div>
 			<div class="svc">
@@ -182,8 +156,8 @@
 
 	<section class="sec" id="process" aria-labelledby="process-h">
 		<div class="wrap">
-			<div class="sec-head reveal">
-				<h2 id="process-h">合作流程</h2>
+			<div class="sec-head reveal" data-label="Process">
+				<h2 id="process-h" data-en="Process"><span class="zh">合作流程</span></h2>
 			</div>
 			<ol class="steps">
 				<li><b>需求討論</b><span>看你的原型、電路圖或舊板，確認功能、尺寸、外殼限制，再傳報價單給你。</span></li>
@@ -224,6 +198,7 @@
 </footer>
 <script>
 (function () {
+	document.documentElement.classList.add('js');
 	var t = document.querySelector('.top');
 	addEventListener('scroll', function () { t.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
 	document.querySelectorAll('.svc article, .deliver div, .steps li, .ways li, .contact .box > div:first-child').forEach(function (el) {
