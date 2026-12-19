@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL-MC01 24 V / 30 A BLDC Motor Controller | CL Portfolio</title>
+<meta name="description" content="A 4-layer BLDC motor controller designed in KiCad 10: STM32G431 + DRV8323RS, six 60 V MOSFETs in a 3-phase bridge, 1 mΩ low-side current sensing, CAN / Hall / encoder interfaces. Includes thermal, loss, copper-width and via calculations. ERC, DRC and parity checks all at 0.">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-mc01/en/">
+<link rel="alternate" hreflang="zh-Hant" href="https://cooper35211-max.github.io/pcb-cl-mc01/">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../portfolio.css">
+<style>
+.lang-switch { margin-left: 16px; }
+.hero3d { margin: 0 0 8px; }
+.points li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header>
+	<div class="wrap">
+		<a class="back" href="../../pcb/">← Back to PCB design</a><a class="back lang-switch" href="../" hreflang="zh-Hant">中文</a>
+		<div class="bar"></div>
+		<h1>CL-MC01 24 V / 30 A BLDC Motor Controller</h1>
+		<p>PCB design | KiCad 10 | 4-layer | 3-phase bridge, FOC-ready hardware | AGV / robot hub motors</p>
+	</div>
+</header>
+<main>
+	<div class="wrap doc">
+		<figure class="hero3d show hero">
+			<img src="../01_hero_en.webp" alt="3D view of the CL-MC01 controller: green 3-phase output terminal top left, yellow XT90 power input bottom left, a row of six MOSFETs in the middle, STM32G431 and connectors on the right" width="1600" height="1067">
+		</figure>
+
+		<h2>Overview</h2>
+		<dl class="facts">
+			<div><dt>Layers</dt><dd>4, 2 oz outer</dd></div>
+			<div><dt>Size</dt><dd>90 × 70 mm</dd></div>
+			<div><dt>MCU / driver</dt><dd>STM32G431 + DRV8323RS</dd></div>
+			<div><dt>Power stage</dt><dd>6 × 60 V MOSFET</dd></div>
+			<div><dt>Design current</dt><dd>30 A cont. / 50 A short</dd></div>
+			<div><dt>Checks</dt><dd>ERC 0 · DRC 0 · parity 0</dd></div>
+		</dl>
+		<p>A 3-phase brushless motor controller for hub motors in AGVs and delivery robots. Unlike the weather-station board, this one has to make three things coexist: tens of amps of current, switching tens of thousands of times per second, and current signals only tens of millivolts large that still need to be measured accurately.</p>
+		<p>The MCU is an STM32G431 (built-in op-amps and two ADCs, well suited to field-oriented control), and the gate driver is TI's DRV8323RS, which also provides three current-sense amplifiers and a 5 V buck regulator. Current is sensed with 1 mΩ low-side shunts on all three phases. External interfaces: CAN, Hall sensors, ABZ encoder, UART and SWD.</p>
+		<p class="note-small">This is a portfolio project: design and calculations only, no prototype, no firmware. Currents and temperatures are design values calculated from datasheets.</p>
+
+		<h2>Functional blocks</h2>
+		<figure class="show"><a href="../02_blocks_en.webp"><img src="../02_blocks_en.webp" alt="Top view with callouts: 3-phase output, MOSFET bridge, current-sense shunts, XT90 input, bulk capacitors, DRV8323RS, STM32G431, CAN transceiver and I/O connectors" width="1600" height="1067" loading="lazy"></a><figcaption>High-current parts sit on the left, control and sensing on the right, separated by a solid ground plane. Click for full size.</figcaption></figure>
+
+		<h2>Design decisions</h2>
+		<ol class="points">
+			<li><strong>Thermal budget first:</strong> each MOSFET dissipates about 2.3 W at 30 A. Adding up junction, board and thermal-pad resistances gives about 17.9 K/W from junction to chassis, so the junction reaches about 92 °C at 30 A continuous, below the 110 °C design limit. Natural convection alone would mean a rise of about 149 °C, so the spec states the board must be bolted to an aluminium chassis.</li>
+			<li><strong>Thermal vias:</strong> 20 vias under each MOSFET's thermal pad carry heat to the bottom side. The calculation showed the vias are the largest thermal resistance, so more vias or filled vias would be the first step to run cooler.</li>
+			<li><strong>Copper pours for high current:</strong> per IPC-2221, 30 A at a 20 °C rise needs a 10.7 mm wide 2 oz outer trace, so power paths are solid pours on both sides in parallel, with enough vias at layer transitions (32 for 30 A).</li>
+			<li><strong>Honest about capacitors:</strong> worst-case bus ripple is about 19.5 A, which needs eleven 470 µF capacitors — more than fit on the board. Three are on board; the other eight are specified in the design notes for the battery side of the system.</li>
+			<li><strong>Current sensing and protection:</strong> one 1 mΩ / 3 W shunt per low-side leg dissipates only 0.9 W at 30 A. The driver's overcurrent threshold is set to 0.45 V, derived from the MOSFET's on-resistance at 150 °C.</li>
+			<li><strong>4-layer stack-up:</strong> inner layer 1 is a solid ground plane that gives switching currents the shortest return path and isolates the power stage from analog sensing; inner layer 2 carries the DC bus and signal routing.</li>
+		</ol>
+
+		<h2>Calculation summary</h2>
+		<div class="table-wrap">
+			<table class="calc">
+				<thead><tr><th>Item</th><th>Result</th><th>Condition / target</th></tr></thead>
+				<tbody>
+					<tr><td>MOSFET junction temp., 30 A continuous</td><td>92 °C</td><td>Limit 110 °C, chassis 50 °C</td></tr>
+					<tr><td>MOSFET junction temp., 50 A for 2 s</td><td>137 °C</td><td>Datasheet max 150 °C</td></tr>
+					<tr><td>Loss per MOSFET, 30 A</td><td>2.33 W</td><td>Conduction, switching, recovery, dead time</td></tr>
+					<tr><td>Outer copper width (one layer, 30 A)</td><td>10.7 mm</td><td>IPC-2221, 20 °C rise</td></tr>
+					<tr><td>Vias at layer transitions</td><td>32 / 53</td><td>30 A / 50 A, 0.3 mm drill</td></tr>
+					<tr><td>Bus capacitor ripple current</td><td>19.5 A rms</td><td>11 × 470 µF: 3 on board, 8 external</td></tr>
+					<tr><td>Shunt dissipation, 30 A</td><td>0.9 W</td><td>Rated 3 W</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="note-small">Every number cites a datasheet or is marked as an assumption (e.g. chassis temperature); the full calculation book is part of the delivery.</p>
+
+		<h2>Board</h2>
+		<figure class="show"><a href="../03_layers_en.webp"><img src="../03_layers_en.webp" alt="Four copper layers: power pours on top and bottom, solid ground on inner 1, power and signals on inner 2" width="1600" height="1067" loading="lazy"></a><figcaption>The four copper layers side by side: large pours on top and bottom are the power path; inner 1 is almost entirely ground.</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="../04_iso_back_en.webp"><img src="../04_iso_back_en.webp" alt="Connector side view" width="1600" height="1067" loading="lazy"></a><figcaption>Connector side: CAN, UART, Hall/encoder, SWD.</figcaption></figure>
+			<figure><a href="../05_low_angle_en.webp"><img src="../05_low_angle_en.webp" alt="Low-angle view" width="1600" height="1067" loading="lazy"></a><figcaption>Low angle: XT90 input and 470 µF bulk capacitors.</figcaption></figure>
+			<figure><a href="../06_close_mcu_en.webp"><img src="../06_close_mcu_en.webp" alt="Control section close-up" width="1600" height="1067" loading="lazy"></a><figcaption>Close-up: STM32G431 and DRV8323RS.</figcaption></figure>
+			<figure><a href="../07_close_power_en.webp"><img src="../07_close_power_en.webp" alt="Power stage close-up" width="1600" height="1067" loading="lazy"></a><figcaption>Close-up: MOSFETs and 1 mΩ shunts.</figcaption></figure>
+			<figure><a href="../08_top_en.webp"><img src="../08_top_en.webp" alt="Top view" width="1600" height="1067" loading="lazy"></a><figcaption>Top view: all parts on the top side.</figcaption></figure>
+			<figure><a href="../09_bottom_en.webp"><img src="../09_bottom_en.webp" alt="Bottom view" width="1600" height="1067" loading="lazy"></a><figcaption>Bottom: kept clear for a thermal pad to the chassis.</figcaption></figure>
+		</div>
+		<p class="note-small">KiCad's library has no 3D models for the XT90 input and the 3-phase screw terminal; the ones shown are simplified shapes built from the manufacturers' drawings.</p>
+
+		<h2>Verification before delivery</h2>
+		<ol>
+			<li><strong>Pinouts checked against datasheets:</strong> DRV8323RS, STM32G431, MOSFETs and connectors were checked pin by pin against the manufacturers' datasheets.</li>
+			<li><strong>Schematic and netlist:</strong> 117 parts, ERC 0; every pad's net was compared with the connection table — 361 pins, 0 errors.</li>
+			<li><strong>Board:</strong> DRC errors, unconnected items and schematic parity all at 0. The two remaining warnings are the XT90 outline extending past the board edge by design, kept to match the manufacturer's footprint.</li>
+		</ol>
+	</div>
+</main>
+<footer>© CL</footer>
+</body>
+</html>

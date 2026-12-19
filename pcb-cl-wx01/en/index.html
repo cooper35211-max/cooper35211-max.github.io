@@ -12,7 +12,6 @@
 <style>
 .lang-switch { margin-left: 16px; }
 .hero3d { margin: 0 0 8px; }
-.hero3d img { background: radial-gradient(circle at 50% 45%, #f3f1ec 0%, #e4e0d8 100%); border-radius: 14px; }
 .render-pair img { background: #e9e6df; border-radius: 10px; }
 .power .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .power svg { width: 100%; min-width: 720px; height: auto; display: block; }
@@ -37,8 +36,8 @@
 </header>
 <main>
 	<div class="wrap doc">
-		<figure class="hero3d">
-			<img src="../iso.webp" alt="3D view of the CL-WX01 board: ESP32-S3 module on the top edge, USB-C, solar and battery connectors on the left, sensor connectors on the right and bottom, coin-cell holder and microSD socket in the middle" width="2800" height="2108">
+		<figure class="hero3d show hero">
+			<img src="../01_hero_en.webp" alt="3D view of the CL-WX01 board: ESP32-S3 module on the top edge, USB-C, solar and battery connectors on the left, sensor connectors on the right and bottom, coin-cell holder and microSD socket in the middle" width="1600" height="1067">
 		</figure>
 
 		<h2>Overview</h2>
@@ -52,6 +51,9 @@
 		</dl>
 		<p>This is the next revision of my <a href="../../pcb-weather-station/">ESP32 weather station board</a>. The previous board needed USB or an external supply. This one is meant to sit outdoors with no mains power: a solar panel charges an 18650 cell, the whole board spends most of its time in deep sleep, and it wakes up on a timer to measure, upload and go back to sleep.</p>
 		<p>The sensor set is the same as before (light, air temperature and humidity, rain, soil moisture, soil temperature, NB-IoT). The real-time clock and microSD logger are now on the board itself. The outline and mounting holes follow the inner-panel drawing of the Hammond 1554E watertight enclosure, and apart from USB-C, the solar, battery and sensor cables all leave the board edge through side-entry JST-PH connectors.</p>
+
+		<h2>Functional blocks</h2>
+		<figure class="show"><a href="../02_blocks_en.webp"><img src="../02_blocks_en.webp" alt="Functional blocks" width="1600" height="1067" loading="lazy"></a><figcaption>Where each circuit sits on the board. Click for full size.</figcaption></figure>
 
 		<h2>Power architecture</h2>
 		<figure class="power">
@@ -109,15 +111,14 @@
 		</div>
 
 		<h2>Board</h2>
-		<div class="pair render-pair">
-			<figure>
-				<img src="../top.webp" alt="3D top view of the board with reference designators" width="2400" height="2400" loading="lazy">
-				<figcaption>Top: power and charging on the left, RTC and coin cell in the middle, microSD on the upper right.</figcaption>
-			</figure>
-			<figure>
-				<img src="../bottom.webp" alt="3D bottom view with a solid ground pour and no copper under the antenna" width="2000" height="2000" loading="lazy">
-				<figcaption>Bottom: solid GND pour stitched to the top layer with vias; antenna keep-out along the top edge.</figcaption>
-			</figure>
+		<figure class="show"><a href="../03_layers_en.webp"><img src="../03_layers_en.webp" alt="Both copper layers: traces and ground pour on top, solid ground on the bottom; no copper under the antenna on either side." width="1600" height="1067" loading="lazy"></a><figcaption>Both copper layers: traces and ground pour on top, solid ground on the bottom; no copper under the antenna on either side.</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="../04_iso_back_en.webp"><img src="../04_iso_back_en.webp" alt="Other side: I/O ports and microSD" width="1600" height="1067" loading="lazy"></a><figcaption>Other side: I/O ports and microSD</figcaption></figure>
+			<figure><a href="../05_low_angle_en.webp"><img src="../05_low_angle_en.webp" alt="Low angle: sensor connectors and RTC cell" width="1600" height="1067" loading="lazy"></a><figcaption>Low angle: sensor connectors and RTC cell</figcaption></figure>
+			<figure><a href="../06_close_mcu_en.webp"><img src="../06_close_mcu_en.webp" alt="Close-up: ESP32-S3, BOOT/RESET and microSD" width="1600" height="1067" loading="lazy"></a><figcaption>Close-up: ESP32-S3, BOOT/RESET and microSD</figcaption></figure>
+			<figure><a href="../07_close_power_en.webp"><img src="../07_close_power_en.webp" alt="Close-up: charging, regulation and RTC" width="1600" height="1067" loading="lazy"></a><figcaption>Close-up: charging, regulation and RTC</figcaption></figure>
+			<figure><a href="../08_top_en.webp"><img src="../08_top_en.webp" alt="Top view" width="1600" height="1067" loading="lazy"></a><figcaption>Top view</figcaption></figure>
+			<figure><a href="../09_bottom_en.webp"><img src="../09_bottom_en.webp" alt="Bottom: solid ground pour, antenna keep-out on top edge" width="1600" height="1067" loading="lazy"></a><figcaption>Bottom: solid ground pour, antenna keep-out on top edge</figcaption></figure>
 		</div>
 
 		<h2>Schematic</h2>

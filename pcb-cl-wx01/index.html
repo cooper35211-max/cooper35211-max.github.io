@@ -12,7 +12,6 @@
 <style>
 .lang-switch { margin-left: 16px; }
 .hero3d { margin: 0 0 8px; }
-.hero3d img { background: radial-gradient(circle at 50% 45%, #f3f1ec 0%, #e4e0d8 100%); border-radius: 14px; }
 .render-pair img { background: #e9e6df; border-radius: 10px; }
 .power .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .power svg { width: 100%; min-width: 720px; height: auto; display: block; }
@@ -37,8 +36,8 @@
 </header>
 <main>
 	<div class="wrap doc">
-		<figure class="hero3d">
-			<img src="iso.webp" alt="CL-WX01 電路板 3D 斜角圖：上緣是 ESP32-S3 模組，左側為 USB-C、太陽能與電池接頭，右側與下緣為感測器接頭，中間有鈕扣電池座與 microSD 卡座" width="2800" height="2108">
+		<figure class="hero3d show hero">
+			<img src="01_hero_zh.webp" alt="CL-WX01 電路板 3D 斜角圖：上緣是 ESP32-S3 模組，左側為 USB-C、太陽能與電池接頭，右側與下緣為感測器接頭，中間有鈕扣電池座與 microSD 卡座" width="1600" height="1067">
 		</figure>
 
 		<h2>專案概要</h2>
@@ -52,6 +51,9 @@
 		</dl>
 		<p>這是<a href="../pcb-weather-station/">ESP32 微氣象站控制板</a>的改版。前一版要接 USB 或外部電源才能跑，這一版的目標是放到戶外、沒有插座也能長期運作：用太陽能板幫 18650 電池充電，平常讓整塊板子進入深度休眠，定時醒來量測、上傳後再睡。</p>
 		<p>感測器組合沿用前一版（光照、溫溼度、雨量、土壤濕度、土溫、NB-IoT），另外把即時時鐘與 microSD 直接做在板上，板子外形和安裝孔照 Hammond 1554E 防水盒的內板尺寸圖畫，除了 USB-C，太陽能、電池與感測器都用 JST-PH 側插接頭從板邊出線。</p>
+
+		<h2>功能區塊一覽</h2>
+		<figure class="show"><a href="02_blocks_zh.webp"><img src="02_blocks_zh.webp" alt="功能區塊一覽" width="1600" height="1067" loading="lazy"></a><figcaption>主要電路在板上的位置；點圖可看大圖。</figcaption></figure>
 
 		<h2>電源架構</h2>
 		<figure class="power">
@@ -109,15 +111,14 @@
 		</div>
 
 		<h2>電路板</h2>
-		<div class="pair render-pair">
-			<figure>
-				<img src="top.webp" alt="電路板正面 3D 圖，標示各零件位號" width="2400" height="2400" loading="lazy">
-				<figcaption>正面：左側是電源與充電電路，中間是時鐘與鈕扣電池，右上是 microSD。</figcaption>
-			</figure>
-			<figure>
-				<img src="bottom.webp" alt="電路板背面 3D 圖，整片接地鋪銅，上緣天線區沒有銅" width="2000" height="2000" loading="lazy">
-				<figcaption>背面：整片 GND 鋪銅並以導通孔和正面接通；上緣是天線淨空區。</figcaption>
-			</figure>
+		<figure class="show"><a href="03_layers_zh.webp"><img src="03_layers_zh.webp" alt="兩層銅箔：正面走線與接地鋪銅，背面整片接地；上緣天線區兩面都不鋪銅。" width="1600" height="1067" loading="lazy"></a><figcaption>兩層銅箔：正面走線與接地鋪銅，背面整片接地；上緣天線區兩面都不鋪銅。</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="04_iso_back_zh.webp"><img src="04_iso_back_zh.webp" alt="另一側：外接埠與 microSD" width="1600" height="1067" loading="lazy"></a><figcaption>另一側：外接埠與 microSD</figcaption></figure>
+			<figure><a href="05_low_angle_zh.webp"><img src="05_low_angle_zh.webp" alt="低角度：感測器端子與 RTC 電池座" width="1600" height="1067" loading="lazy"></a><figcaption>低角度：感測器端子與 RTC 電池座</figcaption></figure>
+			<figure><a href="06_close_mcu_zh.webp"><img src="06_close_mcu_zh.webp" alt="特寫：ESP32-S3、BOOT／RESET 與 microSD" width="1600" height="1067" loading="lazy"></a><figcaption>特寫：ESP32-S3、BOOT／RESET 與 microSD</figcaption></figure>
+			<figure><a href="07_close_power_zh.webp"><img src="07_close_power_zh.webp" alt="特寫：充電、穩壓與 RTC 區" width="1600" height="1067" loading="lazy"></a><figcaption>特寫：充電、穩壓與 RTC 區</figcaption></figure>
+			<figure><a href="08_top_zh.webp"><img src="08_top_zh.webp" alt="正面俯視" width="1600" height="1067" loading="lazy"></a><figcaption>正面俯視</figcaption></figure>
+			<figure><a href="09_bottom_zh.webp"><img src="09_bottom_zh.webp" alt="背面：整片接地鋪銅，上緣天線淨空" width="1600" height="1067" loading="lazy"></a><figcaption>背面：整片接地鋪銅，上緣天線淨空</figcaption></figure>
 		</div>
 
 		<h2>原理圖</h2>
