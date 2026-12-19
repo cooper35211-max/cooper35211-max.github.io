@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CL-WX01 太陽能氣象站控制板｜劉顓賢（CL）作品集</title>
-<meta name="description" content="以 KiCad 10 設計的 ESP32-S3 戶外氣象站控制板：USB-C 與太陽能雙輸入、18650 電池、休眠電流約 22 µA，板框依 Hammond 1554E 防水盒設計。ERC、DRC、一致性檢查皆為 0。">
+<meta name="description" content="以 KiCad 10 設計的 ESP32-S3 戶外氣象站控制板：USB-C 與太陽能雙輸入、18650 電池、休眠電流約 22 µA，板框依 Hammond 1554E 防水盒設計。ERC、DRC 錯誤、一致性檢查皆為 0。">
 <link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-wx01/">
 <link rel="alternate" hreflang="en" href="https://cooper35211-max.github.io/pcb-cl-wx01/en/">
 <link rel="icon" href="../favicon.png" type="image/png">
@@ -56,7 +56,7 @@
 			<div><dt>主控</dt><dd>ESP32-S3-WROOM-1</dd></div>
 			<div><dt>供電</dt><dd>USB-C／6 V 太陽能板／18650</dd></div>
 			<div><dt>休眠電流</dt><dd>約 22 µA（規格書典型值估算）</dd></div>
-			<div><dt>檢查</dt><dd>ERC 0・DRC 0・一致性 0</dd></div>
+			<div><dt>檢查</dt><dd>ERC 0・DRC 錯誤 0・一致性 0</dd></div>
 		</dl>
 		<div class="intro">
 			<p>這是<a href="../pcb-weather-station/">ESP32 微氣象站控制板</a>的改版。前一版要接 USB 或外部電源才能跑，這一版的目標是放到戶外、沒有插座也能長期運作：用太陽能板幫 18650 電池充電，平常讓整塊板子進入深度休眠，定時醒來量測、上傳後再睡。</p>
@@ -138,21 +138,17 @@
 			<figure><a href="09_bottom_zh.webp"><img src="09_bottom_zh.webp" alt="背面：整片接地鋪銅，上緣天線淨空" width="1600" height="1067" loading="lazy"></a><figcaption>背面：整片接地鋪銅，上緣天線淨空</figcaption></figure>
 		</div>
 
-		<h2 data-en="Schematic">原理圖</h2>
-		<figure>
-			<a href="sch-power.webp"><img src="sch-power.webp" alt="原理圖電源頁：USB-C、太陽能、充電 IC、LDO、負載開關、升壓 IC 與保護元件" width="3600" height="2281" loading="lazy"></a>
-			<figcaption>電源頁。點圖可看原尺寸。</figcaption>
-		</figure>
-		<div class="pair">
-			<figure>
-				<a href="sch-mcu.webp"><img src="sch-mcu.webp" alt="原理圖 MCU 頁：ESP32-S3 模組、重置與開機按鍵、狀態燈" width="3600" height="1477" loading="lazy"></a>
-				<figcaption>MCU 頁。</figcaption>
-			</figure>
-			<figure>
-				<a href="sch-io.webp"><img src="sch-io.webp" alt="原理圖 I/O 頁：DS3231M 時鐘、microSD、六組感測器接頭與串聯電阻" width="3600" height="1623" loading="lazy"></a>
-				<figcaption>I/O 頁。</figcaption>
-			</figure>
+		<h2 data-en="KiCad">在 KiCad 裡的樣子</h2>
+		<figure class="show"><a href="k_win_pcb.webp"><img src="k_win_pcb.webp" alt="KiCad 10 佈線編輯器實際畫面：315 個焊盤、201 個貫孔、940 段走線，左下角「未佈線」為 0。" width="1920" height="1040" loading="lazy"></a><figcaption>KiCad 10 佈線編輯器實際畫面：315 個焊盤、201 個貫孔、940 段走線，左下角「未佈線」為 0。</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="k_layout.webp"><img src="k_layout.webp" alt="兩層疊在一起看（KiCad 配色）：紅色是正面、藍色是背面。" width="1944" height="1922" loading="lazy"></a><figcaption>兩層疊在一起看（KiCad 配色）：紅色是正面、藍色是背面。</figcaption></figure>
+			<figure><a href="k_win_drc.webp"><img src="k_win_drc.webp" alt="在 KiCad 裡跑設計規則檢查（DRC）：錯誤 0；6 筆警告說明見下方驗證。" width="1920" height="1040" loading="lazy"></a><figcaption>在 KiCad 裡跑設計規則檢查（DRC）：錯誤 0；6 筆警告說明見下方驗證。</figcaption></figure>
+			<figure><a href="k_win_sch.webp"><img src="k_win_sch.webp" alt="原理圖編輯器實際畫面：每一頁依功能分成有標題的區塊。" width="1920" height="1040" loading="lazy"></a><figcaption>原理圖編輯器實際畫面：每一頁依功能分成有標題的區塊。</figcaption></figure>
 		</div>
+		<h3>原理圖</h3>
+		<figure><a href="k_sch_power.webp"><img src="k_sch_power.webp" alt="原理圖第 1 頁：USB-C／太陽能輸入、充電與升壓" width="2299" height="1428" loading="lazy"></a><figcaption>第 1／3 頁：USB-C／太陽能輸入、充電與升壓。點圖看大圖。</figcaption></figure>
+		<figure><a href="k_sch_mcu.webp"><img src="k_sch_mcu.webp" alt="原理圖第 2 頁：ESP32-S3 與 3.3 V 穩壓" width="2484" height="743" loading="lazy"></a><figcaption>第 2／3 頁：ESP32-S3 與 3.3 V 穩壓。點圖看大圖。</figcaption></figure>
+		<figure><a href="k_sch_io.webp"><img src="k_sch_io.webp" alt="原理圖第 3 頁：時鐘、microSD 與感測器接頭" width="2035" height="1283" loading="lazy"></a><figcaption>第 3／3 頁：時鐘、microSD 與感測器接頭。點圖看大圖。</figcaption></figure>
 
 		<h2 data-en="Modules">模組與介面</h2>
 		<div class="panel">
@@ -180,11 +176,12 @@
 			<li><strong>零件腳位對規格書：</strong>每顆 IC 的腳位都和原廠規格書逐腳對照，沒有可靠來源的腳位不畫。</li>
 			<li><strong>寫接線表：</strong>80 顆零件、55 個網路逐一列出，先檢查有沒有重複的焊盤、不存在的腳、只接一端的網路。</li>
 			<li><strong>產生原理圖並比對：</strong>ERC 為 0，原理圖匯出的網路表和接線表逐條比對。故意把 USB D+／D− 對調時，比對會失敗。</li>
-			<li><strong>電路板：</strong>DRC、未連接線路、原理圖一致性都為 0；每個焊盤的網路再和接線表比對一次。</li>
+			<li><strong>電路板：</strong>DRC 錯誤、未連接線路、原理圖一致性都為 0；每個焊盤的網路再和接線表比對一次。剩下 6 筆警告：5 筆是 USB-C 座（J1）和 ESP32 模組（U1）的絲印外框碰到板邊（兩者本來就靠板邊放），1 筆是 U1 的封裝和 KiCad 內建庫的版本不同。</li>
 			<li><strong>依板廠製程設定規則：</strong>最小導通孔 0.3 mm、細腳距 IC 周邊的線距等都照 JLCPCB 的製程能力設定。</li>
 		</ol>
 	
 		</div>
+		<figure><a href="k_verify_zh.webp"><img src="k_verify_zh.webp" alt="驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字是檢查結果與計算值，作品未打樣、未實測。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字是檢查結果與計算值，作品未打樣、未實測。</figcaption></figure>
 </div>
 </main>
 <footer>© 劉顓賢（CL）</footer>

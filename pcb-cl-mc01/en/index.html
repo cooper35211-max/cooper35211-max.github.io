@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CL-MC01 24 V / 30 A BLDC Motor Controller | CL Portfolio</title>
-<meta name="description" content="A 4-layer BLDC motor controller designed in KiCad 10: STM32G431 + DRV8323RS, six 60 V MOSFETs in a 3-phase bridge, 1 mΩ low-side current sensing, CAN / Hall / encoder interfaces. Includes thermal, loss, copper-width and via calculations. ERC, DRC and parity checks all at 0.">
+<meta name="description" content="A 4-layer BLDC motor controller designed in KiCad 10: STM32G431 + DRV8323RS, six 60 V MOSFETs in a 3-phase bridge, 1 mΩ low-side current sensing, CAN / Hall / encoder interfaces. Includes thermal, loss, copper-width and via calculations. ERC, DRC errors and parity checks all at 0.">
 <link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-mc01/en/">
 <link rel="alternate" hreflang="zh-Hant" href="https://cooper35211-max.github.io/pcb-cl-mc01/">
 <link rel="icon" href="../../favicon.png" type="image/png">
@@ -46,7 +46,7 @@
 			<div><dt>MCU / driver</dt><dd>STM32G431 + DRV8323RS</dd></div>
 			<div><dt>Power stage</dt><dd>6 × 60 V MOSFET</dd></div>
 			<div><dt>Design current</dt><dd>30 A cont. / 50 A short</dd></div>
-			<div><dt>Checks</dt><dd>ERC 0 · DRC 0 · parity 0</dd></div>
+			<div><dt>Checks</dt><dd>ERC 0 · DRC errors 0 · parity 0</dd></div>
 		</dl>
 		<div class="intro">
 			<p>A 3-phase brushless motor controller for hub motors in AGVs and delivery robots. Unlike the weather-station board, this one has to make three things coexist: tens of amps of current, switching tens of thousands of times per second, and current signals only tens of millivolts large that still need to be measured accurately.</p>
@@ -104,6 +104,19 @@
 		<p class="note-small">KiCad's library has no 3D models for the XT90 input and the 3-phase screw terminal; the ones shown are simplified shapes built from the manufacturers' drawings.</p>
 		</div>
 
+		<h2 data-en="KiCad">Inside KiCad</h2>
+		<figure class="show"><a href="../k_win_pcb.webp"><img src="../k_win_pcb.webp" alt="The actual KiCad 10 PCB editor: 469 pads, 846 vias, 1490 track segments, and 0 unrouted (bottom left)." width="1920" height="1040" loading="lazy"></a><figcaption>The actual KiCad 10 PCB editor: 469 pads, 846 vias, 1490 track segments, and 0 unrouted (bottom left).</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="../k_layout.webp"><img src="../k_layout.webp" alt="All four layers stacked in KiCad colours: high current runs in copper pours, not thin traces." width="1944" height="1544" loading="lazy"></a><figcaption>All four layers stacked in KiCad colours: high current runs in copper pours, not thin traces.</figcaption></figure>
+			<figure><a href="../k_win_drc.webp"><img src="../k_win_drc.webp" alt="Design rule check run inside KiCad: 0 errors; the 2 warnings are the XT90 outline past the board edge (explained below)." width="1920" height="1040" loading="lazy"></a><figcaption>Design rule check run inside KiCad: 0 errors; the 2 warnings are the XT90 outline past the board edge (explained below).</figcaption></figure>
+			<figure><a href="../k_win_sch.webp"><img src="../k_win_sch.webp" alt="The actual schematic editor: each sheet is split into titled functional blocks." width="1920" height="1040" loading="lazy"></a><figcaption>The actual schematic editor: each sheet is split into titled functional blocks.</figcaption></figure>
+		</div>
+		<h3>Schematic</h3>
+		<figure><a href="../k_sch_power.webp"><img src="../k_sch_power.webp" alt="Schematic sheet 1: 3-phase bridge, shunts and bulk capacitors" width="2530" height="1304" loading="lazy"></a><figcaption>Sheet 1 of 4: 3-phase bridge, shunts and bulk capacitors. Click to enlarge.</figcaption></figure>
+		<figure><a href="../k_sch_drv.webp"><img src="../k_sch_drv.webp" alt="Schematic sheet 2: DRV8323RS gate driver" width="2152" height="825" loading="lazy"></a><figcaption>Sheet 2 of 4: DRV8323RS gate driver. Click to enlarge.</figcaption></figure>
+		<figure><a href="../k_sch_mcu.webp"><img src="../k_sch_mcu.webp" alt="Schematic sheet 3: STM32G431" width="2191" height="965" loading="lazy"></a><figcaption>Sheet 3 of 4: STM32G431. Click to enlarge.</figcaption></figure>
+		<figure><a href="../k_sch_io.webp"><img src="../k_sch_io.webp" alt="Schematic sheet 4: CAN, Hall, encoder and debug" width="2428" height="980" loading="lazy"></a><figcaption>Sheet 4 of 4: CAN, Hall, encoder and debug. Click to enlarge.</figcaption></figure>
+
 		<h2 data-en="Verify">Verification before delivery</h2>
 		<div class="panel">
 		<ol>
@@ -113,6 +126,7 @@
 		</ol>
 	
 		</div>
+		<figure><a href="../k_verify_en.webp"><img src="../k_verify_en.webp" alt="Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are check results and calculations; the board has not been built or measured." width="1600" height="1067" loading="lazy"></a><figcaption>Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are check results and calculations; the board has not been built or measured.</figcaption></figure>
 </div>
 </main>
 <footer>© CL</footer>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CL-MC01 24 V／30 A 無刷馬達控制器｜劉顓賢（CL）作品集</title>
-<meta name="description" content="以 KiCad 10 設計的 4 層 BLDC 馬達控制器：STM32G431＋DRV8323RS、6 顆 60 V MOSFET 三相全橋、1 mΩ 下橋電流取樣、CAN／霍爾／編碼器介面。附散熱、損耗、銅寬與過孔計算書。ERC、DRC、一致性檢查皆為 0。">
+<meta name="description" content="以 KiCad 10 設計的 4 層 BLDC 馬達控制器：STM32G431＋DRV8323RS、6 顆 60 V MOSFET 三相全橋、1 mΩ 下橋電流取樣、CAN／霍爾／編碼器介面。附散熱、損耗、銅寬與過孔計算書。ERC、DRC 錯誤、一致性檢查皆為 0。">
 <link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-mc01/">
 <link rel="alternate" hreflang="en" href="https://cooper35211-max.github.io/pcb-cl-mc01/en/">
 <link rel="icon" href="../favicon.png" type="image/png">
@@ -46,7 +46,7 @@
 			<div><dt>主控／驅動</dt><dd>STM32G431＋DRV8323RS</dd></div>
 			<div><dt>功率級</dt><dd>6 × 60 V MOSFET</dd></div>
 			<div><dt>設計電流</dt><dd>連續 30 A／短時 50 A</dd></div>
-			<div><dt>檢查</dt><dd>ERC 0・DRC 0・一致性 0</dd></div>
+			<div><dt>檢查</dt><dd>ERC 0・DRC 錯誤 0・一致性 0</dd></div>
 		</dl>
 		<div class="intro">
 			<p>給 AGV、送餐機器人這類輪轂馬達用的三相無刷馬達控制器。和第一件氣象站不同，這塊板子要同時處理三種彼此打架的東西：數十安培的大電流、每秒上萬次的高速切換，以及只有幾十毫伏、要精準量到的電流訊號。</p>
@@ -104,6 +104,19 @@
 		<p class="note-small">XT90 電源插座與三相螺絲端子在 KiCad 元件庫裡沒有 3D 模型，圖中是依原廠規格書尺寸自建的簡化外形。</p>
 		</div>
 
+		<h2 data-en="KiCad">在 KiCad 裡的樣子</h2>
+		<figure class="show"><a href="k_win_pcb.webp"><img src="k_win_pcb.webp" alt="KiCad 10 佈線編輯器實際畫面：469 個焊盤、846 個貫孔、1490 段走線，左下角「未佈線」為 0。" width="1920" height="1040" loading="lazy"></a><figcaption>KiCad 10 佈線編輯器實際畫面：469 個焊盤、846 個貫孔、1490 段走線，左下角「未佈線」為 0。</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="k_layout.webp"><img src="k_layout.webp" alt="四層疊在一起看（KiCad 配色）：大電流走大片鋪銅，不靠細線。" width="1944" height="1544" loading="lazy"></a><figcaption>四層疊在一起看（KiCad 配色）：大電流走大片鋪銅，不靠細線。</figcaption></figure>
+			<figure><a href="k_win_drc.webp"><img src="k_win_drc.webp" alt="在 KiCad 裡跑設計規則檢查（DRC）：錯誤 0；2 筆警告是 XT90 外框超出板邊（下方驗證有說明）。" width="1920" height="1040" loading="lazy"></a><figcaption>在 KiCad 裡跑設計規則檢查（DRC）：錯誤 0；2 筆警告是 XT90 外框超出板邊（下方驗證有說明）。</figcaption></figure>
+			<figure><a href="k_win_sch.webp"><img src="k_win_sch.webp" alt="原理圖編輯器實際畫面：每一頁依功能分成有標題的區塊。" width="1920" height="1040" loading="lazy"></a><figcaption>原理圖編輯器實際畫面：每一頁依功能分成有標題的區塊。</figcaption></figure>
+		</div>
+		<h3>原理圖</h3>
+		<figure><a href="k_sch_power.webp"><img src="k_sch_power.webp" alt="原理圖第 1 頁：三相半橋、分流電阻與母線電容" width="2530" height="1304" loading="lazy"></a><figcaption>第 1／4 頁：三相半橋、分流電阻與母線電容。點圖看大圖。</figcaption></figure>
+		<figure><a href="k_sch_drv.webp"><img src="k_sch_drv.webp" alt="原理圖第 2 頁：閘極驅動 DRV8323RS" width="2152" height="825" loading="lazy"></a><figcaption>第 2／4 頁：閘極驅動 DRV8323RS。點圖看大圖。</figcaption></figure>
+		<figure><a href="k_sch_mcu.webp"><img src="k_sch_mcu.webp" alt="原理圖第 3 頁：STM32G431" width="2191" height="965" loading="lazy"></a><figcaption>第 3／4 頁：STM32G431。點圖看大圖。</figcaption></figure>
+		<figure><a href="k_sch_io.webp"><img src="k_sch_io.webp" alt="原理圖第 4 頁：CAN、霍爾、編碼器與除錯介面" width="2428" height="980" loading="lazy"></a><figcaption>第 4／4 頁：CAN、霍爾、編碼器與除錯介面。點圖看大圖。</figcaption></figure>
+
 		<h2 data-en="Verify">交件前驗證</h2>
 		<div class="panel">
 		<ol>
@@ -113,6 +126,7 @@
 		</ol>
 	
 		</div>
+		<figure><a href="k_verify_zh.webp"><img src="k_verify_zh.webp" alt="驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字是檢查結果與計算值，作品未打樣、未實測。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字是檢查結果與計算值，作品未打樣、未實測。</figcaption></figure>
 </div>
 </main>
 <footer>© 劉顓賢（CL）</footer>
