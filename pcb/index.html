@@ -4,15 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>劉顓賢（CL）｜PCB 電路板設計</title>
-<meta name="description" content="Arduino／ESP32 原型做成正式電路板：原理圖、PCB Layout、Gerber 與 BOM 一次交付。交件前 ERC、DRC、原理圖一致性皆為 0，另有 2.4 GHz 射頻電路設計與量測經驗。">
+<meta name="description" content="Arduino／ESP32 原型做成正式電路板：原理圖、PCB Layout、Gerber 與 BOM 一次交付。交件前 ERC、DRC、原理圖一致性皆為 0。作品含 4 層 30 A 馬達控制板與太陽能氣象站板。">
 <link rel="canonical" href="https://cooper35211-max.github.io/pcb/">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <link rel="stylesheet" href="../pcb.css">
+<script>
+/* 進站載入畫面：同一個分頁第一次進 PCB 專區首頁才播；減少動態效果時不播 */
+(function () {
+	try {
+		if (sessionStorage.getItem('clpcb-intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		sessionStorage.setItem('clpcb-intro', '1');
+		document.documentElement.classList.add('intro');
+		setTimeout(function () { document.documentElement.classList.add('intro-done'); }, 2500);
+	} catch (e) {}
+})();
+</script>
 </head>
 <body>
+<div id="loader" aria-hidden="true">
+	<svg viewBox="0 0 240 160" class="ld-art">
+		<path pathLength="1" d="M10 40H70L84 54H104"/><path pathLength="1" d="M10 80H104"/><path pathLength="1" d="M10 120H70L84 106H104"/>
+		<path pathLength="1" d="M230 40H170L156 54H136"/><path pathLength="1" d="M230 80H136"/><path pathLength="1" d="M230 120H170L156 106H136"/>
+		<path pathLength="1" d="M120 6V44"/><path pathLength="1" d="M120 116V154"/>
+		<rect class="ld-chip" x="100" y="44" width="40" height="72" rx="2"/>
+		<circle cx="10" cy="40" r="3"/><circle cx="10" cy="80" r="3"/><circle cx="10" cy="120" r="3"/><circle cx="230" cy="40" r="3"/><circle cx="230" cy="80" r="3"/><circle cx="230" cy="120" r="3"/>
+	</svg>
+	<p class="ld-name">CL PCB DESIGN</p>
+	<span class="ld-line"></span>
+</div>
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="top">
 	<div class="wrap">
@@ -39,11 +61,17 @@
 					<a class="btn line" href="#contact">聊聊你的板子</a>
 				</div>
 			</div>
-			<figure class="hero-board"><img src="../pcb-cl-mc01/hero_board.webp" alt="CL-MC01 無刷馬達控制器 4 層板 3D 渲染圖" width="1400" height="1104" fetchpriority="high"></figure>
+			<div class="kv">
+				<span class="kv-block" aria-hidden="true"></span>
+				<figure class="kv-hex kv-main"><img src="../pcb-cl-mc01/hero_board.webp" alt="CL-MC01 無刷馬達控制器 4 層板 3D 渲染圖" width="1400" height="1104" fetchpriority="high"></figure>
+				<figure class="kv-hex kv-sub"><img src="../pcb-cl-wx01/hero_board.webp" alt="CL-WX01 太陽能氣象站控制板 3D 渲染圖" width="1400" height="1068"></figure>
+				<span class="kv-tri" aria-hidden="true"></span>
+				<p class="kv-label" aria-hidden="true">CL-MC01 ／ 4-LAYER ・ 30 A<br>CL-WX01 ／ 2-LAYER ・ SOLAR</p>
+			</div>
 			<dl class="facts">
 				<div><dt>0・0・0</dt><dd>交件前電氣規則、設計規則、原理圖一致性三項檢查</dd></div>
-				<div><dt>22 小時</dt><dd>原型先連續實測，確定穩定才畫進電路板</dd></div>
-				<div><dt>2.4 GHz</dt><dd>Wi-Fi／藍牙頻段射頻電路，從模擬做到儀器量測</dd></div>
+				<div><dt>30 A</dt><dd>4 層馬達控制板，先算 MOSFET 溫度與銅寬再畫板</dd></div>
+				<div><dt>22 µA</dt><dd>太陽能氣象站的休眠電流，依規格書逐顆估算</dd></div>
 			</dl>
 		</div>
 	</section>
@@ -56,22 +84,19 @@
 			</div>
 
 			<article class="work">
-				<div class="shot reveal" style="--tint:#dfe9e4">
-					<div class="pcbshot">
-						<img src="../pcb-weather-station/front.webp" alt="微氣象站電路板正面絲印" width="1308" height="1443" loading="lazy">
-						<img src="../pcb-weather-station/copper.webp" alt="微氣象站電路板背面整片接地鋪銅" width="1308" height="1443" loading="lazy">
-					</div>
+				<div class="shot reveal" style="--tint:#dde3ea">
+					<div class="pcbshot one"><img class="dark" src="../pcb-cl-mc01/card.webp" alt="CL-MC01 無刷馬達控制器 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
 				</div>
 				<div class="info reveal" style="--d:.15s">
 					<span class="num">01</span>
-					<span class="tag">ESP32 微氣象站｜雙層板・8 個感測器與模組</span>
-					<p class="scene">「原型做好了，線太多、容易鬆，想做成正式的板子」</p>
+					<span class="tag">CL-MC01 無刷馬達控制器｜4 層板・30 A・三相全橋</span>
+					<p class="scene">「AGV 要用輪轂馬達，需要一塊能扛大電流、又量得準電流的控制板」</p>
 					<dl>
-						<div><dt>原本的狀況</dt><dd>開發板和感測器用杜邦線接在盒子裡，會動但容易鬆脫，也很難再做第二台。</dd></div>
-						<div><dt>我怎麼做</dt><dd>照實際接線整理出電路圖，畫成一塊雙層板，每個接頭都印上名稱；交件前自動比對接線，三項檢查都是 0 才出檔。</dd></div>
-						<div><dt>交付了什麼</dt><dd>原理圖、電路板檔、Gerber 生產檔、22 小時實測紀錄。</dd></div>
+						<div><dt>設計目標</dt><dd>24 V 系統、連續 30 A／短時 50 A；STM32G431 加 DRV8323RS，6 顆 MOSFET 三相全橋，CAN、霍爾、編碼器介面。</dd></div>
+						<div><dt>我怎麼做</dt><dd>先算 MOSFET 損耗、接面溫度、銅寬與過孔數，再畫板；大電流走正反兩面整片銅，內層整面接地把功率區和量測區隔開。</dd></div>
+						<div><dt>交付了什麼</dt><dd>規格文件、計算書、原理圖、4 層電路板檔、3D 預覽與設計說明。</dd></div>
 					</dl>
-					<div class="actions"><a class="btn" href="../pcb-weather-station/">看完整案例</a></div>
+					<div class="actions"><a class="btn" href="../pcb-cl-mc01/">看完整案例</a></div>
 				</div>
 			</article>
 
@@ -89,39 +114,6 @@
 						<div><dt>交付了什麼</dt><dd>規格文件、原理圖、電路板檔、3D 預覽、零件選型與設計說明。</dd></div>
 					</dl>
 					<div class="actions"><a class="btn" href="../pcb-cl-wx01/">看完整案例</a></div>
-				</div>
-			</article>
-
-			<article class="work">
-				<div class="shot reveal" style="--tint:#dde3ea">
-					<div class="pcbshot one"><img class="dark" src="../pcb-cl-mc01/card.webp" alt="CL-MC01 無刷馬達控制器 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
-				</div>
-				<div class="info reveal" style="--d:.15s">
-					<span class="num">03</span>
-					<span class="tag">CL-MC01 無刷馬達控制器｜4 層板・30 A・三相全橋</span>
-					<p class="scene">「AGV 要用輪轂馬達，需要一塊能扛大電流、又量得準電流的控制板」</p>
-					<dl>
-						<div><dt>設計目標</dt><dd>24 V 系統、連續 30 A／短時 50 A；STM32G431 加 DRV8323RS，6 顆 MOSFET 三相全橋，CAN、霍爾、編碼器介面。</dd></div>
-						<div><dt>我怎麼做</dt><dd>先算 MOSFET 損耗、接面溫度、銅寬與過孔數，再畫板；大電流走正反兩面整片銅，內層整面接地把功率區和量測區隔開。</dd></div>
-						<div><dt>交付了什麼</dt><dd>規格文件、計算書、原理圖、4 層電路板檔、3D 預覽與設計說明。</dd></div>
-					</dl>
-					<div class="actions"><a class="btn" href="../pcb-cl-mc01/">看完整案例</a></div>
-				</div>
-			</article>
-
-			<article class="work">
-				<div class="shot reveal" style="--tint:#e9e2d4">
-					<div class="pcbshot one"><img src="../rf/photo.webp" alt="2.4 GHz 功率分配器實體電路板，接上三個 SMA 接頭" width="700" height="560" loading="lazy"></div>
-				</div>
-				<div class="info reveal" style="--d:.15s">
-					<span class="num">04</span>
-					<span class="tag">2.4 GHz 微帶線電路｜模擬・製板・量測</span>
-					<p class="scene">「產品要用 Wi-Fi／藍牙，需要懂射頻走線的人」</p>
-					<dl>
-						<div><dt>做了什麼</dt><dd>功率分配器、耦合器、環形諧振器：先用電磁模擬設計，再自己製板，最後用網路分析儀實測。</dd></div>
-						<div><dt>對你的好處</dt><dd>板子上有天線或無線模組時，知道走線、接地、板材會怎麼影響訊號，不會畫完才發現收訊不好。</dd></div>
-					</dl>
-					<div class="actions"><a class="btn" href="../rf/">看設計與量測</a></div>
 				</div>
 			</article>
 			<p class="honest reveal">更多案例（舊板改版）製作中。</p>
@@ -195,6 +187,8 @@
 <script>
 (function () {
 	document.documentElement.classList.add('js');
+	var ld = document.getElementById('loader');
+	if (ld) ld.addEventListener('click', function () { document.documentElement.classList.add('intro-done'); });
 	var t = document.querySelector('.top');
 	addEventListener('scroll', function () { t.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
 	document.querySelectorAll('.svc article, .deliver div, .steps li, .ways li, .contact .box > div:first-child').forEach(function (el) {
