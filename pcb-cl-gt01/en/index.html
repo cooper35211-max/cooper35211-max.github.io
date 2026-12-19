@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL-GT01 4G Vehicle GPS Tracker Board | CL Portfolio</title>
+<meta name="description" content="A 4-layer 4G vehicle tracker board designed in KiCad 10: ESP32-S3 + A7670SA LTE Cat-1 + L76K GNSS, 12/24 V vehicle input, Li-ion backup and wake-on-motion accelerometer. 50 Ω coplanar-waveguide antenna traces with impedance calculations and a custom RF layout checker. ERC, DRC and parity checks all at 0.">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-gt01/en/">
+<link rel="alternate" hreflang="zh-Hant" href="https://cooper35211-max.github.io/pcb-cl-gt01/">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../pcb-case.css">
+<style>
+.lang-switch { margin-left: 16px; }
+.hero3d { margin: 0 0 8px; }
+.points li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header class="cs-top">
+	<div class="wrap">
+		<a class="brand" href="../../pcb/">CL<span>/ PCB</span></a>
+		<nav><a href="../../pcb/">← All work</a><a href="../" hreflang="zh-Hant">中文</a></nav>
+	</div>
+</header>
+<section class="cs-hero">
+	<div class="wrap cs-hero-grid">
+		<div class="cs-hero-text">
+			<p class="eyebrow">CASE 01 · RF &amp; automotive</p>
+			<h1>CL-GT01</h1>
+			<p class="sub">4G vehicle GPS tracker board</p>
+			<ul class="chips"><li>4-layer</li><li>KiCad 10</li><li>ESP32-S3</li><li>4G LTE Cat-1</li><li>GNSS L76K</li><li>50 Ω CPWG</li></ul>
+		</div>
+		<div class="cs-hero-img"><img src="../hero_board.webp" alt="CL-GT01 3D" width="1400" height="1044"></div>
+	</div>
+	<div class="wrap"><dl class="metrics"><div><dt>49.7<small>Ω</small></dt><dd>Calculated antenna-trace impedance</dd></div><div><dt>242<small>days</small></dt><dd>Parked standby (conservative estimate)</dd></div><div><dt>129</dt><dd>Parts</dd></div><div><dt>0</dt><dd>DRC errors</dd></div></dl></div>
+</section>
+<main>
+	<div class="wrap doc">
+		<h2>Overview</h2>
+		<dl class="facts">
+			<div><dt>Layers</dt><dd>4 (JLCPCB JLC04161H-7628 stack-up)</dd></div>
+			<div><dt>Size</dt><dd>80 × 60 mm</dd></div>
+			<div><dt>MCU / radios</dt><dd>ESP32-S3 + A7670SA (4G Cat-1) + L76K (GNSS)</dd></div>
+			<div><dt>Power</dt><dd>12/24 V vehicle input + 1S Li-ion backup</dd></div>
+			<div><dt>Wake-up</dt><dd>LIS3DH accelerometer, ACC ignition sense</dd></div>
+			<div><dt>Checks</dt><dd>ERC 0 · DRC 0 · parity 0 · RF check passed</dd></div>
+		</dl>
+		<div class="intro">
+			<p>A 4G tracker board for fleets, scooters and rental cars. It runs from the vehicle's permanent supply and ignition line, and switches to a Li-ion cell when the engine is off. While parked only the accelerometer stays awake; if the vehicle is moved or towed, the board wakes up and reports its position over 4G.</p>
+			<p>The hard part is RF: an 80 × 60 mm board carries the ESP32 Wi-Fi antenna, two 50 Ω antenna traces for 4G and GNSS, and a switching buck converter next to them. Trace width, gap, ground vias and reference plane were calculated first; after routing, a script measured them back from the board file.</p>
+			<p class="note-small">This is a portfolio project: design and calculations only — no prototype was built and no firmware was written. Impedance, voltage drop and standby time are calculated from datasheets and formulas, not measured.</p>
+		</div>
+
+		<h2>Functional blocks</h2>
+		<figure class="show"><a href="../02_blocks_en.webp"><img src="../02_blocks_en.webp" alt="Top view with functional blocks: ESP32-S3, GNSS module, USB-C, vehicle input protection, buck, terminal block, 4G and GNSS antenna ports, charger, level shifter, 4G module" width="1600" height="1067" loading="lazy"></a><figcaption>Antennas and RF modules sit along the top edge and right half; the vehicle input and buck are in the bottom-left corner, as far from the antennas as possible. Click for a larger view.</figcaption></figure>
+
+		<h2>Design highlights</h2>
+		<div class="panel">
+		<ol class="points">
+			<li><strong>50 Ω antenna traces, calculated first:</strong> using the real JLCPCB 4-layer stack-up (0.21 mm prepreg L1–L2, Er 4.4), the coplanar-waveguide formula gives a 0.38 mm trace with 0.20 mm gaps, 49.7 Ω. Varying Er, thickness, etched width and gap one at a time keeps the impedance within 45–55 Ω, so normal fab tolerance does not push it far off.</li>
+			<li><strong>A script that checks the RF layout:</strong> it reads the board file and measures all five antenna-trace segments — width, bends, ground-via spacing on both sides (at most λg/20, 3.13 mm for 4G), gaps in the ground plane below, other nets crossing on the inner layer, and any copper in the ESP32 antenna keep-out on all four layers. During routing it caught two real problems: a signal crossing under the 4G trace on an inner layer, and ground vias spaced too far apart. Both were fixed.</li>
+			<li><strong>Testing the checker itself:</strong> four faults were planted in a copy of the board (a trace under the antenna line, copper pour and a trace in the antenna area, a 90° bend). The script flagged all four, so its "all passed" can be trusted.</li>
+			<li><strong>Vehicle surges and reverse polarity:</strong> a reverse-polarity diode and a 36 V TVS protect the input; the TPS54561 buck is rated to 60 V, above the ~58 V TVS clamp. The ignition line goes through a diode and a transistor, so no MCU pin ever touches vehicle voltage.</li>
+			<li><strong>2 A peaks from the 4G module:</strong> the modem draws 2 A when transmitting and needs less than 300 mV of drop. The script computes a worst-case 12.1 mΩ trace resistance from battery to module — 24 mV at 2 A — and a 330 µF low-ESR capacitor sits next to the module. Battery internal resistance dominates, so the spec calls for a cell under 100 mΩ.</li>
+			<li><strong>Parked standby, part by part:</strong> adding up each datasheet's standby current gives about 103 µA (138 µA conservative), roughly 242 days on 80 % of a 1000 mAh cell. The modem's idle current is listed as "TBD" in its datasheet, so the "4G on standby" case is not estimated and the calculation sheet says so.</li>
+			<li><strong>Critical nets routed by hand first:</strong> RF, power and ground fan-outs were routed and locked by hand; the rest went to the autorouter, then push-and-shove routing finished the last connections.</li>
+		</ol>
+		</div>
+
+		<h2>Calculation summary</h2>
+		<div class="panel">
+		<div class="table-wrap">
+			<table class="calc">
+				<thead><tr><th>Item</th><th>Result</th><th>Condition / target</th></tr></thead>
+				<tbody>
+					<tr><td>Antenna-trace impedance (CPWG)</td><td>49.7 Ω</td><td>0.38 mm width, 0.20 mm gap; 46.9–52.9 Ω across tolerances</td></tr>
+					<tr><td>Max ground-via spacing</td><td>4G 2.67 mm / GNSS 3.94 mm</td><td>Limit λg/20: 4G 3.13, GNSS 5.23 mm</td></tr>
+					<tr><td>Antenna-trace length</td><td>4G 15.0 mm / GNSS 13.6 mm</td><td>Including matching-part pads</td></tr>
+					<tr><td>Battery-to-modem trace resistance</td><td>12.1 mΩ (24 mV at 2 A)</td><td>Drop limit 300 mV incl. battery</td></tr>
+					<tr><td>Buck output</td><td>5.00 V, 400 kHz</td><td>12/24 V input, 60 V rated</td></tr>
+					<tr><td>Charge current / input limit</td><td>500 mA / 1.42 A</td><td>BQ24074, 0.5 C for 1000 mAh</td></tr>
+					<tr><td>Parked standby current</td><td>103 µA (138 µA conservative)</td><td>4G off, GNSS on backup supply only</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="note-small">Every number cites a datasheet page or is marked as an assumption (e.g. battery resistance). The full calculation sheet and RF-check output are delivered with the files.</p>
+		</div>
+
+		<h2>The board</h2>
+		<figure class="show"><a href="../03_layers_en.webp"><img src="../03_layers_en.webp" alt="Four copper layers: top with parts and RF traces, inner 1 solid ground, inner 2 ground pour and signals, bottom with SIM holder and traces" width="1600" height="1067" loading="lazy"></a><figcaption>The four copper layers side by side: inner layer 1 is the antenna traces' reference plane — solid ground, no splits.</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="../04_iso_back_en.webp"><img src="../04_iso_back_en.webp" alt="Back isometric view" width="1600" height="1067" loading="lazy"></a><figcaption>Back: nano-SIM holder and terminal joints.</figcaption></figure>
+			<figure><a href="../05_low_angle_en.webp"><img src="../05_low_angle_en.webp" alt="Low-angle view" width="1600" height="1067" loading="lazy"></a><figcaption>Low angle: vehicle terminal block and buck stage.</figcaption></figure>
+			<figure><a href="../06_close_rf_en.webp"><img src="../06_close_rf_en.webp" alt="RF area close-up" width="1600" height="1067" loading="lazy"></a><figcaption>RF close-up: 4G and GNSS modules with both u.FL ports.</figcaption></figure>
+			<figure><a href="../07_close_power_en.webp"><img src="../07_close_power_en.webp" alt="Power area close-up" width="1600" height="1067" loading="lazy"></a><figcaption>Power close-up: vehicle input protection and buck.</figcaption></figure>
+			<figure><a href="../08_top_en.webp"><img src="../08_top_en.webp" alt="Top view" width="1600" height="1067" loading="lazy"></a><figcaption>Top view: the ESP32 antenna area (top left) is clear on all four layers.</figcaption></figure>
+			<figure><a href="../09_bottom_en.webp"><img src="../09_bottom_en.webp" alt="Bottom view" width="1600" height="1067" loading="lazy"></a><figcaption>Bottom: only the SIM holder; the rest is ground pour and stitching vias.</figcaption></figure>
+		</div>
+		<div class="panel">
+		<p class="note-small">The 4G module, GNSS module, USB-C, SIM holder, inductor and charger IC have no 3D models in the KiCad library; they are shown as simplified blocks sized from their datasheets.</p>
+		</div>
+
+		<h2>Pre-delivery verification</h2>
+		<div class="panel">
+		<ol>
+			<li><strong>Pinouts vs datasheets:</strong> footprints for the 4G and ESP32-S3 modules were built from the vendor manuals; all other pinouts were checked against vendor datasheets. Pins without a reliable source were not drawn.</li>
+			<li><strong>Schematic vs netlist:</strong> 129 parts, ERC 0; every pad's net matched against the connection table — 435 pins, 0 errors.</li>
+			<li><strong>PCB:</strong> DRC errors, unrouted nets and schematic parity all at 0; silkscreen cleaned to zero warnings.</li>
+			<li><strong>RF layout:</strong> the checker passes everything, and four planted faults confirm the checks work.</li>
+			<li><strong>BOM:</strong> every part has an LCSC number and stock; the 4G and GNSS modules each list an alternative, and parts whose pads are not yet cross-checked are marked "to verify".</li>
+		</ol>
+		</div>
+</div>
+</main>
+<footer>© CL</footer>
+<dialog class="lb" aria-label="大圖"><img alt=""></dialog>
+<script>
+(function () {
+	document.documentElement.classList.add('js');
+	var doc = document.querySelector('.doc');
+	Array.prototype.forEach.call(doc.children, function (el) { el.classList.add('rv'); });
+	var els = document.querySelectorAll('.rv');
+	if ('IntersectionObserver' in window) {
+		var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+		els.forEach(function (el) { io.observe(el); });
+	} else { els.forEach(function (el) { el.classList.add('in'); }); }
+	var lb = document.querySelector('dialog.lb'), li = lb.querySelector('img');
+	document.querySelectorAll('figure a[href$=".webp"]').forEach(function (a) {
+		a.addEventListener('click', function (ev) {
+			if (!lb.showModal) return;
+			ev.preventDefault(); li.src = a.href; var im = a.querySelector('img'); li.alt = im ? im.alt : ''; lb.showModal();
+		});
+	});
+	lb.addEventListener('click', function () { lb.close(); });
+})();
+</script>
+</body>
+</html>

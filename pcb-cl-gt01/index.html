@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL-GT01 4G 車載 GPS 追蹤器主板｜劉顓賢（CL）作品集</title>
+<meta name="description" content="以 KiCad 10 設計的 4 層 4G 車載追蹤器主板：ESP32-S3＋A7670SA LTE Cat-1＋L76K GNSS，12／24 V 車電輸入、鋰電池備援、加速度計震動喚醒。50 Ω 共面波導天線走線，附阻抗計算與自寫的射頻佈局檢查程式。ERC、DRC、一致性檢查皆為 0。">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-gt01/">
+<link rel="alternate" hreflang="en" href="https://cooper35211-max.github.io/pcb-cl-gt01/en/">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="../pcb-case.css">
+<style>
+.lang-switch { margin-left: 16px; }
+.hero3d { margin: 0 0 8px; }
+.points li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header class="cs-top">
+	<div class="wrap">
+		<a class="brand" href="../pcb/">CL<span>/ PCB</span></a>
+		<nav><a href="../pcb/">← 全部作品</a><a href="en/" hreflang="en">EN</a></nav>
+	</div>
+</header>
+<section class="cs-hero">
+	<div class="wrap cs-hero-grid">
+		<div class="cs-hero-text">
+			<p class="eyebrow">CASE 01 · 射頻與車用</p>
+			<h1>CL-GT01</h1>
+			<p class="sub">4G 車載 GPS 追蹤器主板</p>
+			<ul class="chips"><li>4 層板</li><li>KiCad 10</li><li>ESP32-S3</li><li>4G LTE Cat-1</li><li>GNSS L76K</li><li>50 Ω CPWG</li></ul>
+		</div>
+		<div class="cs-hero-img"><img src="hero_board.webp" alt="CL-GT01 3D" width="1400" height="1044"></div>
+	</div>
+	<div class="wrap"><dl class="metrics"><div><dt>49.7<small>Ω</small></dt><dd>天線走線計算阻抗</dd></div><div><dt>242<small>天</small></dt><dd>停車待機（保守計算值）</dd></div><div><dt>129</dt><dd>顆零件</dd></div><div><dt>0</dt><dd>DRC 錯誤</dd></div></dl></div>
+</section>
+<main>
+	<div class="wrap doc">
+		<h2 data-en="Overview">專案概要</h2>
+		<dl class="facts">
+			<div><dt>板層</dt><dd>4 層（JLCPCB JLC04161H-7628 疊構）</dd></div>
+			<div><dt>尺寸</dt><dd>80 × 60 mm</dd></div>
+			<div><dt>主控／通訊</dt><dd>ESP32-S3＋A7670SA（4G Cat-1）＋L76K（GNSS）</dd></div>
+			<div><dt>電源</dt><dd>12／24 V 車電輸入＋1S 鋰電池備援</dd></div>
+			<div><dt>喚醒</dt><dd>LIS3DH 加速度計、ACC 點火偵測</dd></div>
+			<div><dt>檢查</dt><dd>ERC 0・DRC 0・一致性 0・射頻檢查全過</dd></div>
+		</dl>
+		<div class="intro">
+			<p>給車隊、機車、租賃車用的 4G 定位追蹤器主板。平常接車上的常電與點火訊號，熄火後改用鋰電池；停車時只留加速度計醒著，車子被移動或拖吊就喚醒，透過 4G 回報位置。</p>
+			<p>這塊板子最難的是射頻：80 × 60 mm 裡要放 ESP32 的 Wi-Fi 天線、4G 與 GNSS 兩條 50 Ω 天線走線，旁邊還有一顆會產生切換雜訊的降壓轉換器。所以天線走線的寬度、間隙、接地過孔與參考面都先算好，佈完線再寫程式從電路板檔逐項量回來檢查。</p>
+			<p class="note-small">這是作品集專案：只做到設計與計算，沒有打樣實測，也沒有寫韌體。阻抗、壓降、待機時間都是依規格書與公式算出的計算值，不是量測結果。</p>
+		</div>
+
+		<h2 data-en="Blocks">功能區塊一覽</h2>
+		<figure class="show"><a href="02_blocks_zh.webp"><img src="02_blocks_zh.webp" alt="俯視圖標出各功能區塊：ESP32-S3、GNSS 模組、USB-C、車電保護、降壓、車電端子台、4G 與 GNSS 天線座、充電 IC、電位轉換、4G 模組" width="1600" height="1067" loading="lazy"></a><figcaption>天線與射頻模組集中在上緣與右半邊，車電輸入與降壓放在左下角，離天線最遠；點圖可看大圖。</figcaption></figure>
+
+		<h2 data-en="Design">設計重點</h2>
+		<div class="panel">
+		<ol class="points">
+			<li><strong>50 Ω 天線走線先算再畫：</strong>用 JLCPCB 4 層疊構的實際層厚（L1 到 L2 預浸 0.21 mm、Er 4.4），以共面波導公式算出線寬 0.38 mm、兩側間隙 0.20 mm，計算阻抗 49.7 Ω。再把介電常數、層厚、蝕刻線寬、間隙各自上下調，阻抗都還在 45～55 Ω 內，代表板廠製程有誤差也不會跑掉太多。</li>
+			<li><strong>自己寫程式檢查射頻佈局：</strong>檢查程式直接讀電路板檔，逐段量五段天線走線的線寬、轉角、兩側接地過孔間距（不超過波長的 1/20，4G 是 3.13 mm）、正下方接地面有沒有缺口、內層有沒有別的線從底下穿過，以及 ESP32 天線區四層有沒有銅。佈線時它抓到兩個真的問題：一條訊號線在內層從 4G 線正下方穿過、一段接地過孔太稀，兩個都改掉了。</li>
+			<li><strong>檢查程式本身也要驗：</strong>在板子的複本上故意放四種錯誤（天線線下穿線、天線區鋪銅、天線區走線、90° 直角轉彎），確認程式四種都會報錯，才相信它說的「全部通過」。</li>
+			<li><strong>車電的突波與反接：</strong>輸入有防反接二極體和 36 V TVS，降壓 IC 選耐壓 60 V 的 TPS54561，TVS 箝位約 58 V 仍在耐壓內。點火訊號經二極體與電晶體隔開，MCU 的腳不直接碰到車電。</li>
+			<li><strong>4G 模組的 2 A 尖峰電流：</strong>4G 發射瞬間要 2 A，壓降不能超過 300 mV。電池到模組的走線電阻由程式從板子上算出最差 12.1 mΩ，2 A 時只掉 24 mV；模組旁放 330 µF 低 ESR 電容撐住尖峰。電池內阻才是大頭，所以規格寫明要選內阻 100 mΩ 以下的電池。</li>
+			<li><strong>停車待機逐顆加總：</strong>依各顆規格書的待機電流加總，停車待機約 103 µA（保守 138 µA），1000 mAh 電池只用 80% 也能撐約 242 天（保守值）。4G 模組的閒置電流規格書寫「TBD」，所以「4G 待命」的情況不估算，計算書直接寫明沒有資料。</li>
+			<li><strong>關鍵線先手拉：</strong>射頻、電源、接地扇出先手動拉好並鎖定，其餘才交給自動佈線，最後用推擠補完剩下的線。</li>
+		</ol>
+		</div>
+
+		<h2 data-en="Numbers">計算書摘要</h2>
+		<div class="panel">
+		<div class="table-wrap">
+			<table class="calc">
+				<thead><tr><th>項目</th><th>結果</th><th>條件／目標</th></tr></thead>
+				<tbody>
+					<tr><td>天線走線阻抗（CPWG）</td><td>49.7 Ω</td><td>線寬 0.38、間隙 0.20 mm；公差下 46.9～52.9 Ω</td></tr>
+					<tr><td>接地過孔最大間距</td><td>4G 2.67 mm／GNSS 3.94 mm</td><td>上限 λg/20：4G 3.13、GNSS 5.23 mm</td></tr>
+					<tr><td>天線走線總長</td><td>4G 15.0 mm／GNSS 13.6 mm</td><td>含匹配元件焊盤</td></tr>
+					<tr><td>電池到 4G 模組走線電阻</td><td>12.1 mΩ（2 A 時 24 mV）</td><td>壓降上限 300 mV（含電池內阻）</td></tr>
+					<tr><td>降壓輸出</td><td>5.00 V、400 kHz</td><td>輸入 12／24 V，耐壓 60 V</td></tr>
+					<tr><td>充電電流／輸入限流</td><td>500 mA／1.42 A</td><td>BQ24074，1000 mAh 電池 0.5 C</td></tr>
+					<tr><td>停車待機電流</td><td>103 µA（保守 138 µA）</td><td>4G 關機、GNSS 只留備援供電</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="note-small">每個數字都附規格書頁碼或標明是假設（例如電池內阻），完整計算書與射頻檢查輸出隨交件附上。</p>
+		</div>
+
+		<h2 data-en="Board">電路板</h2>
+		<figure class="show"><a href="03_layers_zh.webp"><img src="03_layers_zh.webp" alt="四層銅箔：正面有元件與射頻走線，內層 1 是完整接地面，內層 2 是接地鋪銅與穿層訊號，背面有 SIM 卡座與走線" width="1600" height="1067" loading="lazy"></a><figcaption>四層銅箔分開看：內層 1 是天線走線的參考面，整面接地、沒有切割。</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="04_iso_back_zh.webp"><img src="04_iso_back_zh.webp" alt="背面斜角圖" width="1600" height="1067" loading="lazy"></a><figcaption>背面：nano-SIM 卡座與端子台焊點。</figcaption></figure>
+			<figure><a href="05_low_angle_zh.webp"><img src="05_low_angle_zh.webp" alt="低角度圖" width="1600" height="1067" loading="lazy"></a><figcaption>低角度：車電端子台與降壓電路。</figcaption></figure>
+			<figure><a href="06_close_rf_zh.webp"><img src="06_close_rf_zh.webp" alt="射頻區特寫" width="1600" height="1067" loading="lazy"></a><figcaption>射頻區特寫：4G、GNSS 模組與兩個 u.FL 天線座。</figcaption></figure>
+			<figure><a href="07_close_power_zh.webp"><img src="07_close_power_zh.webp" alt="電源區特寫" width="1600" height="1067" loading="lazy"></a><figcaption>電源區特寫：車電輸入保護與降壓。</figcaption></figure>
+			<figure><a href="08_top_zh.webp"><img src="08_top_zh.webp" alt="正面俯視圖" width="1600" height="1067" loading="lazy"></a><figcaption>正面俯視：左上角 ESP32 天線區四層淨空。</figcaption></figure>
+			<figure><a href="09_bottom_zh.webp"><img src="09_bottom_zh.webp" alt="背面圖" width="1600" height="1067" loading="lazy"></a><figcaption>背面：只放 SIM 卡座，其餘是接地鋪銅與縫合過孔。</figcaption></figure>
+		</div>
+		<div class="panel">
+		<p class="note-small">4G 模組、GNSS 模組、USB-C、SIM 卡座、電感與充電 IC 在 KiCad 元件庫裡沒有 3D 模型，圖中是依規格書尺寸自建的簡化方塊。</p>
+		</div>
+
+		<h2 data-en="Verify">交件前驗證</h2>
+		<div class="panel">
+		<ol>
+			<li><strong>零件腳位對規格書：</strong>4G 模組、ESP32-S3 模組的封裝依原廠手冊自建，其餘零件的腳位與原廠規格書對照；沒有可靠資料的腳位不畫。</li>
+			<li><strong>原理圖與接線表：</strong>129 顆零件，ERC 為 0；每個焊盤的網路和接線表比對，435 支腳 0 錯誤。</li>
+			<li><strong>電路板：</strong>DRC 錯誤、未連接線路、原理圖一致性都為 0，絲印也清到沒有警告。</li>
+			<li><strong>射頻佈局：</strong>檢查程式全部通過，並用四種故障注入確認檢查有效。</li>
+			<li><strong>零件表：</strong>每一顆都查到 LCSC 料號與庫存；4G、GNSS 模組各列一個替代料，焊盤還沒對照的料直接標「待核」。</li>
+		</ol>
+		</div>
+</div>
+</main>
+<footer>© 劉顓賢（CL）</footer>
+<dialog class="lb" aria-label="大圖"><img alt=""></dialog>
+<script>
+(function () {
+	document.documentElement.classList.add('js');
+	var doc = document.querySelector('.doc');
+	Array.prototype.forEach.call(doc.children, function (el) { el.classList.add('rv'); });
+	var els = document.querySelectorAll('.rv');
+	if ('IntersectionObserver' in window) {
+		var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+		els.forEach(function (el) { io.observe(el); });
+	} else { els.forEach(function (el) { el.classList.add('in'); }); }
+	var lb = document.querySelector('dialog.lb'), li = lb.querySelector('img');
+	document.querySelectorAll('figure a[href$=".webp"]').forEach(function (a) {
+		a.addEventListener('click', function (ev) {
+			if (!lb.showModal) return;
+			ev.preventDefault(); li.src = a.href; var im = a.querySelector('img'); li.alt = im ? im.alt : ''; lb.showModal();
+		});
+	});
+	lb.addEventListener('click', function () { lb.close(); });
+})();
+</script>
+</body>
+</html>
