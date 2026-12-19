@@ -173,3 +173,12 @@ footer a { color: #fff; }
 .panel > ol:not(.points) li:first-child { border-top: 0; }
 .panel > ol:not(.points) li:last-child { border-bottom: 0; }
 @media (max-width: 900px) { .panel ol.points li:nth-child(2) { border-top: 1px solid var(--line); padding-top: 24px; } }
+
+/* KiCad 段落：圖跨整個版面、原理圖兩欄等高 */
+.doc > .wide { grid-column: 1 / -1; }
+.sch-row { display: flex; gap: 24px; align-items: flex-start; margin: 0 0 40px; }
+.sch-row > figure, .sch-row > .sch-stack { margin: 0; min-width: 0; flex: var(--a) 1 0; }
+.sch-stack figure { margin: 0 0 20px; }
+.sch-stack figure:last-child { margin-bottom: 0; }
+.sch-row figcaption { margin-top: 10px; }
+@media (max-width: 900px) { .sch-row { display: block; } .sch-row > figure, .sch-stack figure { margin: 0 0 28px; } }
