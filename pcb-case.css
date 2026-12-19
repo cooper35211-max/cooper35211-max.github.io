@@ -182,3 +182,5 @@ footer a { color: #fff; }
 .sch-stack figure:last-child { margin-bottom: 0; }
 .sch-row figcaption { margin-top: 10px; }
 @media (max-width: 900px) { .sch-row { display: block; } .sch-row > figure, .sch-stack figure { margin: 0 0 28px; } }
+/* 所有圖片區塊都跨過左邊標題欄，左側不留大片空白 */
+.doc > figure, .doc > .gallery, .doc > .pair { grid-column: 1 / -1; }
