@@ -41,8 +41,8 @@
 .ba figure { margin: 0; }
 .ba img { display: block; width: 100%; height: auto; }
 .ba .before img { aspect-ratio: 3 / 4; object-fit: cover; filter: saturate(.75); }
-.ba figcaption { margin-top: 10px; font-size: .84rem; }
-.ba figcaption b { display: block; font-family: var(--en); font-weight: 500; font-size: .72rem; letter-spacing: .26em; color: var(--accent-ink); }
+.ba figcaption { margin-top: 10px; font-size: .85rem; }
+.ba figcaption b { display: block; font-family: var(--en); font-weight: 500; font-size: .85rem; letter-spacing: .26em; color: var(--accent-ink); }
 .ba .arr { display: none; }
 .hero .facts { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); margin: clamp(64px, 7vw, 96px) 0 0; }
 .hero .facts div { padding: 26px 24px 0 0; border-bottom: 0; }
@@ -53,7 +53,7 @@
 main { counter-reset: sec; padding-bottom: 0; }
 .sec { padding-top: var(--gap); counter-increment: sec; }
 .sec-head { display: grid; grid-template-columns: var(--col); grid-template-rows: auto auto; column-gap: var(--cg); margin-bottom: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
-.sec-head::before { content: counter(sec, decimal-leading-zero) " — " attr(data-label); grid-column: 1; grid-row: 1; font-family: var(--en); font-size: .74rem; font-weight: 500; letter-spacing: .24em; color: var(--accent-ink); text-transform: uppercase; }
+.sec-head::before { content: counter(sec, decimal-leading-zero) " — " attr(data-label); grid-column: 1; grid-row: 1; font-family: var(--en); font-size: .85rem; font-weight: 500; letter-spacing: .24em; color: var(--accent-ink); text-transform: uppercase; }
 .sec-head h2 { display: contents; font-size: 1rem; font-weight: 400; }
 .sec-head h2::after { content: attr(data-en); grid-column: 2; grid-row: 1; font-family: var(--en); font-weight: 300; font-size: clamp(3rem, 7vw, 5.6rem); line-height: .9; color: var(--ink); letter-spacing: .01em; }
 .sec-head .zh { grid-column: 1; grid-row: 2; align-self: end; letter-spacing: .2em; color: var(--ink-2); }
@@ -75,10 +75,10 @@ main { counter-reset: sec; padding-bottom: 0; }
 .pcbshot { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) { .work:is(:hover, :focus-within) .pcbshot img { scale: 1.03; } }
 .info .num { display: block; font-family: var(--en); font-weight: 300; font-size: 4.2rem; line-height: 1; color: var(--accent-ink); margin-bottom: 18px; }
-.info .tag { display: block; font-size: .84rem; color: var(--ink-2); letter-spacing: .1em; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.info .tag { display: block; font-size: .85rem; color: var(--ink-2); letter-spacing: .1em; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
 .info .scene { font-size: clamp(1.2rem, 2vw, 1.45rem); line-height: 1.7; letter-spacing: .1em; margin: 0 0 24px; }
 .info dl { margin: 0 0 32px; display: grid; gap: 14px; font-size: .95rem; }
-.info dt { font-size: .8rem; letter-spacing: .2em; color: var(--accent-ink); }
+.info dt { font-size: .85rem; letter-spacing: .2em; color: var(--accent-ink); }
 .info dd { margin: 2px 0 0; line-height: 1.9; }
 .honest { color: var(--ink-2); font-size: .9rem; margin: 32px 0 0; }
 
@@ -167,3 +167,13 @@ main { counter-reset: sec; padding-bottom: 0; }
 	.info, .svc, .deliver, .steps, .fee, .contact .box { box-shadow: 10px 10px 0 var(--tint); }
 	.deliver div:nth-child(2) { border-top: 1px solid var(--line); }
 }
+
+/* 首屏主圖：CL-MC01 去背板子圖，後面墊錯位色塊（跟作品頁首屏同一招） */
+.hero-board { position: relative; margin: 0; isolation: isolate; }
+.hero-board::before { content: ""; position: absolute; left: 14%; right: -6vw; top: 14%; bottom: 4%; background: var(--tint); z-index: -1; }
+.hero-board img { display: block; width: 100%; height: auto; filter: drop-shadow(0 30px 30px rgb(30 15 116 / .28)); }
+@media (prefers-reduced-motion: no-preference) {
+	.hero-board img { animation: zoom 2.4s var(--ease) both; }
+	.hero-board::before { animation: wipe 1.4s .2s var(--ease) both; }
+}
+@media (max-width: 900px) { .hero-board::before { left: 10%; right: -20px; } }
