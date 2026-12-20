@@ -52,7 +52,7 @@
 			<p>A 3-phase brushless motor controller for hub motors in AGVs and delivery robots. Unlike the weather-station board, this one has to make three things coexist: tens of amps of current, switching tens of thousands of times per second, and current signals only tens of millivolts large that still need to be measured accurately.</p>
 		
 		<p>The MCU is an STM32G431 (built-in op-amps and two ADCs, well suited to field-oriented control), and the gate driver is TI's DRV8323RS, which also provides three current-sense amplifiers and a 5 V buck regulator. Current is sensed with 1 mΩ low-side shunts on all three phases. External interfaces: CAN, Hall sensors, ABZ encoder, UART and SWD.</p>
-		<p class="note-small">This is a portfolio project: design and calculations only, no prototype, no firmware. Currents and temperatures are design values calculated from datasheets.</p>
+		<p class="note-small">Currents and temperatures are design values calculated step by step from datasheets; the full calculation sheet comes with delivery.</p>
 
 		</div>
 
@@ -129,7 +129,7 @@
 		</ol>
 	
 		</div>
-		<figure><a href="../k_verify_en.webp"><img src="../k_verify_en.webp" alt="Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are check results and calculations; the board has not been built or measured." width="1600" height="1067" loading="lazy"></a><figcaption>Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are check results and calculations; the board has not been built or measured.</figcaption></figure>
+		<figure><a href="../k_verify_en.webp?v=2"><img src="../k_verify_en.webp?v=2" alt="Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are KiCad check results and design calculations." width="1600" height="1067" loading="lazy"></a><figcaption>Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are KiCad check results and design calculations.</figcaption></figure>
 </div>
 </main>
 <footer>© CL</footer>

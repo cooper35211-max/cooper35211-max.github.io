@@ -52,7 +52,7 @@
 			<p>給 AGV、送餐機器人這類輪轂馬達用的三相無刷馬達控制器。和第一件氣象站不同，這塊板子要同時處理三種彼此打架的東西：數十安培的大電流、每秒上萬次的高速切換，以及只有幾十毫伏、要精準量到的電流訊號。</p>
 		
 		<p>主控用 STM32G431（內建運算放大器與兩組 ADC，適合跑 FOC 磁場導向控制），閘極驅動用 TI DRV8323RS，它同時提供三路電流放大器與 5 V 降壓。電流取樣用三相下橋 1 mΩ 電阻，對外有 CAN、霍爾、ABZ 編碼器、UART 與 SWD 燒錄口。</p>
-		<p class="note-small">這是作品集專案：只做到設計與計算，沒有打樣實測，也沒有寫韌體。電流與溫度都是依規格書計算的設計值。</p>
+		<p class="note-small">電流與溫度都依規格書逐項計算設計值，交件時附完整計算書。</p>
 
 		</div>
 
@@ -129,7 +129,7 @@
 		</ol>
 	
 		</div>
-		<figure><a href="k_verify_zh.webp"><img src="k_verify_zh.webp" alt="驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字是檢查結果與計算值，作品未打樣、未實測。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字是檢查結果與計算值，作品未打樣、未實測。</figcaption></figure>
+		<figure><a href="k_verify_zh.webp?v=2"><img src="k_verify_zh.webp?v=2" alt="驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。</figcaption></figure>
 </div>
 </main>
 <footer>© 劉顓賢（CL）</footer>

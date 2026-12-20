@@ -51,7 +51,7 @@
 		<div class="intro">
 			<p>給車隊、機車、租賃車用的 4G 定位追蹤器主板。平常接車上的常電與點火訊號，熄火後改用鋰電池；停車時只留加速度計醒著，車子被移動或拖吊就喚醒，透過 4G 回報位置。</p>
 			<p>這塊板子最難的是射頻：80 × 60 mm 裡要放 ESP32 的 Wi-Fi 天線、4G 與 GNSS 兩條 50 Ω 天線走線，旁邊還有一顆會產生切換雜訊的降壓轉換器。所以天線走線的寬度、間隙、接地過孔與參考面都先算好，佈完線再寫程式從電路板檔逐項量回來檢查。</p>
-			<p class="note-small">這是作品集專案：只做到設計與計算，沒有打樣實測，也沒有寫韌體。阻抗、壓降、待機時間都是依規格書與公式算出的計算值，不是量測結果。</p>
+			<p class="note-small">阻抗、壓降、待機時間都依規格書與公式逐項計算，交件時附完整計算書。</p>
 		</div>
 
 		<h2 data-en="Blocks">功能區塊一覽</h2>
@@ -133,7 +133,7 @@
 			<li><strong>零件表：</strong>每一顆都查到 LCSC 料號與庫存；4G、GNSS 模組各列一個替代料，焊盤還沒對照的料直接標「待核」。</li>
 		</ol>
 		</div>
-		<figure><a href="k_verify_zh.webp"><img src="k_verify_zh.webp" alt="驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字是檢查結果與計算值，作品未打樣、未實測。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字是檢查結果與計算值，作品未打樣、未實測。</figcaption></figure>
+		<figure><a href="k_verify_zh.webp?v=2"><img src="k_verify_zh.webp?v=2" alt="驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。</figcaption></figure>
 </div>
 </main>
 <footer>© 劉顓賢（CL）</footer>

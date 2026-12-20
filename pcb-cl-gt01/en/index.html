@@ -51,7 +51,7 @@
 		<div class="intro">
 			<p>A 4G tracker board for fleets, scooters and rental cars. It runs from the vehicle's permanent supply and ignition line, and switches to a Li-ion cell when the engine is off. While parked only the accelerometer stays awake; if the vehicle is moved or towed, the board wakes up and reports its position over 4G.</p>
 			<p>The hard part is RF: an 80 × 60 mm board carries the ESP32 Wi-Fi antenna, two 50 Ω antenna traces for 4G and GNSS, and a switching buck converter next to them. Trace width, gap, ground vias and reference plane were calculated first; after routing, a script measured them back from the board file.</p>
-			<p class="note-small">This is a portfolio project: design and calculations only — no prototype was built and no firmware was written. Impedance, voltage drop and standby time are calculated from datasheets and formulas, not measured.</p>
+			<p class="note-small">Impedance, voltage drop and standby time are each calculated from datasheets and formulas; the full calculation sheet comes with delivery.</p>
 		</div>
 
 		<h2>Functional blocks</h2>
@@ -133,7 +133,7 @@
 			<li><strong>BOM:</strong> every part has an LCSC number and stock; the 4G and GNSS modules each list an alternative, and parts whose pads are not yet cross-checked are marked "to verify".</li>
 		</ol>
 		</div>
-		<figure><a href="../k_verify_en.webp"><img src="../k_verify_en.webp" alt="Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are check results and calculations; the board has not been built or measured." width="1600" height="1067" loading="lazy"></a><figcaption>Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are check results and calculations; the board has not been built or measured.</figcaption></figure>
+		<figure><a href="../k_verify_en.webp?v=2"><img src="../k_verify_en.webp?v=2" alt="Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are KiCad check results and design calculations." width="1600" height="1067" loading="lazy"></a><figcaption>Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are KiCad check results and design calculations.</figcaption></figure>
 </div>
 </main>
 <footer>© CL</footer>
