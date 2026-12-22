@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL-LX01 ARM Linux Single-Board Computer | CL Portfolio</title>
+<meta name="description" content="A 6-layer ARM Linux single-board computer designed in KiCad 10, 65 × 30 mm: SAMA5D27 processor (289-ball BGA, 128 MB DDR2 inside), microSD boot, USB-C, USB-A and a 40-pin header. Designed for Linux boot requirements, with voltage-drop calculation and layout checks.">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-lx01/en/">
+<link rel="alternate" hreflang="zh-Hant" href="https://cooper35211-max.github.io/pcb-cl-lx01/">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../pcb-case.css">
+<style>
+.lang-switch { margin-left: 16px; }
+.hero3d { margin: 0 0 8px; }
+.points li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header class="cs-top">
+	<div class="wrap">
+		<a class="brand" href="../../pcb/">CL<span>/ PCB</span></a>
+		<nav><a href="../../pcb/">← All work</a><a href="../" hreflang="zh-Hant">中文</a></nav>
+	</div>
+</header>
+<section class="cs-hero">
+	<div class="wrap cs-hero-grid">
+		<div class="cs-hero-text">
+			<p class="eyebrow">CASE 01 · Processor &amp; BGA</p>
+			<h1>CL-LX01</h1>
+			<p class="sub">ARM Linux single-board computer</p>
+			<ul class="chips"><li>6-layer</li><li>KiCad 10</li><li>SAMA5D27</li><li>289-ball BGA</li><li>USB 2.0 ×2</li><li>microSD boot</li></ul>
+		</div>
+		<div class="cs-hero-img"><img src="../hero_board.webp" alt="CL-LX01 3D" width="1400" height="966"></div>
+	</div>
+	<div class="wrap"><dl class="metrics"><div><dt>289<small>balls</small></dt><dd>BGA processor fan-out</dd></div><div><dt>0.1<small>mm</small></dt><dd>minimum trace and gap</dd></div><div><dt>510</dt><dd>pins cross-checked, 0 errors</dd></div><div><dt>0</dt><dd>DRC errors</dd></div></dl></div>
+</section>
+<main>
+	<div class="wrap doc">
+		<h2>Overview</h2>
+		<dl class="facts">
+			<div><dt>Layers</dt><dd>6 (signal / ground / power / power / ground / signal)</dd></div>
+			<div><dt>Size</dt><dd>65 × 30 mm, close to a Raspberry Pi Zero</dd></div>
+			<div><dt>Processor</dt><dd>Microchip SAMA5D27, ARM Cortex-A5 500 MHz, 128 MB DDR2 inside</dd></div>
+			<div><dt>Power</dt><dd>5 V from USB-C; MCP16501 makes 3.3 / 1.8 / 1.25 V</dd></div>
+			<div><dt>Interfaces</dt><dd>USB-C, USB-A, microSD, 40-pin header, UART, JTAG</dd></div>
+			<div><dt>Checks</dt><dd>ERC 0 · DRC errors 0 · parity 0</dd></div>
+		</dl>
+		<div class="intro">
+			<p>A small computer board the size of a Pi Zero, designed around what Linux needs to boot: a microSD card for the system and USB-C for power.</p>
+			<p>The hard part is the processor. It has 289 balls in 14 × 14 mm at 0.8 mm pitch, so only one 0.1 mm trace fits between two vias. It also needs four supply voltages and 46 decoupling capacitors on the back. The escape route of every ball was worked out first, then the capacitors and other parts were placed around it.</p>
+		</div>
+
+		<h2>Functional blocks</h2>
+		<figure class="show"><a href="../02_blocks_en.webp"><img src="../02_blocks_en.webp" alt="The processor sits in the centre with the PMIC and its three inductors right beside it; USB and the card socket are on the edges. Click to enlarge." width="1600" height="1067" loading="lazy"></a><figcaption>The processor sits in the centre with the PMIC and its three inductors right beside it; USB and the card socket are on the edges. Click to enlarge.</figcaption></figure>
+
+		<h2>Design highlights</h2>
+		<div class="panel">
+		<ol class="points">
+			<li><strong>289-ball BGA fan-out:</strong> All 156 used balls are escaped. A script chooses via direction, capacitor position and trace together; the 46 capacitors sit right under the processor, at most 1.19 mm from any supply ball.</li>
+			<li><strong>Four rails on two planes:</strong> Four voltages could not be split on one plane of a 4-layer board, so it became 6 layers: 5 V with 3.3 V, and 1.8 V with 1.25 V. Signals use only the outer layers, each next to a solid ground plane.</li>
+			<li><strong>Parts and wiring chosen for Linux boot:</strong> Memory is inside the processor package, the microSD card is on the pins the chip tries by default at power-up, the PMIC has a matching power-up sequence, and a console UART is brought out for boot messages.</li>
+			<li><strong>USB pairs:</strong> Both USB 2.0 pairs were routed and locked first: 0.15 mm trace and gap, about 89 Ω calculated (90 Ω target), solid ground below, ESD protection at the connectors.</li>
+			<li><strong>Tight power loops:</strong> The input capacitors of the three buck converters are 0.86 mm from the PMIC. Switch nodes stay on the top layer with no vias, which cuts noise and heat.</li>
+			<li><strong>Voltage drop, calculated:</strong> A script divides the copper into 0.05–0.1 mm cells and solves the current flow. With 1 A on every rail, the voltage at the processor stays within the official range.</li>
+		</ol>
+		</div>
+		<figure class="show"><a href="../k_bga.webp"><img src="../k_bga.webp" alt="Under the processor: red is the top, blue the bottom. Each ball drops into a via beside it; the blue squares are decoupling capacitors." width="1320" height="1170" loading="lazy"></a><figcaption>Under the processor: red is the top, blue the bottom. Each ball drops into a via beside it; the blue squares are decoupling capacitors.</figcaption></figure>
+
+		<h2>Calculation summary</h2>
+		<div class="panel">
+		<div class="table-wrap">
+			<table class="calc">
+				<thead><tr><th>Item</th><th>Result</th><th>Condition / target</th></tr></thead>
+				<tbody>
+					<tr><td>USB differential impedance</td><td>about 89 Ω</td><td>90 Ω target; 0.15 mm trace and gap</td></tr>
+					<tr><td>USB pair length mismatch</td><td>1.73 / 1.90 mm</td><td>USB-C / USB-A</td></tr>
+					<tr><td>3.3 V drop</td><td>4.7 mV</td><td>At the processor, 1 A; 211 mV margin</td></tr>
+					<tr><td>1.8 V drop</td><td>14.6 mV</td><td>1 A; 47 mV margin</td></tr>
+					<tr><td>1.25 V drop</td><td>4.4 mV</td><td>1 A; 125 mV margin</td></tr>
+					<tr><td>Total copper loss</td><td>about 52 mW</td><td>1 A on every rail</td></tr>
+					<tr><td>Highest via current</td><td>0.70 A</td><td>about 17 °C rise (IPC-2221)</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="note-small">These are design calculations; voltage limits come from the official datasheets.</p>
+		</div>
+		<figure class="show"><a href="../k_irdrop_en.webp"><img src="../k_irdrop_en.webp" alt="Copper voltage drop on the four rails: the warmer the colour, the larger the drop." width="1600" height="1067" loading="lazy"></a><figcaption>Copper voltage drop on the four rails: the warmer the colour, the larger the drop.</figcaption></figure>
+
+		<h2>The board</h2>
+		<figure class="show"><a href="../03_layers_en.webp"><img src="../03_layers_en.webp" alt="The six copper layers: 2 and 5 are solid ground, 3 and 4 carry the four supply rails." width="1600" height="1067" loading="lazy"></a><figcaption>The six copper layers: 2 and 5 are solid ground, 3 and 4 carry the four supply rails.</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="../06_close_cpu_en.webp"><img src="../06_close_cpu_en.webp" alt="Processor close-up: 289-ball BGA." width="1600" height="1067" loading="lazy"></a><figcaption>Processor close-up: 289-ball BGA.</figcaption></figure>
+			<figure><a href="../07_close_power_en.webp"><img src="../07_close_power_en.webp" alt="Power close-up: PMIC and three buck converters." width="1600" height="1067" loading="lazy"></a><figcaption>Power close-up: PMIC and three buck converters.</figcaption></figure>
+			<figure><a href="../05_low_angle_en.webp"><img src="../05_low_angle_en.webp" alt="Low angle: USB-C, USB-A and the debug port." width="1600" height="1067" loading="lazy"></a><figcaption>Low angle: USB-C, USB-A and the debug port.</figcaption></figure>
+			<figure><a href="../04_iso_back_en.webp"><img src="../04_iso_back_en.webp" alt="Header side: 40-pin expansion." width="1600" height="1067" loading="lazy"></a><figcaption>Header side: 40-pin expansion.</figcaption></figure>
+			<figure><a href="../10_under_en.webp"><img src="../10_under_en.webp" alt="Underside: 131 parts on the whole board." width="1600" height="1067" loading="lazy"></a><figcaption>Underside: 131 parts on the whole board.</figcaption></figure>
+			<figure><a href="../09_bottom_en.webp"><img src="../09_bottom_en.webp" alt="Bottom: decoupling array right under the processor." width="1600" height="1067" loading="lazy"></a><figcaption>Bottom: decoupling array right under the processor.</figcaption></figure>
+		</div>
+		<div class="panel">
+		<p class="note-small">The processor and PMIC 3D bodies were built from datasheet dimensions; their markings are illustrative.</p>
+		</div>
+
+		<h2 data-en="KiCad">Inside KiCad</h2>
+		<figure class="show wide"><a href="../k_layout.webp"><img src="../k_layout.webp" alt="All six layers stacked in KiCad colours: 655 pads, 584 vias, 1582 track segments, nothing left unrouted." width="2400" height="1203" loading="lazy"></a><figcaption>All six layers stacked in KiCad colours: 655 pads, 584 vias, 1582 track segments, nothing left unrouted.</figcaption></figure>
+		<h3 class="wide">Schematic</h3>
+		<div class="sch-row wide">
+			<figure style="--a:2.638"><a href="../k_sch_cpuio.webp"><img src="../k_sch_cpuio.webp" alt="Sheet 2 of 5: Processor: I/O and system pins. Click to enlarge." width="2601" height="986" loading="lazy"></a><figcaption>Sheet 2 of 5: Processor: I/O and system pins. Click to enlarge.</figcaption></figure>
+			<figure style="--a:2.668"><a href="../k_sch_power.webp"><img src="../k_sch_power.webp" alt="Sheet 3 of 5: Power, clocks and reset. Click to enlarge." width="2601" height="975" loading="lazy"></a><figcaption>Sheet 3 of 5: Power, clocks and reset. Click to enlarge.</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:1.720"><a href="../k_sch_io.webp"><img src="../k_sch_io.webp" alt="Sheet 5 of 5: USB, microSD, debug and header. Click to enlarge." width="2601" height="1512" loading="lazy"></a><figcaption>Sheet 5 of 5: USB, microSD, debug and header. Click to enlarge.</figcaption></figure>
+			<figure style="--a:1.941"><a href="../k_sch_decap.webp"><img src="../k_sch_decap.webp" alt="Sheet 4 of 5: Decoupling and filtering. Click to enlarge." width="2601" height="1340" loading="lazy"></a><figcaption>Sheet 4 of 5: Decoupling and filtering. Click to enlarge.</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:3.679"><a href="../k_sch_cpu.webp"><img src="../k_sch_cpu.webp" alt="Sheet 1 of 5: Processor: power and ground. Click to enlarge." width="2601" height="707" loading="lazy"></a><figcaption>Sheet 1 of 5: Processor: power and ground. Click to enlarge.</figcaption></figure>
+		</div>
+
+		<h2>Pre-delivery verification</h2>
+		<div class="panel">
+		<ol>
+			<li><strong>Processor pinout:</strong> All 289 balls were compared by script with two official documents, 0 differences. This part has memory inside and its pinout differs from the standard version.</li>
+			<li><strong>Schematic vs netlist:</strong> 131 parts, ERC 0; 510 pins matched against the connection table, 0 errors.</li>
+			<li><strong>PCB:</strong> DRC errors, unrouted nets and schematic parity all at 0.</li>
+			<li><strong>Layout checks:</strong> Scripts also measure what DRC cannot see: capacitor distance, high-current paths, ground integrity and differential pairs. Problems found were fixed and rechecked; for example, the 3.3 V switch node was moved back to the top layer, removing a via bottleneck calculated at 37 °C rise.</li>
+		</ol>
+		</div>
+		<figure><a href="../k_verify_en.webp"><img src="../k_verify_en.webp" alt="Verification at a glance. Figures are KiCad check results and design calculations." width="1600" height="1067" loading="lazy"></a><figcaption>Verification at a glance. Figures are KiCad check results and design calculations.</figcaption></figure>
+</div>
+</main>
+<footer>© CL</footer>
+<dialog class="lb" aria-label="大圖"><img alt=""></dialog>
+<script>
+(function () {
+	document.documentElement.classList.add('js');
+	var doc = document.querySelector('.doc');
+	Array.prototype.forEach.call(doc.children, function (el) { el.classList.add('rv'); });
+	var els = document.querySelectorAll('.rv');
+	if ('IntersectionObserver' in window) {
+		var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+		els.forEach(function (el) { io.observe(el); });
+	} else { els.forEach(function (el) { el.classList.add('in'); }); }
+	var lb = document.querySelector('dialog.lb'), li = lb.querySelector('img');
+	document.querySelectorAll('figure a[href$=".webp"]').forEach(function (a) {
+		a.addEventListener('click', function (ev) {
+			if (!lb.showModal) return;
+			ev.preventDefault(); li.src = a.href; var im = a.querySelector('img'); li.alt = im ? im.alt : ''; lb.showModal();
+		});
+	});
+	lb.addEventListener('click', function () { lb.close(); });
+})();
+</script>
+</body>
+</html>

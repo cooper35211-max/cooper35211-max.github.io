@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL-LX01 ARM Linux 單板電腦｜劉顓賢（CL）作品集</title>
+<meta name="description" content="以 KiCad 10 設計的 6 層 ARM Linux 單板電腦，65 × 30 mm：SAMA5D27 處理器（289 球 BGA、內建 128 MB DDR2）、microSD 開機、USB-C、USB-A、40 腳排針。依 Linux 開機需求設計，附壓降計算與佈局檢查。">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-lx01/">
+<link rel="alternate" hreflang="en" href="https://cooper35211-max.github.io/pcb-cl-lx01/en/">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="../pcb-case.css">
+<style>
+.lang-switch { margin-left: 16px; }
+.hero3d { margin: 0 0 8px; }
+.points li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header class="cs-top">
+	<div class="wrap">
+		<a class="brand" href="../pcb/">CL<span>/ PCB</span></a>
+		<nav><a href="../pcb/">← 全部作品</a><a href="en/" hreflang="en">EN</a></nav>
+	</div>
+</header>
+<section class="cs-hero">
+	<div class="wrap cs-hero-grid">
+		<div class="cs-hero-text">
+			<p class="eyebrow">CASE 01 · 處理器與 BGA</p>
+			<h1>CL-LX01</h1>
+			<p class="sub">ARM Linux 單板電腦</p>
+			<ul class="chips"><li>6 層板</li><li>KiCad 10</li><li>SAMA5D27</li><li>289 球 BGA</li><li>USB 2.0 ×2</li><li>microSD 開機</li></ul>
+		</div>
+		<div class="cs-hero-img"><img src="hero_board.webp" alt="CL-LX01 3D" width="1400" height="966"></div>
+	</div>
+	<div class="wrap"><dl class="metrics"><div><dt>289<small>球</small></dt><dd>BGA 處理器，自己扇出</dd></div><div><dt>0.1<small>mm</small></dt><dd>最細線寬與間距</dd></div><div><dt>510</dt><dd>支腳逐一比對，0 錯誤</dd></div><div><dt>0</dt><dd>DRC 錯誤</dd></div></dl></div>
+</section>
+<main>
+	<div class="wrap doc">
+		<h2 data-en="Overview">專案概要</h2>
+		<dl class="facts">
+			<div><dt>板層</dt><dd>6 層（訊號／接地／電源／電源／接地／訊號）</dd></div>
+			<div><dt>尺寸</dt><dd>65 × 30 mm，與 Raspberry Pi Zero 相近</dd></div>
+			<div><dt>處理器</dt><dd>Microchip SAMA5D27，ARM Cortex-A5 500 MHz，內建 128 MB DDR2</dd></div>
+			<div><dt>電源</dt><dd>USB-C 5 V 輸入，MCP16501 產生 3.3／1.8／1.25 V</dd></div>
+			<div><dt>介面</dt><dd>USB-C、USB-A、microSD、40 腳排針、UART、JTAG</dd></div>
+			<div><dt>檢查</dt><dd>ERC 0・DRC 錯誤 0・一致性 0</dd></div>
+		</dl>
+		<div class="intro">
+			<p>一塊 Pi Zero 大小的小電腦板，依 Linux 開機需求設計：插上 microSD、接 USB-C 供電，就是它的使用方式。</p>
+			<p>這塊板子最難的是處理器。289 個錫球排在 14 × 14 mm 裡，球距只有 0.8 mm，相鄰兩個過孔之間只穿得過一條 0.1 mm 的線；同時要供應四組電壓，還要在背面塞進 46 顆去耦電容。所以先把每顆球往哪裡走算好，再決定電容和其他零件的位置。</p>
+		</div>
+
+		<h2 data-en="Blocks">功能區塊一覽</h2>
+		<figure class="show"><a href="02_blocks_zh.webp"><img src="02_blocks_zh.webp" alt="處理器在中央，電源晶片與三顆電感緊鄰左側；USB 與記憶卡放在板邊。點圖可看大圖。" width="1600" height="1067" loading="lazy"></a><figcaption>處理器在中央，電源晶片與三顆電感緊鄰左側；USB 與記憶卡放在板邊。點圖可看大圖。</figcaption></figure>
+
+		<h2 data-en="Design">設計重點</h2>
+		<div class="panel">
+		<ol class="points">
+			<li><strong>289 球 BGA 扇出：</strong>用到的 156 顆球全部拉出來。寫程式同時決定過孔方向、去耦電容位置和走線，46 顆電容都放在處理器正下方，電源球到電容最遠 1.19 mm。</li>
+			<li><strong>四組電源分兩層：</strong>先試 4 層板，四組電壓放同一層切不開，所以改成 6 層：5 V 和 3.3 V 一層、1.8 V 和 1.25 V 一層。訊號只走正反兩面，兩面緊鄰的內層都是整片接地。</li>
+			<li><strong>依 Linux 開機需求選料與接線：</strong>記憶體已封在處理器裡，microSD 接在晶片出廠就會嘗試開機的那一組腳位，電源晶片內建符合這顆處理器的上電順序，並留出主控台 UART 看開機訊息。</li>
+			<li><strong>USB 差動對：</strong>兩組 USB 2.0 都先拉好再鎖定，線寬、間距各 0.15 mm，計算阻抗約 89 Ω（目標 90 Ω），正下方接地完整，連接器旁有靜電保護。</li>
+			<li><strong>電源迴路收緊：</strong>三組降壓的輸入電容離電源晶片 0.86 mm，切換節點全走正面、不經過孔，減少雜訊和發熱。</li>
+			<li><strong>把壓降算出來：</strong>寫程式把整塊銅箔切成 0.05～0.1 mm 的格子解電流分布。每組都拉到 1 A 時，處理器腳位的電壓仍在官方範圍內。</li>
+		</ol>
+		</div>
+		<figure class="show"><a href="k_bga.webp"><img src="k_bga.webp" alt="處理器下方放大：紅色是正面、藍色是背面，每顆球旁邊就是自己的過孔，背面方塊是去耦電容。" width="1320" height="1170" loading="lazy"></a><figcaption>處理器下方放大：紅色是正面、藍色是背面，每顆球旁邊就是自己的過孔，背面方塊是去耦電容。</figcaption></figure>
+
+		<h2 data-en="Numbers">計算書摘要</h2>
+		<div class="panel">
+		<div class="table-wrap">
+			<table class="calc">
+				<thead><tr><th>項目</th><th>結果</th><th>條件／目標</th></tr></thead>
+				<tbody>
+					<tr><td>USB 差動阻抗</td><td>約 89 Ω</td><td>目標 90 Ω；線寬、間距 0.15 mm</td></tr>
+					<tr><td>USB 兩線長度差</td><td>1.73／1.90 mm</td><td>USB-C／USB-A</td></tr>
+					<tr><td>3.3 V 壓降</td><td>4.7 mV</td><td>處理器端，1 A；餘裕 211 mV</td></tr>
+					<tr><td>1.8 V 壓降</td><td>14.6 mV</td><td>1 A；餘裕 47 mV</td></tr>
+					<tr><td>1.25 V 壓降</td><td>4.4 mV</td><td>1 A；餘裕 125 mV</td></tr>
+					<tr><td>銅箔總損耗</td><td>約 52 mW</td><td>各組滿載 1 A</td></tr>
+					<tr><td>最大過孔電流</td><td>0.70 A</td><td>溫升約 17 °C（IPC-2221）</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="note-small">以上為設計計算值，電壓範圍取自官方資料手冊。</p>
+		</div>
+		<figure class="show"><a href="k_irdrop_zh.webp"><img src="k_irdrop_zh.webp" alt="四組電源的銅箔壓降分布：顏色越暖，壓降越大。" width="1600" height="1067" loading="lazy"></a><figcaption>四組電源的銅箔壓降分布：顏色越暖，壓降越大。</figcaption></figure>
+
+		<h2 data-en="Board">電路板</h2>
+		<figure class="show"><a href="03_layers_zh.webp"><img src="03_layers_zh.webp" alt="六層銅箔分開看：第 2、5 層是整片接地，第 3、4 層分給四組電源。" width="1600" height="1067" loading="lazy"></a><figcaption>六層銅箔分開看：第 2、5 層是整片接地，第 3、4 層分給四組電源。</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="06_close_cpu_zh.webp"><img src="06_close_cpu_zh.webp" alt="處理器特寫：289 球 BGA。" width="1600" height="1067" loading="lazy"></a><figcaption>處理器特寫：289 球 BGA。</figcaption></figure>
+			<figure><a href="07_close_power_zh.webp"><img src="07_close_power_zh.webp" alt="電源區特寫：電源晶片與三組降壓。" width="1600" height="1067" loading="lazy"></a><figcaption>電源區特寫：電源晶片與三組降壓。</figcaption></figure>
+			<figure><a href="05_low_angle_zh.webp"><img src="05_low_angle_zh.webp" alt="低角度：USB-C、USB-A 與除錯埠。" width="1600" height="1067" loading="lazy"></a><figcaption>低角度：USB-C、USB-A 與除錯埠。</figcaption></figure>
+			<figure><a href="04_iso_back_zh.webp"><img src="04_iso_back_zh.webp" alt="排針側：40 腳擴充介面。" width="1600" height="1067" loading="lazy"></a><figcaption>排針側：40 腳擴充介面。</figcaption></figure>
+			<figure><a href="10_under_zh.webp"><img src="10_under_zh.webp" alt="背面斜視：整塊板子共 131 顆零件。" width="1600" height="1067" loading="lazy"></a><figcaption>背面斜視：整塊板子共 131 顆零件。</figcaption></figure>
+			<figure><a href="09_bottom_zh.webp"><img src="09_bottom_zh.webp" alt="背面：處理器正下方的去耦電容陣列。" width="1600" height="1067" loading="lazy"></a><figcaption>背面：處理器正下方的去耦電容陣列。</figcaption></figure>
+		</div>
+		<div class="panel">
+		<p class="note-small">處理器與電源晶片的 3D 外型依規格書尺寸自建，表面字樣為示意。</p>
+		</div>
+
+		<h2 data-en="KiCad">在 KiCad 裡的樣子</h2>
+		<figure class="show wide"><a href="k_layout.webp"><img src="k_layout.webp" alt="六層疊在一起看（KiCad 配色）：655 個焊盤、584 個過孔、1582 段走線，全部接通。" width="2400" height="1203" loading="lazy"></a><figcaption>六層疊在一起看（KiCad 配色）：655 個焊盤、584 個過孔、1582 段走線，全部接通。</figcaption></figure>
+		<h3 class="wide">原理圖</h3>
+		<div class="sch-row wide">
+			<figure style="--a:2.638"><a href="k_sch_cpuio.webp"><img src="k_sch_cpuio.webp" alt="第 2／5 頁：處理器：I/O 與系統腳。點圖看大圖。" width="2601" height="986" loading="lazy"></a><figcaption>第 2／5 頁：處理器：I/O 與系統腳。點圖看大圖。</figcaption></figure>
+			<figure style="--a:2.668"><a href="k_sch_power.webp"><img src="k_sch_power.webp" alt="第 3／5 頁：電源、時脈與重置。點圖看大圖。" width="2601" height="975" loading="lazy"></a><figcaption>第 3／5 頁：電源、時脈與重置。點圖看大圖。</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:1.720"><a href="k_sch_io.webp"><img src="k_sch_io.webp" alt="第 5／5 頁：USB、microSD、除錯與排針。點圖看大圖。" width="2601" height="1512" loading="lazy"></a><figcaption>第 5／5 頁：USB、microSD、除錯與排針。點圖看大圖。</figcaption></figure>
+			<figure style="--a:1.941"><a href="k_sch_decap.webp"><img src="k_sch_decap.webp" alt="第 4／5 頁：去耦與濾波。點圖看大圖。" width="2601" height="1340" loading="lazy"></a><figcaption>第 4／5 頁：去耦與濾波。點圖看大圖。</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:3.679"><a href="k_sch_cpu.webp"><img src="k_sch_cpu.webp" alt="第 1／5 頁：處理器：電源與接地。點圖看大圖。" width="2601" height="707" loading="lazy"></a><figcaption>第 1／5 頁：處理器：電源與接地。點圖看大圖。</figcaption></figure>
+		</div>
+
+		<h2 data-en="Verify">交件前驗證</h2>
+		<div class="panel">
+		<ol>
+			<li><strong>處理器腳位：</strong>289 顆球用程式和兩份官方文件逐球比對，0 差異。這顆把記憶體封在裡面，腳位和一般版不同，不能套用現成的圖。</li>
+			<li><strong>原理圖與接線表：</strong>131 顆零件，ERC 為 0；510 支腳的網路和接線表比對，0 錯誤。</li>
+			<li><strong>電路板：</strong>DRC 錯誤、未連接線路、原理圖一致性都為 0。</li>
+			<li><strong>佈局檢查：</strong>另外用程式量電容距離、大電流路徑、接地完整度、差動對等 DRC 抓不到的項目，找到問題就改板重跑；例如把 3.3 V 切換節點從背面移回正面，消除了計算溫升 37 °C 的過孔瓶頸。</li>
+		</ol>
+		</div>
+		<figure><a href="k_verify_zh.webp"><img src="k_verify_zh.webp" alt="驗證結果一覽。數字為 KiCad 檢查結果與設計計算值。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽。數字為 KiCad 檢查結果與設計計算值。</figcaption></figure>
+</div>
+</main>
+<footer>© 劉顓賢（CL）</footer>
+<dialog class="lb" aria-label="大圖"><img alt=""></dialog>
+<script>
+(function () {
+	document.documentElement.classList.add('js');
+	var doc = document.querySelector('.doc');
+	Array.prototype.forEach.call(doc.children, function (el) { el.classList.add('rv'); });
+	var els = document.querySelectorAll('.rv');
+	if ('IntersectionObserver' in window) {
+		var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+		els.forEach(function (el) { io.observe(el); });
+	} else { els.forEach(function (el) { el.classList.add('in'); }); }
+	var lb = document.querySelector('dialog.lb'), li = lb.querySelector('img');
+	document.querySelectorAll('figure a[href$=".webp"]').forEach(function (a) {
+		a.addEventListener('click', function (ev) {
+			if (!lb.showModal) return;
+			ev.preventDefault(); li.src = a.href; var im = a.querySelector('img'); li.alt = im ? im.alt : ''; lb.showModal();
+		});
+	});
+	lb.addEventListener('click', function () { lb.close(); });
+})();
+</script>
+</body>
+</html>

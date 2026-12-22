@@ -28,14 +28,14 @@
 <section class="cs-hero">
 	<div class="wrap cs-hero-grid">
 		<div class="cs-hero-text">
-			<p class="eyebrow">CASE 01 · 射頻與車用</p>
+			<p class="eyebrow">CASE 02 · 射頻與車用</p>
 			<h1>CL-GT01</h1>
 			<p class="sub">4G 車載 GPS 追蹤器主板</p>
 			<ul class="chips"><li>4 層板</li><li>KiCad 10</li><li>ESP32-S3</li><li>4G LTE Cat-1</li><li>GNSS L76K</li><li>50 Ω CPWG</li></ul>
 		</div>
-		<div class="cs-hero-img"><img src="hero_board.webp" alt="CL-GT01 3D" width="1400" height="1044"></div>
+		<div class="cs-hero-img"><img src="hero_board.webp?v=3" alt="CL-GT01 3D" width="1400" height="1073"></div>
 	</div>
-	<div class="wrap"><dl class="metrics"><div><dt>49.7<small>Ω</small></dt><dd>天線走線計算阻抗</dd></div><div><dt>242<small>天</small></dt><dd>停車待機（保守計算值）</dd></div><div><dt>129</dt><dd>顆零件</dd></div><div><dt>0</dt><dd>DRC 錯誤</dd></div></dl></div>
+	<div class="wrap"><dl class="metrics"><div><dt>49.7<small>Ω</small></dt><dd>天線走線計算阻抗</dd></div><div><dt>242<small>天</small></dt><dd>停車待機（保守計算值）</dd></div><div><dt>131</dt><dd>顆零件</dd></div><div><dt>0</dt><dd>DRC 錯誤</dd></div></dl></div>
 </section>
 <main>
 	<div class="wrap doc">
@@ -55,7 +55,7 @@
 		</div>
 
 		<h2 data-en="Blocks">功能區塊一覽</h2>
-		<figure class="show"><a href="02_blocks_zh.webp"><img src="02_blocks_zh.webp" alt="俯視圖標出各功能區塊：ESP32-S3、GNSS 模組、USB-C、車電保護、降壓、車電端子台、4G 與 GNSS 天線座、充電 IC、電位轉換、4G 模組" width="1600" height="1067" loading="lazy"></a><figcaption>天線與射頻模組集中在上緣與右半邊，車電輸入與降壓放在左下角，離天線最遠；點圖可看大圖。</figcaption></figure>
+		<figure class="show"><a href="02_blocks_zh.webp?v=3"><img src="02_blocks_zh.webp?v=3" alt="俯視圖標出各功能區塊：ESP32-S3、GNSS 模組、USB-C、車電保護、降壓、車電端子台、4G 與 GNSS 天線座、充電 IC、電位轉換、4G 模組" width="1600" height="1066" loading="lazy"></a><figcaption>天線與射頻模組集中在上緣與右半邊，車電輸入與降壓放在左下角，離天線最遠；點圖可看大圖。</figcaption></figure>
 
 		<h2 data-en="Design">設計重點</h2>
 		<div class="panel">
@@ -90,50 +90,50 @@
 		</div>
 
 		<h2 data-en="Board">電路板</h2>
-		<figure class="show"><a href="03_layers_zh.webp"><img src="03_layers_zh.webp" alt="四層銅箔：正面有元件與射頻走線，內層 1 是完整接地面，內層 2 是接地鋪銅與穿層訊號，背面有 SIM 卡座與走線" width="1600" height="1067" loading="lazy"></a><figcaption>四層銅箔分開看：內層 1 是天線走線的參考面，整面接地、沒有切割。</figcaption></figure>
+		<figure class="show"><a href="03_layers_zh.webp?v=3"><img src="03_layers_zh.webp?v=3" alt="四層銅箔：正面有元件與射頻走線，內層 1 是完整接地面，內層 2 是接地鋪銅與穿層訊號，背面有 SIM 卡座與走線" width="1600" height="1066" loading="lazy"></a><figcaption>四層銅箔分開看：內層 1 是天線走線的參考面，整面接地、沒有切割。</figcaption></figure>
 		<div class="gallery">
-			<figure><a href="04_iso_back_zh.webp"><img src="04_iso_back_zh.webp" alt="背面斜角圖" width="1600" height="1067" loading="lazy"></a><figcaption>背面：nano-SIM 卡座與端子台焊點。</figcaption></figure>
-			<figure><a href="05_low_angle_zh.webp"><img src="05_low_angle_zh.webp" alt="低角度圖" width="1600" height="1067" loading="lazy"></a><figcaption>低角度：車電端子台與降壓電路。</figcaption></figure>
-			<figure><a href="06_close_rf_zh.webp"><img src="06_close_rf_zh.webp" alt="射頻區特寫" width="1600" height="1067" loading="lazy"></a><figcaption>射頻區特寫：4G、GNSS 模組與兩個 u.FL 天線座。</figcaption></figure>
-			<figure><a href="07_close_power_zh.webp"><img src="07_close_power_zh.webp" alt="電源區特寫" width="1600" height="1067" loading="lazy"></a><figcaption>電源區特寫：車電輸入保護與降壓。</figcaption></figure>
-			<figure><a href="08_top_zh.webp"><img src="08_top_zh.webp" alt="正面俯視圖" width="1600" height="1067" loading="lazy"></a><figcaption>正面俯視：左上角 ESP32 天線區四層淨空。</figcaption></figure>
-			<figure><a href="09_bottom_zh.webp"><img src="09_bottom_zh.webp" alt="背面圖" width="1600" height="1067" loading="lazy"></a><figcaption>背面：只放 SIM 卡座，其餘是接地鋪銅與縫合過孔。</figcaption></figure>
+			<figure><a href="04_iso_back_zh.webp?v=3"><img src="04_iso_back_zh.webp?v=3" alt="另一側斜角圖" width="1600" height="1066" loading="lazy"></a><figcaption>另一側：4G、GNSS 模組與電池接頭。</figcaption></figure>
+			<figure><a href="05_low_angle_zh.webp?v=3"><img src="05_low_angle_zh.webp?v=3" alt="低角度圖" width="1600" height="1066" loading="lazy"></a><figcaption>低角度：車電端子台與降壓電路。</figcaption></figure>
+			<figure><a href="06_close_rf_zh.webp?v=3"><img src="06_close_rf_zh.webp?v=3" alt="射頻區特寫" width="1600" height="1066" loading="lazy"></a><figcaption>射頻區特寫：4G、GNSS 模組與兩個 u.FL 天線座。</figcaption></figure>
+			<figure><a href="07_close_power_zh.webp?v=3"><img src="07_close_power_zh.webp?v=3" alt="電源區特寫" width="1600" height="1066" loading="lazy"></a><figcaption>電源區特寫：車電輸入保護與降壓。</figcaption></figure>
+			<figure><a href="08_top_zh.webp?v=3"><img src="08_top_zh.webp?v=3" alt="正面俯視圖" width="1600" height="1066" loading="lazy"></a><figcaption>正面俯視：左上角 ESP32 天線區四層淨空。</figcaption></figure>
+			<figure><a href="09_bottom_zh.webp?v=3"><img src="09_bottom_zh.webp?v=3" alt="背面圖" width="1600" height="1066" loading="lazy"></a><figcaption>背面：SIM 卡座和 ESP32 的兩顆去耦電容，其餘是走線、接地鋪銅與縫合過孔。</figcaption></figure>
 		</div>
 		<div class="panel">
 		<p class="note-small">4G 模組、GNSS 模組、USB-C、SIM 卡座、電感與充電 IC 在 KiCad 元件庫裡沒有 3D 模型，圖中是依規格書尺寸自建的簡化方塊。</p>
 		</div>
 
 		<h2 data-en="KiCad">在 KiCad 裡的樣子</h2>
-		<figure class="show wide"><a href="k_win_pcb.webp"><img src="k_win_pcb.webp" alt="KiCad 10 佈線編輯器實際畫面：578 個焊盤、556 個貫孔、1482 段走線，左下角「未佈線」為 0。" width="1920" height="1040" loading="lazy"></a><figcaption>KiCad 10 佈線編輯器實際畫面：578 個焊盤、556 個貫孔、1482 段走線，左下角「未佈線」為 0。</figcaption></figure>
+		<figure class="show wide"><a href="k_win_pcb.webp?v=3"><img src="k_win_pcb.webp?v=3" alt="KiCad 10 佈線編輯器實際畫面：582 個焊盤、581 個貫孔、1422 段走線，左下角「未佈線」為 0。" width="1920" height="1040" loading="lazy"></a><figcaption>KiCad 10 佈線編輯器實際畫面：582 個焊盤、581 個貫孔、1422 段走線，左下角「未佈線」為 0。</figcaption></figure>
 		<div class="sch-row wide">
-			<figure style="--a:1.302"><a href="k_layout.webp"><img src="k_layout.webp" alt="四層疊在一起看（KiCad 配色）：紅色是正面、藍色是背面，內層整面接地。" width="2400" height="1844" loading="lazy"></a><figcaption>四層疊在一起看（KiCad 配色）：紅色是正面、藍色是背面，內層整面接地。</figcaption></figure>
-			<figure style="--a:1.341"><a href="k_rf.webp"><img src="k_rf.webp" alt="射頻區放大：4G（J5）與 GNSS（J6）天線座出來的 50 Ω 走線和匹配零件，周圍是接地縫合過孔。" width="1850" height="1380" loading="lazy"></a><figcaption>射頻區放大：4G（J5）與 GNSS（J6）天線座出來的 50 Ω 走線和匹配零件，周圍是接地縫合過孔。</figcaption></figure>
+			<figure style="--a:1.302"><a href="k_layout.webp?v=3"><img src="k_layout.webp?v=3" alt="四層疊在一起看（KiCad 配色）：紅色是正面、藍色是背面，內層整面接地。" width="2400" height="1844" loading="lazy"></a><figcaption>四層疊在一起看（KiCad 配色）：紅色是正面、藍色是背面，內層整面接地。</figcaption></figure>
+			<figure style="--a:1.341"><a href="k_rf.webp?v=3"><img src="k_rf.webp?v=3" alt="射頻區放大：4G（J5）與 GNSS（J6）天線座出來的 50 Ω 走線和匹配零件，周圍是接地縫合過孔。" width="1850" height="1380" loading="lazy"></a><figcaption>射頻區放大：4G（J5）與 GNSS（J6）天線座出來的 50 Ω 走線和匹配零件，周圍是接地縫合過孔。</figcaption></figure>
 		</div>
 		<div class="gallery wide">
-			<figure><a href="k_win_drc.webp"><img src="k_win_drc.webp" alt="在 KiCad 裡跑設計規則檢查（DRC）：錯誤 0、警告 0。" width="1920" height="1040" loading="lazy"></a><figcaption>在 KiCad 裡跑設計規則檢查（DRC）：錯誤 0、警告 0。</figcaption></figure>
-			<figure><a href="k_win_sch.webp"><img src="k_win_sch.webp" alt="原理圖編輯器實際畫面：每一頁依功能分成有標題的區塊。" width="1920" height="1040" loading="lazy"></a><figcaption>原理圖編輯器實際畫面：每一頁依功能分成有標題的區塊。</figcaption></figure>
+			<figure><a href="k_win_drc.webp?v=3"><img src="k_win_drc.webp?v=3" alt="在 KiCad 裡跑設計規則檢查（DRC）：錯誤 0、警告 0。" width="1920" height="1040" loading="lazy"></a><figcaption>在 KiCad 裡跑設計規則檢查（DRC）：錯誤 0、警告 0。</figcaption></figure>
+			<figure><a href="k_win_sch.webp?v=3"><img src="k_win_sch.webp?v=3" alt="原理圖編輯器實際畫面：每一頁依功能分成有標題的區塊。" width="1920" height="1040" loading="lazy"></a><figcaption>原理圖編輯器實際畫面：每一頁依功能分成有標題的區塊。</figcaption></figure>
 		</div>
 		<h3 class="wide">原理圖</h3>
 		<div class="sch-row wide">
-			<figure style="--a:1.967"><a href="k_sch_input.webp"><img src="k_sch_input.webp" alt="原理圖第 1 頁：車電輸入與保護" width="2235" height="1136" loading="lazy"></a><figcaption>第 1／5 頁：車電輸入與保護。點圖看大圖。</figcaption></figure>
-			<figure style="--a:1.849"><a href="k_sch_mcu.webp"><img src="k_sch_mcu.webp" alt="原理圖第 3 頁：ESP32-S3、USB 與電位轉換" width="2278" height="1232" loading="lazy"></a><figcaption>第 3／5 頁：ESP32-S3、USB 與電位轉換。點圖看大圖。</figcaption></figure>
+			<figure style="--a:1.967"><a href="k_sch_input.webp?v=3"><img src="k_sch_input.webp?v=3" alt="原理圖第 1 頁：車電輸入與保護" width="2235" height="1136" loading="lazy"></a><figcaption>第 1／5 頁：車電輸入與保護。點圖看大圖。</figcaption></figure>
+			<figure style="--a:1.849"><a href="k_sch_mcu.webp?v=3"><img src="k_sch_mcu.webp?v=3" alt="原理圖第 3 頁：ESP32-S3、USB 與電位轉換" width="2278" height="1232" loading="lazy"></a><figcaption>第 3／5 頁：ESP32-S3、USB 與電位轉換。點圖看大圖。</figcaption></figure>
 		</div>
 		<div class="sch-row wide">
-			<figure style="--a:1.450"><a href="k_sch_modem.webp"><img src="k_sch_modem.webp" alt="原理圖第 4 頁：4G 模組、SIM 卡與天線匹配" width="2166" height="1494" loading="lazy"></a><figcaption>第 4／5 頁：4G 模組、SIM 卡與天線匹配。點圖看大圖。</figcaption></figure>
-			<div class="sch-stack" style="--a:2.187"><figure><a href="k_sch_power.webp"><img src="k_sch_power.webp" alt="原理圖第 2 頁：降壓與電池充電" width="2368" height="540" loading="lazy"></a><figcaption>第 2／5 頁：降壓與電池充電。點圖看大圖。</figcaption></figure><figure><a href="k_sch_gnss.webp"><img src="k_sch_gnss.webp" alt="原理圖第 5 頁：GNSS 模組與天線" width="2548" height="584" loading="lazy"></a><figcaption>第 5／5 頁：GNSS 模組與天線。點圖看大圖。</figcaption></figure></div>
+			<figure style="--a:1.450"><a href="k_sch_modem.webp?v=3"><img src="k_sch_modem.webp?v=3" alt="原理圖第 4 頁：4G 模組、SIM 卡與天線匹配" width="2166" height="1494" loading="lazy"></a><figcaption>第 4／5 頁：4G 模組、SIM 卡與天線匹配。點圖看大圖。</figcaption></figure>
+			<div class="sch-stack" style="--a:2.187"><figure><a href="k_sch_power.webp?v=3"><img src="k_sch_power.webp?v=3" alt="原理圖第 2 頁：降壓與電池充電" width="2532" height="540" loading="lazy"></a><figcaption>第 2／5 頁：降壓與電池充電。點圖看大圖。</figcaption></figure><figure><a href="k_sch_gnss.webp?v=3"><img src="k_sch_gnss.webp?v=3" alt="原理圖第 5 頁：GNSS 模組與天線" width="2548" height="584" loading="lazy"></a><figcaption>第 5／5 頁：GNSS 模組與天線。點圖看大圖。</figcaption></figure></div>
 		</div>
 
 		<h2 data-en="Verify">交件前驗證</h2>
 		<div class="panel">
 		<ol>
 			<li><strong>零件腳位對規格書：</strong>4G 模組、ESP32-S3 模組的封裝依原廠手冊自建，其餘零件的腳位與原廠規格書對照；沒有可靠資料的腳位不畫。</li>
-			<li><strong>原理圖與接線表：</strong>129 顆零件，ERC 為 0；每個焊盤的網路和接線表比對，435 支腳 0 錯誤。</li>
+			<li><strong>原理圖與接線表：</strong>131 顆零件，ERC 為 0；每個焊盤的網路和接線表比對，439 支腳 0 錯誤。</li>
 			<li><strong>電路板：</strong>DRC 錯誤、未連接線路、原理圖一致性都為 0，絲印也清到沒有警告。</li>
 			<li><strong>射頻佈局：</strong>檢查程式全部通過，並用四種故障注入確認檢查有效。</li>
 			<li><strong>零件表：</strong>每一顆都查到 LCSC 料號與庫存；4G、GNSS 模組各列一個替代料，焊盤還沒對照的料直接標「待核」。</li>
 		</ol>
 		</div>
-		<figure><a href="k_verify_zh.webp?v=2"><img src="k_verify_zh.webp?v=2" alt="驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。</figcaption></figure>
+		<figure><a href="k_verify_zh.webp?v=3"><img src="k_verify_zh.webp?v=3" alt="驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。</figcaption></figure>
 </div>
 </main>
 <footer>© 劉顓賢（CL）</footer>
