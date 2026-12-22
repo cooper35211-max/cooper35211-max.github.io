@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL-CB01 Raspberry Pi CM5 Industrial Gateway Carrier | CL Portfolio</title>
+<meta name="description" content="A 4-layer Raspberry Pi CM5 industrial gateway carrier designed in KiCad 10, 100 × 80 mm: 9–30 V input, 5 V / 5 A buck, Gigabit Ethernet, HDMI, USB 3.0 and RS-485. 12 length-matched differential pairs, designed to the official rules.">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-cb01/en/">
+<link rel="alternate" hreflang="zh-Hant" href="https://cooper35211-max.github.io/pcb-cl-cb01/">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../pcb-case.css">
+<style>
+.lang-switch { margin-left: 16px; }
+.hero3d { margin: 0 0 8px; }
+.points li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header class="cs-top">
+	<div class="wrap">
+		<a class="brand" href="../../pcb/">CL<span>/ PCB</span></a>
+		<nav><a href="../../pcb/">← All work</a><a href="../" hreflang="zh-Hant">中文</a></nav>
+	</div>
+</header>
+<section class="cs-hero">
+	<div class="wrap cs-hero-grid">
+		<div class="cs-hero-text">
+			<p class="eyebrow">CASE 02 · Module carrier &amp; high-speed</p>
+			<h1>CL-CB01</h1>
+			<p class="sub">Raspberry Pi CM5 industrial carrier</p>
+			<ul class="chips"><li>4-layer</li><li>KiCad 10</li><li>CM5 carrier</li><li>Gigabit</li><li>HDMI</li><li>USB 3.0</li><li>RS-485</li></ul>
+		</div>
+		<div class="cs-hero-img"><img src="../hero_board.webp" alt="CL-CB01 3D" width="1400" height="958"></div>
+	</div>
+	<div class="wrap"><dl class="metrics"><div><dt>12<small>pairs</small></dt><dd>all on the top layer, no vias</dd></div><div><dt>0.01<small>mm</small></dt><dd>maximum in-pair length difference</dd></div><div><dt>5<small>A</small></dt><dd>5 V buck from a 9–30 V input</dd></div><div><dt>0<small></small></dt><dd>DRC errors</dd></div></dl></div>
+</section>
+<main>
+	<div class="wrap doc">
+		<h2>Overview</h2>
+		<dl class="facts">
+			<div><dt>Layers</dt><dd>4 (signal / ground / 5 V / signal)</dd></div>
+			<div><dt>Size</dt><dd>100 × 80 mm</dd></div>
+			<div><dt>Module</dt><dd>Raspberry Pi CM5 on two 100-pin board-to-board connectors</dd></div>
+			<div><dt>Power</dt><dd>9–30 V in, TPS54561 buck to 5 V / 5 A, reverse and surge protection</dd></div>
+			<div><dt>Interfaces</dt><dd>Gigabit Ethernet, HDMI, USB 3.0, USB-C for flashing, RS-485, microSD, 40-pin header</dd></div>
+			<div><dt>Checks</dt><dd>ERC 0 · DRC errors 0 · parity 0</dd></div>
+		</dl>
+		<div class="intro">
+			<p>For jobs a microcontroller cannot cover: one unit that drives an HDMI operator screen, runs a database or image recognition on Linux, and still talks to field devices over RS-485. It fits in a control cabinet and runs directly from 12 V or 24 V.</p>
+			<p>The ready-made CM5 module does the computing; the carrier supplies power and brings out every interface. The hard part is speed: HDMI, USB and Gigabit Ethernet add up to 12 differential pairs that need controlled impedance and length. Those were routed and locked first, before everything else.</p>
+		</div>
+
+		<h2>Functional blocks</h2>
+		<figure class="show"><a href="../02_blocks_en.webp"><img src="../02_blocks_en.webp" alt="Power on the left, external connectors along one edge for easy enclosure mounting, and the centre reserved for the CM5 module. Click to enlarge." width="1600" height="1067" loading="lazy"></a><figcaption>Power on the left, external connectors along one edge for easy enclosure mounting, and the centre reserved for the CM5 module. Click to enlarge.</figcaption></figure>
+
+		<h2>Design highlights</h2>
+		<div class="panel">
+		<ol class="points">
+			<li><strong>12 length-matched pairs:</strong> The two lines of each pair differ by no more than 0.01 mm, including compensation for the length difference inside the module. All 12 pairs stay on the top layer with no vias, over solid ground.</li>
+			<li><strong>Impedance calculated first:</strong> Based on the 4-layer stack-up: 100 Ω for HDMI and Ethernet with 0.18 mm traces, 90 Ω for USB with 0.24 mm. Routing started only after the widths were fixed.</li>
+			<li><strong>5 V / 5 A supply:</strong> The 9–30 V input covers 12 V and 24 V equipment supplies. The high-frequency input capacitor is 1.1 mm from the converter, and the switch node stays on the top layer to limit noise.</li>
+			<li><strong>A full 5 V plane to the module:</strong> Layer 3 is a solid 5 V plane, with a calculated drop of 14.5 mV at 5 A.</li>
+			<li><strong>Protection on external connectors:</strong> Ethernet, HDMI, USB and RS-485 have ESD protection. The power input has a fuse, reverse-polarity protection and surge suppression.</li>
+			<li><strong>Space the module needs:</strong> No parts under the module, no copper on any layer beside the antenna, and hole and connector positions taken from the official design files.</li>
+		</ol>
+		</div>
+		<figure class="show"><a href="../k_pairs.webp"><img src="../k_pairs.webp" alt="The differential pairs: HDMI and USB 3.0 run down the left, Ethernet down the right. The small waves add length to match the pairs." width="1400" height="1400" loading="lazy"></a><figcaption>The differential pairs: HDMI and USB 3.0 run down the left, Ethernet down the right. The small waves add length to match the pairs.</figcaption></figure>
+
+		<h2>Calculation summary</h2>
+		<div class="panel">
+		<div class="table-wrap">
+			<table class="calc">
+				<thead><tr><th>Item</th><th>Result</th><th>Condition / target</th></tr></thead>
+				<tbody>
+					<tr><td>Differential impedance (HDMI, Ethernet)</td><td>about 100 Ω</td><td>100 Ω target; 0.18 mm trace, 0.15 mm gap</td></tr>
+					<tr><td>Differential impedance (USB)</td><td>about 90 Ω</td><td>90 Ω target; 0.24 mm trace, 0.15 mm gap</td></tr>
+					<tr><td>In-pair length difference</td><td>within 0.01 mm</td><td>Official limit 0.1–0.15 mm</td></tr>
+					<tr><td>Between HDMI pairs</td><td>8.14 mm</td><td>Official limit 25 mm</td></tr>
+					<tr><td>Between Ethernet pairs</td><td>3.27 mm</td><td>Official limit 50 mm</td></tr>
+					<tr><td>5 V drop</td><td>14.5 mV</td><td>At 5 A, on the 5 V plane</td></tr>
+					<tr><td>Buck output</td><td>5.004 V</td><td>Switching at about 399 kHz</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="note-small">These are design calculations and lengths measured from the layout; length limits come from the official CM5 datasheet.</p>
+		</div>
+
+		<h2>The board</h2>
+		<figure class="show"><a href="../03_layers_en.webp"><img src="../03_layers_en.webp" alt="The four copper layers: layer 2 is solid ground, layer 3 solid 5 V." width="1600" height="1067" loading="lazy"></a><figcaption>The four copper layers: layer 2 is solid ground, layer 3 solid 5 V.</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="../07_close_io_en.webp"><img src="../07_close_io_en.webp" alt="Interfaces: USB 3.0, USB-C and Ethernet." width="1600" height="1067" loading="lazy"></a><figcaption>Interfaces: USB 3.0, USB-C and Ethernet.</figcaption></figure>
+			<figure><a href="../08_close_power_en.webp"><img src="../08_close_power_en.webp" alt="Power: input protection and the 5 A buck." width="1600" height="1067" loading="lazy"></a><figcaption>Power: input protection and the 5 A buck.</figcaption></figure>
+			<figure><a href="../04_iso_back_en.webp"><img src="../04_iso_back_en.webp" alt="Power and header side." width="1600" height="1067" loading="lazy"></a><figcaption>Power and header side.</figcaption></figure>
+			<figure><a href="../05_low_angle_en.webp"><img src="../05_low_angle_en.webp" alt="Connectors along one edge." width="1600" height="1067" loading="lazy"></a><figcaption>Connectors along one edge.</figcaption></figure>
+			<figure><a href="../06_no_module_en.webp"><img src="../06_no_module_en.webp" alt="Without the module: its two connectors in the centre." width="1600" height="1067" loading="lazy"></a><figcaption>Without the module: its two connectors in the centre.</figcaption></figure>
+			<figure><a href="../09_bottom_en.webp"><img src="../09_bottom_en.webp" alt="Bottom: no parts, which keeps assembly simple." width="1600" height="1067" loading="lazy"></a><figcaption>Bottom: no parts, which keeps assembly simple.</figcaption></figure>
+		</div>
+		<div class="panel">
+		<p class="note-small">The CM5 module shown is an illustrative model: outline and holes follow the official dimensions, surface parts are indicative.</p>
+		</div>
+
+		<h2 data-en="KiCad">Inside KiCad</h2>
+		<figure class="show"><a href="../k_layout.webp"><img src="../k_layout.webp" alt="All four layers stacked in KiCad colours: 626 pads, 672 vias, 1781 track segments, nothing left unrouted." width="1944" height="1584" loading="lazy"></a><figcaption>All four layers stacked in KiCad colours: 626 pads, 672 vias, 1781 track segments, nothing left unrouted.</figcaption></figure>
+		<h3 class="wide">Schematic</h3>
+		<div class="sch-row wide">
+			<figure style="--a:2.265"><a href="../k_sch_module.webp"><img src="../k_sch_module.webp" alt="Sheet 1 of 6: CM5 module connectors. Click to enlarge." width="2600" height="1148" loading="lazy"></a><figcaption>Sheet 1 of 6: CM5 module connectors. Click to enlarge.</figcaption></figure>
+			<figure style="--a:2.080"><a href="../k_sch_power.webp"><img src="../k_sch_power.webp" alt="Sheet 2 of 6: Input protection, buck and decoupling. Click to enlarge." width="2600" height="1250" loading="lazy"></a><figcaption>Sheet 2 of 6: Input protection, buck and decoupling. Click to enlarge.</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:2.165"><a href="../k_sch_comm.webp"><img src="../k_sch_comm.webp" alt="Sheet 3 of 6: Ethernet and RS-485. Click to enlarge." width="2600" height="1201" loading="lazy"></a><figcaption>Sheet 3 of 6: Ethernet and RS-485. Click to enlarge.</figcaption></figure>
+			<figure style="--a:1.620"><a href="../k_sch_misc.webp"><img src="../k_sch_misc.webp" alt="Sheet 6 of 6: microSD, fan, RTC battery, buttons and header. Click to enlarge." width="2600" height="1605" loading="lazy"></a><figcaption>Sheet 6 of 6: microSD, fan, RTC battery, buttons and header. Click to enlarge.</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:3.167"><a href="../k_sch_video.webp"><img src="../k_sch_video.webp" alt="Sheet 4 of 6: HDMI. Click to enlarge." width="2600" height="821" loading="lazy"></a><figcaption>Sheet 4 of 6: HDMI. Click to enlarge.</figcaption></figure>
+			<figure style="--a:2.886"><a href="../k_sch_usb.webp"><img src="../k_sch_usb.webp" alt="Sheet 5 of 6: USB 3.0 and USB-C. Click to enlarge." width="2600" height="901" loading="lazy"></a><figcaption>Sheet 5 of 6: USB 3.0 and USB-C. Click to enlarge.</figcaption></figure>
+		</div>
+
+		<h2>Pre-delivery verification</h2>
+		<div class="panel">
+		<ol>
+			<li><strong>Module pinout:</strong> All 200 connector pins were compared by script with the official pin table, 0 differences.</li>
+			<li><strong>Schematic vs netlist:</strong> 102 components, ERC 0; 510 connections matched against the connection table, 0 errors.</li>
+			<li><strong>PCB:</strong> DRC errors, unrouted nets and schematic parity all at 0.</li>
+			<li><strong>Layout checks:</strong> Scripts also measure what DRC cannot see: pair lengths, continuous ground below them, capacitor distance and 5 V drop.</li>
+		</ol>
+		</div>
+		<figure><a href="../k_verify_en.webp"><img src="../k_verify_en.webp" alt="Verification at a glance. Figures are KiCad check results and design calculations." width="1600" height="1067" loading="lazy"></a><figcaption>Verification at a glance. Figures are KiCad check results and design calculations.</figcaption></figure>
+</div>
+</main>
+<footer>© CL</footer>
+<dialog class="lb" aria-label="大圖"><img alt=""></dialog>
+<script>
+(function () {
+	document.documentElement.classList.add('js');
+	var doc = document.querySelector('.doc');
+	Array.prototype.forEach.call(doc.children, function (el) { el.classList.add('rv'); });
+	var els = document.querySelectorAll('.rv');
+	if ('IntersectionObserver' in window) {
+		var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+		els.forEach(function (el) { io.observe(el); });
+	} else { els.forEach(function (el) { el.classList.add('in'); }); }
+	var lb = document.querySelector('dialog.lb'), li = lb.querySelector('img');
+	document.querySelectorAll('figure a[href$=".webp"]').forEach(function (a) {
+		a.addEventListener('click', function (ev) {
+			if (!lb.showModal) return;
+			ev.preventDefault(); li.src = a.href; var im = a.querySelector('img'); li.alt = im ? im.alt : ''; lb.showModal();
+		});
+	});
+	lb.addEventListener('click', function () { lb.close(); });
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>劉顓賢（CL）｜PCB 電路板設計</title>
-<meta name="description" content="Arduino／ESP32 原型做成正式電路板：原理圖、PCB Layout、Gerber 與 BOM 一次交付。交件前 ERC、DRC、原理圖一致性皆為 0。作品含 6 層 BGA 處理器板、4 層 30 A 馬達控制板與太陽能氣象站板。">
+<meta name="description" content="Arduino／ESP32 原型做成正式電路板：原理圖、PCB Layout、Gerber 與 BOM 一次交付。交件前 ERC、DRC、原理圖一致性皆為 0。作品含 6 層 BGA 處理器板、Raspberry Pi CM5 載板、4 層 30 A 馬達控制板與太陽能氣象站板。">
 <link rel="canonical" href="https://cooper35211-max.github.io/pcb/">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,11 +101,28 @@
 			</article>
 
 			<article class="work">
+				<div class="shot reveal" style="--tint:#dde5ea">
+					<div class="pcbshot one"><img class="dark" src="../pcb-cl-cb01/card.webp" alt="CL-CB01 Raspberry Pi CM5 工業閘道載板 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
+				</div>
+				<div class="info reveal" style="--d:.15s">
+					<span class="num">02</span>
+					<span class="tag">CL-CB01 Raspberry Pi CM5 工業閘道載板｜4 層板・Gigabit・HDMI・USB 3.0</span>
+					<p class="scene">「設備要有螢幕操作畫面、跑 Linux 程式，還要吃 24 V、接 RS-485」</p>
+					<dl>
+						<div><dt>設計目標</dt><dd>9–30 V 輸入，供應 CM5 模組並接出 Gigabit 網路、HDMI、USB 3.0、RS-485 與 40 腳排針，裝得進設備控制箱。</dd></div>
+						<div><dt>我怎麼做</dt><dd>先算差動阻抗、決定線寬，把 12 對高速線拉好等長再鎖定，之後才佈其他線；模組 200 支腳和官方腳位表逐支比對。</dd></div>
+						<div><dt>交付了什麼</dt><dd>規格文件、接線表、計算與檢查報告、原理圖、4 層電路板檔與 3D 預覽。</dd></div>
+					</dl>
+					<div class="actions"><a class="btn" href="../pcb-cl-cb01/">看完整案例</a></div>
+				</div>
+			</article>
+
+			<article class="work">
 				<div class="shot reveal" style="--tint:#dfe4ec">
 					<div class="pcbshot one"><img class="dark" src="../pcb-cl-gt01/card.webp?v=3" alt="CL-GT01 4G 車載 GPS 追蹤器主板 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
 				</div>
 				<div class="info reveal" style="--d:.15s">
-					<span class="num">02</span>
+					<span class="num">03</span>
 					<span class="tag">CL-GT01 4G 車載追蹤器｜4 層板・4G＋GNSS・50 Ω 天線走線</span>
 					<p class="scene">「車隊想知道每台車在哪裡，熄火後被移動也要能回報」</p>
 					<dl>
@@ -122,7 +139,7 @@
 					<div class="pcbshot one"><img class="dark" src="../pcb-cl-mc01/card.webp?v=3" alt="CL-MC01 無刷馬達控制器 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
 				</div>
 				<div class="info reveal" style="--d:.15s">
-					<span class="num">03</span>
+					<span class="num">04</span>
 					<span class="tag">CL-MC01 無刷馬達控制器｜4 層板・30 A・三相全橋</span>
 					<p class="scene">「AGV 要用輪轂馬達，需要一塊能扛大電流、又量得準電流的控制板」</p>
 					<dl>
@@ -139,7 +156,7 @@
 					<div class="pcbshot one"><img class="dark" src="../pcb-cl-wx01/card.webp?v=3" alt="CL-WX01 太陽能氣象站控制板 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
 				</div>
 				<div class="info reveal" style="--d:.15s">
-					<span class="num">04</span>
+					<span class="num">05</span>
 					<span class="tag">CL-WX01 太陽能氣象站｜雙層板・電池供電・防水盒</span>
 					<p class="scene">「要放在戶外、沒有插座，想用電池加太陽能板，裝進防水盒」</p>
 					<dl>
