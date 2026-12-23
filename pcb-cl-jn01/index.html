@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL-JN01 Jetson Orin Nano 視覺辨識載板｜劉顓賢（CL）作品集</title>
+<meta name="description" content="以 KiCad 10 設計的 6 層 Jetson Orin Nano 視覺辨識載板，125 × 95 mm：兩路 MIPI 相機、M.2 PCIe x4 固態硬碟、Gigabit 乙太網路、HDMI、USB 3、光耦隔離輸入輸出。27 對差動線等長，依 NVIDIA 設計指南設計。">
+<link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-jn01/">
+<link rel="alternate" hreflang="en" href="https://cooper35211-max.github.io/pcb-cl-jn01/en/">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="../pcb-case.css">
+<style>
+.lang-switch { margin-left: 16px; }
+.hero3d { margin: 0 0 8px; }
+.points li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header class="cs-top">
+	<div class="wrap">
+		<a class="brand" href="../pcb/">CL<span>/ PCB</span></a>
+		<nav><a href="../pcb/">← 全部作品</a><a href="en/" hreflang="en">EN</a></nav>
+	</div>
+</header>
+<section class="cs-hero">
+	<div class="wrap cs-hero-grid">
+		<div class="cs-hero-text">
+			<p class="eyebrow">CASE 02 · AI 視覺載板與高速訊號</p>
+			<h1>CL-JN01</h1>
+			<p class="sub">Jetson Orin Nano 視覺載板</p>
+			<ul class="chips"><li>6 層板</li><li>KiCad 10</li><li>Jetson 載板</li><li>MIPI 相機</li><li>PCIe x4</li><li>Gigabit</li><li>HDMI</li><li>USB 3</li></ul>
+		</div>
+		<div class="cs-hero-img"><img src="hero_board.webp" alt="CL-JN01 3D" width="1400" height="966"></div>
+	</div>
+	<div class="wrap"><dl class="metrics"><div><dt>27<small>對</small></dt><dd>高速差動線，先拉好鎖定</dd></div><div><dt>0.01<small>mm</small></dt><dd>每對兩線長度差以內</dd></div><div><dt>2<small>路</small></dt><dd>MIPI 相機，另接 PCIe x4 固態硬碟</dd></div><div><dt>0<small></small></dt><dd>DRC 錯誤</dd></div></dl></div>
+</section>
+<main>
+	<div class="wrap doc">
+		<h2 data-en="Overview">專案概要</h2>
+		<dl class="facts">
+			<div><dt>板層</dt><dd>6 層（訊號／接地／5 V／3.3 V／接地／訊號）</dd></div>
+			<div><dt>尺寸</dt><dd>125 × 95 mm</dd></div>
+			<div><dt>運算模組</dt><dd>NVIDIA Jetson Orin Nano，260 腳 SO-DIMM 插座</dd></div>
+			<div><dt>電源</dt><dd>標稱 12／19／24 V 輸入，三組 TPS54561 降壓：模組 5 V、周邊 5 V、3.3 V</dd></div>
+			<div><dt>介面</dt><dd>2 路 MIPI CSI-2 相機、M.2 Key M 2280、Gigabit 網路、HDMI、USB 3、USB-C 燒錄、2 入 2 出光耦隔離</dd></div>
+			<div><dt>檢查</dt><dd>ERC 0・DRC 錯誤 0・一致性 0</dd></div>
+		</dl>
+		<div class="intro">
+			<p>用在產線旁的影像檢查：兩支相機拍產品，Jetson 模組在現場判斷有沒有瑕疵，結果從網路送出去，也能用隔離輸出直接通知設備剔除不良品。照片和紀錄存在背面的 M.2 固態硬碟。</p>
+			<p>運算交給現成的模組，載板負責供電、開關機順序，並把每個介面接出來。相機、PCIe、HDMI、USB 3、網路共 27 對高速線，都要控制阻抗和長度，所以先把這些線拉好鎖定，再處理其他線。</p>
+		</div>
+
+		<h2 data-en="Blocks">功能區塊一覽</h2>
+		<figure class="show"><a href="02_blocks_zh.webp"><img src="02_blocks_zh.webp" alt="電源集中在右側，對外接頭在同一邊，兩支相機接在左側，固態硬碟裝在背面。點圖可看大圖。" width="1600" height="1067" loading="lazy"></a><figcaption>電源集中在右側，對外接頭在同一邊，兩支相機接在左側，固態硬碟裝在背面。點圖可看大圖。</figcaption></figure>
+
+		<h2 data-en="Design">設計重點</h2>
+		<div class="panel">
+		<ol class="points">
+			<li><strong>27 對差動線等長：</strong>每對兩條線在板上的長度差在 0.01 mm 以內。換層的地方旁邊都放了接地過孔，讓回流電流跟著走。</li>
+			<li><strong>阻抗先算再畫：</strong>依 6 層板的疊構計算：HDMI、網路、相機用 0.12 mm 線寬，USB 用 0.15 mm，PCIe 用 0.16 mm，計算值都在目標的 5% 以內。</li>
+			<li><strong>接頭與電容下方挖空：</strong>PCIe、USB 3、HDMI 的串聯電容，以及 HDMI 接頭和 M.2 高速腳正下方的接地銅都挖空，減少焊盤造成的阻抗落差。</li>
+			<li><strong>三組獨立降壓：</strong>模組 5 V、周邊 5 V、固態硬碟 3.3 V 分開供電。高頻輸入電容離電源晶片 1.1 mm，切換節點只走正面。</li>
+			<li><strong>照順序開關機：</strong>3.3 V 等模組準備好才開；輸入電壓掉到約 10 V 時，先通知模組關機，並用大電容撐住。</li>
+			<li><strong>現場訊號隔離：</strong>2 組輸入、2 組輸出都經過光耦，相機觸發和剔除訊號不會把設備端的雜訊帶進來。</li>
+		</ol>
+		</div>
+		<figure class="show"><a href="k_pairs.webp"><img src="k_pairs.webp" alt="差動線放大：往右是接到 M.2 固態硬碟的 PCIe，往下是 HDMI、USB 和網路，往左是相機。" width="1750" height="1400" loading="lazy"></a><figcaption>差動線放大：往右是接到 M.2 固態硬碟的 PCIe，往下是 HDMI、USB 和網路，往左是相機。</figcaption></figure>
+
+		<h2 data-en="Numbers">計算書摘要</h2>
+		<div class="panel">
+		<div class="table-wrap">
+			<table class="calc">
+				<thead><tr><th>項目</th><th>結果</th><th>條件／目標</th></tr></thead>
+				<tbody>
+					<tr><td>差動阻抗（HDMI、網路、相機）</td><td>約 96 Ω</td><td>目標 100 Ω；線寬 0.12、間距 0.15 mm</td></tr>
+					<tr><td>差動阻抗（USB）</td><td>約 88 Ω</td><td>目標 90 Ω；線寬 0.15、間距 0.15 mm</td></tr>
+					<tr><td>差動阻抗（PCIe）</td><td>約 85 Ω</td><td>目標 85 Ω；線寬 0.16、間距 0.15 mm</td></tr>
+					<tr><td>對內長度差</td><td>0.01 mm 以內</td><td>指南上限 0.15 mm</td></tr>
+					<tr><td>HDMI 各對之間</td><td>13.0 mm</td><td>指南上限 150 ps，約 25 mm</td></tr>
+					<tr><td>PCIe 最長一對</td><td>72.5 mm</td><td>指南上限 224 mm（Gen 3 接 M.2）</td></tr>
+					<tr><td>模組供電壓降</td><td>11.0 mV</td><td>5 A 時，內層；規格書最大電流 5 A</td></tr>
+					<tr><td>3.3 V 壓降</td><td>5.4 mV</td><td>3 A 時，送到固態硬碟</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="note-small">以上為設計計算值與佈線量測值，長度上限取自 NVIDIA 設計指南。</p>
+		</div>
+
+		<h2 data-en="Board">電路板</h2>
+		<figure class="show"><a href="03_layers_zh.webp"><img src="03_layers_zh.webp" alt="六層銅箔分開看：第 2、5 層整片接地，給正反面的高速線當參考面。" width="1600" height="1067" loading="lazy"></a><figcaption>六層銅箔分開看：第 2、5 層整片接地，給正反面的高速線當參考面。</figcaption></figure>
+		<div class="gallery">
+			<figure><a href="07_close_io_zh.webp"><img src="07_close_io_zh.webp" alt="介面特寫：HDMI、USB-C、USB 3。" width="1600" height="1067" loading="lazy"></a><figcaption>介面特寫：HDMI、USB-C、USB 3。</figcaption></figure>
+			<figure><a href="08_close_power_zh.webp"><img src="08_close_power_zh.webp" alt="電源特寫：輸入保護與降壓。" width="1600" height="1067" loading="lazy"></a><figcaption>電源特寫：輸入保護與降壓。</figcaption></figure>
+			<figure><a href="09_close_io2_zh.webp"><img src="09_close_io2_zh.webp" alt="隔離輸入輸出、風扇與按鍵側。" width="1600" height="1067" loading="lazy"></a><figcaption>隔離輸入輸出、風扇與按鍵側。</figcaption></figure>
+			<figure><a href="05_low_angle_zh.webp"><img src="05_low_angle_zh.webp" alt="對外接頭集中在同一邊。" width="1600" height="1067" loading="lazy"></a><figcaption>對外接頭集中在同一邊。</figcaption></figure>
+			<figure><a href="06_no_module_zh.webp"><img src="06_no_module_zh.webp" alt="未裝模組：中央是 260 腳插座。" width="1600" height="1067" loading="lazy"></a><figcaption>未裝模組：中央是 260 腳插座。</figcaption></figure>
+			<figure><a href="10_bottom_ssd_zh.webp"><img src="10_bottom_ssd_zh.webp" alt="背面：M.2 2280 固態硬碟。" width="1600" height="1067" loading="lazy"></a><figcaption>背面：M.2 2280 固態硬碟。</figcaption></figure>
+		</div>
+		<div class="panel">
+		<p class="note-small">圖中的 Jetson 模組與固態硬碟為示意模型，表面零件為示意。</p>
+		</div>
+
+		<h2 data-en="KiCad">在 KiCad 裡的樣子</h2>
+		<figure class="show"><a href="k_layout.webp"><img src="k_layout.webp" alt="六層疊在一起看（KiCad 配色）：1111 個焊盤、1587 個過孔、2579 段走線，全部接通。" width="2400" height="1867" loading="lazy"></a><figcaption>六層疊在一起看（KiCad 配色）：1111 個焊盤、1587 個過孔、2579 段走線，全部接通。</figcaption></figure>
+		<h3 class="wide">原理圖</h3>
+		<div class="sch-row wide">
+			<figure style="--a:2.511"><a href="k_sch_module.webp"><img src="k_sch_module.webp" alt="第 1／9 頁：Jetson 模組插座。點圖看大圖。" width="2569" height="1023" loading="lazy"></a><figcaption>第 1／9 頁：Jetson 模組插座。點圖看大圖。</figcaption></figure>
+			<figure style="--a:2.139"><a href="k_sch_power.webp"><img src="k_sch_power.webp" alt="第 2／9 頁：輸入保護與三路降壓。點圖看大圖。" width="2571" height="1202" loading="lazy"></a><figcaption>第 2／9 頁：輸入保護與三路降壓。點圖看大圖。</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:1.981"><a href="k_sch_m2.webp"><img src="k_sch_m2.webp" alt="第 3／9 頁：M.2 固態硬碟。點圖看大圖。" width="2546" height="1285" loading="lazy"></a><figcaption>第 3／9 頁：M.2 固態硬碟。點圖看大圖。</figcaption></figure>
+			<figure style="--a:3.132"><a href="k_sch_cam.webp"><img src="k_sch_cam.webp" alt="第 4／9 頁：兩路 MIPI 相機。點圖看大圖。" width="2546" height="813" loading="lazy"></a><figcaption>第 4／9 頁：兩路 MIPI 相機。點圖看大圖。</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:2.231"><a href="k_sch_video.webp"><img src="k_sch_video.webp" alt="第 5／9 頁：HDMI。點圖看大圖。" width="2559" height="1147" loading="lazy"></a><figcaption>第 5／9 頁：HDMI。點圖看大圖。</figcaption></figure>
+			<figure style="--a:3.000"><a href="k_sch_usb.webp"><img src="k_sch_usb.webp" alt="第 6／9 頁：USB 3 與 USB-C。點圖看大圖。" width="2559" height="853" loading="lazy"></a><figcaption>第 6／9 頁：USB 3 與 USB-C。點圖看大圖。</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:1.963"><a href="k_sch_comm.webp"><img src="k_sch_comm.webp" alt="第 7／9 頁：Gigabit 乙太網路。點圖看大圖。" width="2536" height="1292" loading="lazy"></a><figcaption>第 7／9 頁：Gigabit 乙太網路。點圖看大圖。</figcaption></figure>
+			<figure style="--a:2.039"><a href="k_sch_ctrl.webp"><img src="k_sch_ctrl.webp" alt="第 8／9 頁：開關機順序、除錯與風扇。點圖看大圖。" width="2571" height="1261" loading="lazy"></a><figcaption>第 8／9 頁：開關機順序、除錯與風扇。點圖看大圖。</figcaption></figure>
+		</div>
+		<div class="sch-row wide">
+			<figure style="--a:2.163"><a href="k_sch_io.webp"><img src="k_sch_io.webp" alt="第 9／9 頁：光耦隔離輸入輸出。點圖看大圖。" width="2546" height="1177" loading="lazy"></a><figcaption>第 9／9 頁：光耦隔離輸入輸出。點圖看大圖。</figcaption></figure>
+		</div>
+
+		<h2 data-en="Verify">交件前驗證</h2>
+		<div class="panel">
+		<ol>
+			<li><strong>模組腳位：</strong>插座 260 支腳，用程式和 NVIDIA 官方腳位表、設計指南逐支比對，沒有接法差異。</li>
+			<li><strong>原理圖與接線表：</strong>231 個元件，ERC 為 0；864 個接點和接線表比對，0 錯誤。</li>
+			<li><strong>電路板：</strong>DRC 錯誤、未連接線路、原理圖一致性都為 0。</li>
+			<li><strong>佈局檢查：</strong>另外用程式量差動線長度、下方接地是否完整、電容距離和各路電源壓降，這些是 DRC 抓不到的。</li>
+		</ol>
+		</div>
+		<figure><a href="k_verify_zh.webp"><img src="k_verify_zh.webp" alt="驗證結果一覽。數字為 KiCad 檢查結果與設計計算值。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽。數字為 KiCad 檢查結果與設計計算值。</figcaption></figure>
+</div>
+</main>
+<footer>© 劉顓賢（CL）</footer>
+<dialog class="lb" aria-label="大圖"><img alt=""></dialog>
+<script>
+(function () {
+	document.documentElement.classList.add('js');
+	var doc = document.querySelector('.doc');
+	Array.prototype.forEach.call(doc.children, function (el) { el.classList.add('rv'); });
+	var els = document.querySelectorAll('.rv');
+	if ('IntersectionObserver' in window) {
+		var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+		els.forEach(function (el) { io.observe(el); });
+	} else { els.forEach(function (el) { el.classList.add('in'); }); }
+	var lb = document.querySelector('dialog.lb'), li = lb.querySelector('img');
+	document.querySelectorAll('figure a[href$=".webp"]').forEach(function (a) {
+		a.addEventListener('click', function (ev) {
+			if (!lb.showModal) return;
+			ev.preventDefault(); li.src = a.href; var im = a.querySelector('img'); li.alt = im ? im.alt : ''; lb.showModal();
+		});
+	});
+	lb.addEventListener('click', function () { lb.close(); });
+})();
+</script>
+</body>
+</html>
