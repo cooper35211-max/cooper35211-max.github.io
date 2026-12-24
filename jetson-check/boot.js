@@ -20,7 +20,7 @@ const AON=new Set(['AA','BB','CC','DD','EE','GG']),en=b=>b?'TEGRA_PIN_ENABLE':'T
 /* same rules as the official pin spreadsheet */
 function settle(row,ch,ext){
   let [pin,dt,kind,fn,ufn,port,dir,ini,sd,epu,epd,hin,hv,lp]=row;if(ext){if(ext[0])epu=1;if(ext[1])epd=1}
-  if(ch){if(ch.unused){kind=2;fn=ufn;dir='';ini=''}else{dir=ch.to[1];ini=ch.to[2]}}
+  if(ch){if(ch.unused){kind=2;fn=ufn;dir='';ini=''}else{dir=ch.to[1];ini=ch.to[2];if(ch.fn){kind=0;fn=ch.fn}}}
   /* an output needs a known power-up level; without one keep the official default */
   let open=0;if(kind===1&&dir==='O'&&ini!=='0'&&ini!=='1'){if(ext&&ext[0]!==ext[1])ini=ext[0]?'1':'0';else{open=1;dir=row[6];ini=(row[7]==='pu'||row[7]==='pd')&&(epu||epd)?'':row[7]}}
   const un=kind===2;let pull='NONE';
