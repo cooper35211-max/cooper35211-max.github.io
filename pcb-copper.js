@@ -3,6 +3,8 @@
 const $=s=>document.querySelector(s),A=s=>[...document.querySelectorAll(s)],root=document.documentElement,calm=root.classList.contains('calm');
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t,scene=$('#scene'),tr=$('#tr'),st=$('.st'),top=$('.top');
 if($('.play'))$('.play').onclick=()=>{try{sessionStorage.setItem('cl-play','1');location.reload()}catch(e){}};
+/* 影片 */
+A('.vd').forEach(d=>{const v=d.querySelector('video'),b=d.querySelector('button');b.hidden=false;v.controls=false;b.onclick=()=>v.play().catch(()=>{v.controls=true;b.hidden=true});v.onplay=()=>{b.hidden=true;v.controls=true;v.focus()};v.onended=()=>{v.controls=false;v.load();b.hidden=false}});
 /* 進場 */
 if('IntersectionObserver'in window&&!calm){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});A('.rv').forEach(e=>io.observe(e))}else A('.rv').forEach(e=>e.classList.add('in'));
 if(!calm&&matchMedia('(hover:hover)').matches)A('.pic').forEach(e=>{e.onpointermove=v=>{const r=e.getBoundingClientRect();e.style.setProperty('--ry',((v.clientX-r.left)/r.width-.5)*14+'deg');e.style.setProperty('--rx',-((v.clientY-r.top)/r.height-.5)*10+'deg')};e.onpointerleave=()=>{e.style.removeProperty('--rx');e.style.removeProperty('--ry')}});
