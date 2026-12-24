@@ -1,17 +1,23 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="calm">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CL-WX01 太陽能氣象站控制板｜劉顓賢（CL）作品集</title>
 <meta name="description" content="以 KiCad 10 設計的 ESP32-S3 戶外氣象站控制板：USB-C 與太陽能雙輸入、18650 電池、休眠電流約 22 µA，板框依 Hammond 1554E 防水盒設計。ERC、DRC 錯誤、一致性檢查皆為 0。">
 <link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-wx01/">
+<link rel="alternate" hreflang="zh-Hant" href="https://cooper35211-max.github.io/pcb-cl-wx01/">
 <link rel="alternate" hreflang="en" href="https://cooper35211-max.github.io/pcb-cl-wx01/en/">
+<link rel="alternate" hreflang="x-default" href="https://cooper35211-max.github.io/pcb-cl-wx01/en/">
+<meta property="og:image" content="https://cooper35211-max.github.io/pcb-cl-wx01/card.webp">
+<meta name="theme-color" content="#0d0a09">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;900&family=Noto+Sans+TC:wght@400;500;900&family=Saira+Extra+Condensed:wght@300;600&display=swap">
+<link rel="stylesheet" href="../pcb-copper.css">
 <link rel="stylesheet" href="../pcb-case.css">
+<script>(function(d,p){try{p=sessionStorage.getItem('cl-play')}catch(e){}d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches||p)d.classList.remove('calm')})(document.documentElement)</script>
 <style>
 .lang-switch { margin-left: 16px; }
 .hero3d { margin: 0 0 8px; }
@@ -29,12 +35,7 @@
 </style>
 </head>
 <body>
-<header class="cs-top">
-	<div class="wrap">
-		<a class="brand" href="../pcb/">CL<span>/ PCB</span></a>
-		<nav><a href="../pcb/">← 全部作品</a><a href="en/" hreflang="en">EN</a></nav>
-	</div>
-</header>
+<header class="top"><div class="w"><a class="logo" href="../pcb/">CL PCB</a><nav aria-label="主選單"><a href="../pcb/#works">作品</a><a href="../pcb-design/">PCB 代畫</a><a href="../carrier-board/">載板設計</a><a class="l" href="en/" hreflang="en" lang="en">EN</a><a class="go" href="#contact">聯絡我</a></nav></div></header>
 <section class="cs-hero">
 	<div class="wrap cs-hero-grid">
 		<div class="cs-hero-text">
@@ -43,7 +44,7 @@
 			<p class="sub">太陽能微氣象站控制板</p>
 			<ul class="chips"><li>2 層板</li><li>KiCad 10</li><li>ESP32-S3</li><li>BQ24074</li><li>USB-C · 太陽能 · 18650</li><li>Hammond 1554E</li></ul>
 		</div>
-		<div class="cs-hero-img"><img src="hero_board.webp?v=3" alt="CL-WX01 3D" width="1400" height="1069"></div>
+		<div class="cs-hero-img pic"><img src="hero_board.webp?v=3" alt="CL-WX01 3D" width="1400" height="1069"></div>
 	</div>
 	<div class="wrap"><dl class="metrics"><div><dt>22<small>µA</small></dt><dd>休眠電流（規格書估算）</dd></div><div><dt>3</dt><dd>種供電：USB-C／太陽能／電池</dd></div><div><dt>80</dt><dd>顆零件</dd></div><div><dt>0</dt><dd>DRC 錯誤</dd></div></dl></div>
 </section>
@@ -187,11 +188,13 @@
 		<figure><a href="k_verify_zh.webp?v=3"><img src="k_verify_zh.webp?v=3" alt="驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。" width="1600" height="1067" loading="lazy"></a><figcaption>驗證結果一覽：KiCad 檢查、逐腳比對與疊構。數字為 KiCad 檢查結果與設計計算值。</figcaption></figure>
 </div>
 </main>
-<footer>© 劉顓賢（CL）</footer>
+<section class="ct" id="contact"><div class="w"><div class="bx"><h2>想做類似的<br>板子？</h2><p>傳一張原型、電路圖或舊板的照片，說明功能和尺寸，我會回覆做法和報價範圍。</p></div>
+<ul><li><a href="https://line.me/ti/p/f7KwDaF4o8" target="_blank" rel="noopener"><b>LINE</b><span>加好友聊聊</span></a></li><li><a href="mailto:cooper35211@gmail.com"><b>Email</b><span>cooper35211@gmail.com</span></a></li></ul></div></section>
+<footer class="foot"><div class="w"><a href="../pcb/">CL PCB 電路板設計</a><a href="../pcb-design/">PCB 代畫</a><a href="../carrier-board/">載板設計</a><a href="../">網站製作作品集</a></div></footer>
 <dialog class="lb" aria-label="大圖"><img alt=""></dialog>
 <script>
 (function () {
-	document.documentElement.classList.add('js');
+	
 	var doc = document.querySelector('.doc');
 	Array.prototype.forEach.call(doc.children, function (el) { el.classList.add('rv'); });
 	var els = document.querySelectorAll('.rv');
@@ -209,5 +212,6 @@
 	lb.addEventListener('click', function () { lb.close(); });
 })();
 </script>
+<script src="../pcb-copper.js"></script>
 </body>
 </html>

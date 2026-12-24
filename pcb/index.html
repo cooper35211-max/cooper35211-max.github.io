@@ -1,276 +1,55 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="calm">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>劉顓賢（CL）｜PCB 電路板設計</title>
-<meta name="description" content="Arduino／ESP32 原型做成正式電路板：原理圖、PCB Layout、Gerber 與 BOM 一次交付。交件前 ERC、DRC、原理圖一致性皆為 0。作品含 6 層 BGA 處理器板、Jetson 與 Raspberry Pi CM5 載板、4 層 30 A 馬達控制板與太陽能氣象站板。">
+<title>PCB 電路板設計｜PCB 代畫、CM5 與 Jetson 載板｜CL</title>
+<meta name="description" content="PCB 電路板設計：Arduino、ESP32 原型做成正式電路板，也做樹莓派 CM5 與 Jetson 載板。交付原理圖、Gerber、零件清單、3D 預覽與 KiCad 原始檔。看一塊六層板逐層拆開。">
 <link rel="canonical" href="https://cooper35211-max.github.io/pcb/">
+<link rel="alternate" hreflang="zh-Hant" href="https://cooper35211-max.github.io/pcb/">
+<link rel="alternate" hreflang="en" href="https://cooper35211-max.github.io/pcb/en/">
+<link rel="alternate" hreflang="x-default" href="https://cooper35211-max.github.io/pcb/en/">
+<meta property="og:title" content="PCB 電路板設計｜PCB 代畫、CM5 與 Jetson 載板｜CL">
+<meta property="og:description" content="PCB 電路板設計：Arduino、ESP32 原型做成正式電路板，也做樹莓派 CM5 與 Jetson 載板。交付原理圖、Gerber、零件清單、3D 預覽與 KiCad 原始檔。看一塊六層板逐層拆開。">
+<meta property="og:url" content="https://cooper35211-max.github.io/pcb/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cooper35211-max.github.io/pcb-cl-jn01/card.webp">
+<meta name="theme-color" content="#0d0a09">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
-<link rel="stylesheet" href="../pcb.css">
-<script>
-/* 進站載入畫面：同一個分頁第一次進 PCB 專區首頁才播；減少動態效果時不播 */
-(function () {
-	try {
-		if (sessionStorage.getItem('clpcb-intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		sessionStorage.setItem('clpcb-intro', '1');
-		document.documentElement.classList.add('intro');
-		setTimeout(function () { document.documentElement.classList.add('intro-done'); }, 2500);
-	} catch (e) {}
-})();
-</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;900&family=Noto+Sans+TC:wght@400;500;900&family=Saira+Extra+Condensed:wght@300;600&display=swap">
+<link rel="stylesheet" href="../pcb-copper.css">
+<script>(function(d,p){try{p=sessionStorage.getItem('cl-play')}catch(e){}d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches||p)d.classList.remove('calm')})(document.documentElement)</script><noscript><style>.calm .stage{padding-top:110px}.view,.play{display:none!important}</style></noscript>
 </head>
 <body>
-<div id="loader" aria-hidden="true">
-	<svg viewBox="0 0 240 160" class="ld-art">
-		<path pathLength="1" d="M10 40H70L84 54H104"/><path pathLength="1" d="M10 80H104"/><path pathLength="1" d="M10 120H70L84 106H104"/>
-		<path pathLength="1" d="M230 40H170L156 54H136"/><path pathLength="1" d="M230 80H136"/><path pathLength="1" d="M230 120H170L156 106H136"/>
-		<path pathLength="1" d="M120 6V44"/><path pathLength="1" d="M120 116V154"/>
-		<rect class="ld-chip" x="100" y="44" width="40" height="72" rx="2"/>
-		<circle cx="10" cy="40" r="3"/><circle cx="10" cy="80" r="3"/><circle cx="10" cy="120" r="3"/><circle cx="230" cy="40" r="3"/><circle cx="230" cy="80" r="3"/><circle cx="230" cy="120" r="3"/>
-	</svg>
-	<p class="ld-name">CL PCB DESIGN</p>
-	<span class="ld-line"></span>
-</div>
-<a class="skip" href="#main">跳到主要內容</a>
-<header class="top">
-	<div class="wrap">
-		<a class="brand" href="./" aria-label="CL PCB 設計 首頁"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M7.5 15.5 6.6 4.8c-.1-1 1-1.6 1.8-1L15.5 9.4Q20 8.2 24.5 9.4l7.1-5.6c.8-.6 1.9 0 1.8 1l-.9 10.7Q35 19.5 35 24.5 35 36.5 20 36.5T5 24.5q0-5 2.5-9Z" fill="currentColor"/><text x="20" y="29" text-anchor="middle">CL</text></svg><span>CL PCB 設計</span></a>
-		<nav aria-label="主選單">
-			<a href="#works">作品</a>
-			<a href="#services">服務</a>
-			<a href="#process">合作流程</a>
-			<a class="lang" href="../">網站製作</a>
-			<a class="cta" href="#contact">聯絡我</a>
-		</nav>
-	</div>
-</header>
-
-<main id="main">
-	<section class="hero">
-		<div class="wrap hero-grid">
-			<div class="hero-text">
-				<p class="eyebrow">PCB 電路板設計</p>
-				<h1>原型能動了，<br>幫你做成<em>正式電路板</em></h1>
-				<p class="lead">Arduino、ESP32 加麵包板的原型，或只有一張舊板、一份電路圖都可以。我整理成可以直接拿去打樣的電路板，原理圖、生產檔、零件清單一次交給你。</p>
-				<div class="actions">
-					<a class="btn" href="#works">看作品</a>
-					<a class="btn line" href="#contact">聊聊你的板子</a>
-				</div>
-			</div>
-			<div class="kv">
-				<span class="kv-block" aria-hidden="true"></span>
-				<figure class="kv-hex kv-main"><img src="../pcb-cl-mc01/hero_board.webp?v=3" alt="CL-MC01 無刷馬達控制器 4 層板 3D 渲染圖" width="1400" height="1102" fetchpriority="high"></figure>
-				<figure class="kv-hex kv-sub"><img src="../pcb-cl-wx01/hero_board.webp?v=3" alt="CL-WX01 太陽能氣象站控制板 3D 渲染圖" width="1400" height="1069"></figure>
-				<span class="kv-tri" aria-hidden="true"></span>
-				<p class="kv-label" aria-hidden="true">CL-MC01 ／ 4-LAYER ・ 30 A<br>CL-WX01 ／ 2-LAYER ・ SOLAR</p>
-			</div>
-			<dl class="facts">
-				<div><dt>0・0・0</dt><dd>交件前電氣規則、設計規則、原理圖一致性三項檢查</dd></div>
-				<div><dt>30 A</dt><dd>4 層馬達控制板，先算 MOSFET 溫度與銅寬再畫板</dd></div>
-				<div><dt>22 µA</dt><dd>太陽能氣象站的休眠電流，依規格書逐顆估算</dd></div>
-			</dl>
-		</div>
-	</section>
-
-	<section class="sec" id="works" aria-labelledby="works-h">
-		<div class="wrap">
-			<div class="sec-head reveal" data-label="Works">
-				<h2 id="works-h" data-en="Works"><span class="zh">作品</span></h2>
-				<p>每件作品都以常見的委託需求為題，從規格、原理圖一路做到可直接下單的生產檔。</p>
-			</div>
-
-			<article class="work">
-				<div class="shot reveal" style="--tint:#dce2ee">
-					<div class="pcbshot one"><img class="dark" src="../pcb-cl-lx01/card.webp" alt="CL-LX01 ARM Linux 單板電腦 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
-				</div>
-				<div class="info reveal" style="--d:.15s">
-					<span class="num">01</span>
-					<span class="tag">CL-LX01 ARM Linux 單板電腦｜6 層板・289 球 BGA・USB 2.0</span>
-					<p class="scene">「想要一塊自己的小電腦板，大小跟 Pi Zero 差不多，介面照產品需求開」</p>
-					<dl>
-						<div><dt>設計目標</dt><dd>65 × 30 mm 內放進 ARM 處理器、microSD 開機、USB-C、USB-A 與 40 腳排針，依 Linux 開機需求設計。</dd></div>
-						<div><dt>我怎麼做</dt><dd>先算好 289 顆錫球的扇出，再排去耦電容與電源；四組電壓分兩層，寫程式算出整塊銅箔的壓降，並檢查 DRC 抓不到的佈局問題。</dd></div>
-						<div><dt>交付了什麼</dt><dd>規格文件、接線表、壓降計算、佈局檢查報告、原理圖、6 層電路板檔與 3D 預覽。</dd></div>
-					</dl>
-					<div class="actions"><a class="btn" href="../pcb-cl-lx01/">看完整案例</a></div>
-				</div>
-			</article>
-
-			<article class="work">
-				<div class="shot reveal" style="--tint:#dde5ea">
-					<div class="pcbshot one"><img class="dark" src="../pcb-cl-jn01/card.webp" alt="CL-JN01 Jetson Orin Nano 視覺辨識載板 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
-				</div>
-				<div class="info reveal" style="--d:.15s">
-					<span class="num">02</span>
-					<span class="tag">CL-JN01 Jetson Orin Nano 視覺辨識載板｜6 層板・MIPI 相機・PCIe x4・Gigabit</span>
-					<p class="scene">「想在產線旁邊用相機抓瑕疵，現場就判斷，不要把影像傳到雲端」</p>
-					<dl>
-						<div><dt>設計目標</dt><dd>12／19／24 V 輸入，供應 Jetson 模組，接兩支相機、M.2 固態硬碟、Gigabit 網路、HDMI 與 USB 3，並用隔離輸入輸出接設備。</dd></div>
-						<div><dt>我怎麼做</dt><dd>先算差動阻抗、決定線寬，把 27 對高速線拉好等長再鎖定，之後才佈其他線；模組 260 支腳和官方腳位表逐支比對。</dd></div>
-						<div><dt>交付了什麼</dt><dd>規格文件、接線表、計算與檢查報告、原理圖、6 層電路板檔與 3D 預覽。</dd></div>
-					</dl>
-					<div class="actions"><a class="btn" href="../pcb-cl-jn01/">看完整案例</a></div>
-				</div>
-			</article>
-
-			<article class="work">
-				<div class="shot reveal" style="--tint:#dde5ea">
-					<div class="pcbshot one"><img class="dark" src="../pcb-cl-cb01/card.webp" alt="CL-CB01 Raspberry Pi CM5 工業閘道載板 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
-				</div>
-				<div class="info reveal" style="--d:.15s">
-					<span class="num">03</span>
-					<span class="tag">CL-CB01 Raspberry Pi CM5 工業閘道載板｜4 層板・Gigabit・HDMI・USB 3.0</span>
-					<p class="scene">「設備要有螢幕操作畫面、跑 Linux 程式，還要吃 24 V、接 RS-485」</p>
-					<dl>
-						<div><dt>設計目標</dt><dd>9–30 V 輸入，供應 CM5 模組並接出 Gigabit 網路、HDMI、USB 3.0、RS-485 與 40 腳排針，裝得進設備控制箱。</dd></div>
-						<div><dt>我怎麼做</dt><dd>先算差動阻抗、決定線寬，把 12 對高速線拉好等長再鎖定，之後才佈其他線；模組 200 支腳和官方腳位表逐支比對。</dd></div>
-						<div><dt>交付了什麼</dt><dd>規格文件、接線表、計算與檢查報告、原理圖、4 層電路板檔與 3D 預覽。</dd></div>
-					</dl>
-					<div class="actions"><a class="btn" href="../pcb-cl-cb01/">看完整案例</a></div>
-				</div>
-			</article>
-
-			<article class="work">
-				<div class="shot reveal" style="--tint:#dfe4ec">
-					<div class="pcbshot one"><img class="dark" src="../pcb-cl-gt01/card.webp?v=3" alt="CL-GT01 4G 車載 GPS 追蹤器主板 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
-				</div>
-				<div class="info reveal" style="--d:.15s">
-					<span class="num">04</span>
-					<span class="tag">CL-GT01 4G 車載追蹤器｜4 層板・4G＋GNSS・50 Ω 天線走線</span>
-					<p class="scene">「車隊想知道每台車在哪裡，熄火後被移動也要能回報」</p>
-					<dl>
-						<div><dt>設計目標</dt><dd>12／24 V 車電輸入、熄火改用鋰電池；ESP32-S3 加 4G Cat-1 與 GNSS 模組，加速度計偵測震動或拖吊後喚醒回報。</dd></div>
-						<div><dt>我怎麼做</dt><dd>先算 50 Ω 天線走線的線寬與間隙，佈完線再寫程式從板子檔量回線寬、轉角、接地過孔與參考面，並用故意放錯的方式確認檢查有效。</dd></div>
-						<div><dt>交付了什麼</dt><dd>規格文件、計算書、射頻檢查報告、原理圖、4 層電路板檔、零件表與 3D 預覽。</dd></div>
-					</dl>
-					<div class="actions"><a class="btn" href="../pcb-cl-gt01/">看完整案例</a></div>
-				</div>
-			</article>
-
-			<article class="work">
-				<div class="shot reveal" style="--tint:#dde3ea">
-					<div class="pcbshot one"><img class="dark" src="../pcb-cl-mc01/card.webp?v=3" alt="CL-MC01 無刷馬達控制器 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
-				</div>
-				<div class="info reveal" style="--d:.15s">
-					<span class="num">05</span>
-					<span class="tag">CL-MC01 無刷馬達控制器｜4 層板・30 A・三相全橋</span>
-					<p class="scene">「AGV 要用輪轂馬達，需要一塊能扛大電流、又量得準電流的控制板」</p>
-					<dl>
-						<div><dt>設計目標</dt><dd>24 V 系統、連續 30 A／短時 50 A；STM32G431 加 DRV8323RS，6 顆 MOSFET 三相全橋，CAN、霍爾、編碼器介面。</dd></div>
-						<div><dt>我怎麼做</dt><dd>先算 MOSFET 損耗、接面溫度、銅寬與過孔數，再畫板；大電流走正反兩面整片銅，內層整面接地把功率區和量測區隔開。</dd></div>
-						<div><dt>交付了什麼</dt><dd>規格文件、計算書、原理圖、4 層電路板檔、3D 預覽與設計說明。</dd></div>
-					</dl>
-					<div class="actions"><a class="btn" href="../pcb-cl-mc01/">看完整案例</a></div>
-				</div>
-			</article>
-
-			<article class="work">
-				<div class="shot reveal" style="--tint:#e3e8e0">
-					<div class="pcbshot one"><img class="dark" src="../pcb-cl-wx01/card.webp?v=3" alt="CL-WX01 太陽能氣象站控制板 3D 斜角圖" width="1600" height="1000" loading="lazy"></div>
-				</div>
-				<div class="info reveal" style="--d:.15s">
-					<span class="num">06</span>
-					<span class="tag">CL-WX01 太陽能氣象站｜雙層板・電池供電・防水盒</span>
-					<p class="scene">「要放在戶外、沒有插座，想用電池加太陽能板，裝進防水盒」</p>
-					<dl>
-						<div><dt>設計目標</dt><dd>USB-C 與太陽能都能充 18650 電池，平常深度休眠、定時醒來量測上傳；板子外形照 Hammond 1554E 防水盒畫。</dd></div>
-						<div><dt>我怎麼做</dt><dd>先依規格書算休眠電流再選零件，估算約 22 µA；感測器電源可關斷，天線區正反面淨空。</dd></div>
-						<div><dt>交付了什麼</dt><dd>規格文件、原理圖、電路板檔、3D 預覽、零件選型與設計說明。</dd></div>
-					</dl>
-					<div class="actions"><a class="btn" href="../pcb-cl-wx01/">看完整案例</a></div>
-				</div>
-			</article>
-			<p class="honest reveal">更多案例（舊板改版）製作中。</p>
-		</div>
-	</section>
-
-	<section class="sec services" id="services" aria-labelledby="svc-h">
-		<div class="wrap">
-			<div class="sec-head reveal" data-label="Services">
-				<h2 id="svc-h" data-en="Services"><span class="zh">可以幫你做的事</span></h2>
-				<p>以雙層板為主：微控制器、感測器、無線模組、電源這類常見的電路。</p>
-			</div>
-			<div class="svc">
-				<article><h3>原型轉正式電路板</h3><p>Arduino、ESP32 加麵包板或飛線的原型，整理成電路圖和正式的電路板。</p></article>
-				<article><h3>只畫 Layout</h3><p>已經有電路圖，幫你畫成電路板並輸出生產檔，直接上傳板廠。</p></article>
-				<article><h3>舊板改版</h3><p>板子太大、零件停產、想加功能，在原本的設計上修改。</p></article>
-				<article><h3>打樣與到板協助</h3><p>協助跟板廠確認規格；板子回來後，遠端協助檢查與除錯。</p></article>
-			</div>
-			<h3 class="sub-title">交件時會拿到</h3>
-			<div class="deliver">
-				<div><b>原理圖 PDF</b><span>看得懂的電路圖，之後找誰維修都能對照。</span></div>
-				<div><b>Gerber 生產檔</b><span>含鑽孔檔，上傳板廠就能報價、下單。</span></div>
-				<div><b>零件清單 BOM</b><span>列出料號和數量，方便採購或交給工廠貼片。</span></div>
-				<div><b>3D 預覽與原始檔</b><span>先確認外觀和尺寸；附 KiCad 原始檔，日後改版不卡關。</span></div>
-			</div>
-		</div>
-	</section>
-
-	<section class="sec" id="process" aria-labelledby="process-h">
-		<div class="wrap">
-			<div class="sec-head reveal" data-label="Process">
-				<h2 id="process-h" data-en="Process"><span class="zh">合作流程</span></h2>
-			</div>
-			<ol class="steps">
-				<li><b>需求討論</b><span>看你的原型、電路圖或舊板，確認功能、尺寸、外殼限制，再傳報價單給你。</span></li>
-				<li><b>確認原理圖</b><span>先交電路圖給你確認，接線沒問題才開始畫板。</span></li>
-				<li><b>畫板與檢查</b><span>畫電路板，附 3D 預覽讓你確認位置和尺寸；三項檢查歸零才出檔。</span></li>
-				<li><b>出檔與打樣</b><span>交付全部檔案，協助跟板廠確認規格；板子回來後協助檢查。</span></li>
-			</ol>
-			<div class="fee reveal" aria-labelledby="fee-h">
-				<h3 id="fee-h">費用怎麼算</h3>
-				<div class="fee-cols">
-					<div><b>報價包含</b><ul><li>原理圖與電路板設計</li><li>2 次修改</li><li>生產檔、零件清單、3D 預覽</li><li>到板後的遠端協助（時數報價時說明）</li></ul></div>
-					<div><b>不含在報價裡</b><ul><li>打樣、零件、貼片的費用（由你直接付給板廠）</li><li>韌體開發（需要的話另外報價）</li><li>法規認證、量產良率</li></ul></div>
-				</div>
-				<p>設計確認後才收尾款；屬於設計錯誤的地方，免費修正並重新出檔。</p>
-			</div>
-		</div>
-	</section>
-
-	<section class="sec contact" id="contact" aria-labelledby="contact-h">
-		<div class="wrap box">
-			<div>
-				<h2 id="contact-h">有原型或電路圖？<br>先聊聊看</h2>
-				<p>傳原型照片、電路圖或舊板的照片給我，說明想要的功能和尺寸，我會回覆大概的做法和報價範圍。</p>
-			</div>
-			<ul class="ways">
-				<li><a href="https://line.me/ti/p/f7KwDaF4o8" target="_blank" rel="noopener"><b>LINE</b><span>加好友聊聊</span></a></li>
-				<li><a href="mailto:cooper35211@gmail.com"><b>Email</b><span>cooper35211@gmail.com</span></a></li>
-			</ul>
-		</div>
-	</section>
+<a class="skip" href="#works">跳到主要內容</a>
+<header class="top"><div class="w"><a class="logo" href="../pcb/">CL PCB</a><nav aria-label="主選單"><a href="../pcb/#works">作品</a><a href="../pcb-design/">PCB 代畫</a><a href="../carrier-board/">載板設計</a><a class="l" href="en/" hreflang="en" lang="en">EN</a><a class="go" href="#contact">聯絡我</a></nav></div></header>
+<main>
+<div id="scene"><div class="stage">
+<div class="view" aria-hidden="true"><div class="rig"><div class="ly"><img src="../pcb/scene/l6.webp" alt=""></div><div class="ly"><img src="../pcb/scene/l5.webp" alt=""></div><div class="ly"><img src="../pcb/scene/l4.webp" alt=""></div><div class="ly"><img src="../pcb/scene/l3.webp" alt=""></div><div class="ly"><img src="../pcb/scene/l2.webp" alt=""></div><div class="ly"><img src="../pcb/scene/l1.webp" alt=""></div><div class="ly t"><img src="../pcb/scene/top.webp" alt=""></div></div></div>
+<div class="cap on"><p class="k">PCB 代畫、CM5／Jetson 載板設計</p><h1>一塊板子<br>拆開給你看</h1><p>這是我設計的 Jetson 載板，六層，125 × 95 mm。往下捲，看每一層在做什麼。</p><a class="go big" href="#contact">聊聊你的板子</a></div><div class="cap"><h2>零件面</h2><p>電源、模組插座和接頭都在這一面。對外接頭集中在同一邊，裝進機殼比較方便。</p></div><div class="cap"><h2>第 1 層<br>高速訊號</h2><p>相機、HDMI、USB 3、網路和固態硬碟，一共 27 對高速線。先拉好、調成等長再鎖定，其他線之後才佈。</p></div><div class="cap"><h2>第 2 層<br>整面接地</h2><p>墊在高速線正下方的一整片銅，讓訊號有穩定的回流路徑。</p></div><div class="cap"><h2>第 3 層<br>5 V 電源</h2><p>整片銅送 5 V，電流有足夠的寬度可以走。</p></div><div class="cap"><h2>第 4 層<br>電源分區</h2><p>同一層切成幾塊，分別走 3.3 V、模組電源和輸入電源。</p></div><div class="cap"><h2>第 5 層<br>再一面接地</h2><p>給第 6 層的訊號當參考，兩面的高速線都有接地靠著。</p></div><div class="cap"><h2>第 6 層<br>背面訊號</h2><p>M.2 固態硬碟插座、PCIe 和控制訊號走這一面。</p></div><div class="cap"><h2>合起來<br>就能送廠</h2><p>你會拿到原理圖、Gerber、零件清單、3D 預覽和 KiCad 原始檔。</p><a class="go big" href="#works">看其他板子</a></div>
+<div class="idx" role="navigation" aria-label="電路板分層"><a href="#scene" data-i="1">零件面</a><a href="#scene" data-i="2">第 1 層</a><a href="#scene" data-i="3">第 2 層</a><a href="#scene" data-i="4">第 3 層</a><a href="#scene" data-i="5">第 4 層</a><a href="#scene" data-i="6">第 5 層</a><a href="#scene" data-i="7">第 6 層</a></div>
+<button class="play" type="button">播放拆解動畫</button><div class="hint" aria-hidden="true">往下捲<i></i></div>
+</div></div>
+<section class="s w" id="works"><h2 class="h rv">六塊板子，<br>六種難題</h2><p class="ld rv">每件都從規格、原理圖做到生產檔。作品為自訂題目的設計案，圖片是 3D 渲染，製作流程使用 AI 輔助工具。</p>
+<article class="wk rv"><a class="pic" href="../pcb-cl-lx01/" tabindex="-1" aria-hidden="true"><img src="../pcb-cl-lx01/hero_board.webp" alt="" width="1400" height="966" loading="lazy"></a><div class="tx"><h3>ARM Linux 單板電腦</h3><p class="q">想要一塊自己的小電腦板，大小跟 Pi Zero 差不多</p><p>處理器底下有 289 顆錫球，先排好每一顆怎麼拉出來，再放電容和電源。</p><dl><div><dt>289</dt><dd>顆錫球</dd></div><div><dt>65×30</dt><dd>mm</dd></div><div><dt>6</dt><dd>層</dd></div></dl><a class="more" href="../pcb-cl-lx01/">看 ARM Linux 單板電腦</a></div></article>
+<article class="wk rv"><a class="pic" href="../pcb-cl-jn01/" tabindex="-1" aria-hidden="true"><img src="../pcb-cl-jn01/hero_board.webp" alt="" width="1400" height="966" loading="lazy"></a><div class="tx"><h3>Jetson 視覺辨識載板</h3><p class="q">在產線旁邊用相機抓瑕疵，現場就判斷</p><p>接兩支相機、固態硬碟和網路，模組 260 支腳逐支比對官方腳位表。</p><dl><div><dt>27</dt><dd>對高速線</dd></div><div><dt>260</dt><dd>支腳比對</dd></div><div><dt>6</dt><dd>層</dd></div></dl><a class="more" href="../pcb-cl-jn01/">看 Jetson 視覺辨識載板</a></div></article>
+<article class="wk rv"><a class="pic" href="../pcb-cl-cb01/" tabindex="-1" aria-hidden="true"><img src="../pcb-cl-cb01/hero_board.webp" alt="" width="1400" height="958" loading="lazy"></a><div class="tx"><h3>樹莓派 CM5 工業載板</h3><p class="q">設備要有螢幕、跑 Linux，還要吃 24 V</p><p>裝得進控制箱，接出 HDMI、USB 3、Gigabit 網路和 RS-485。</p><dl><div><dt>12</dt><dd>對高速線</dd></div><div><dt>9–30</dt><dd>V 輸入</dd></div><div><dt>4</dt><dd>層</dd></div></dl><a class="more" href="../pcb-cl-cb01/">看樹莓派 CM5 工業載板</a></div></article>
+<article class="wk rv"><a class="pic" href="../pcb-cl-gt01/" tabindex="-1" aria-hidden="true"><img src="../pcb-cl-gt01/hero_board.webp?v=3" alt="" width="1400" height="1073" loading="lazy"></a><div class="tx"><h3>4G 車載追蹤器</h3><p class="q">車隊想知道每台車在哪裡，熄火也要能回報</p><p>先算好 50 Ω 天線走線，佈完再寫程式量回來核對。</p><dl><div><dt>50</dt><dd>Ω 天線</dd></div><div><dt>12/24</dt><dd>V 車電</dd></div><div><dt>4</dt><dd>層</dd></div></dl><a class="more" href="../pcb-cl-gt01/">看 4G 車載追蹤器</a></div></article>
+<article class="wk rv"><a class="pic" href="../pcb-cl-mc01/" tabindex="-1" aria-hidden="true"><img src="../pcb-cl-mc01/hero_board.webp?v=3" alt="" width="1400" height="1102" loading="lazy"></a><div class="tx"><h3>30 A 無刷馬達控制器</h3><p class="q">要扛大電流，又要量得準</p><p>先算 MOSFET 溫度、銅寬和過孔數再畫板，功率區和量測區分開。</p><dl><div><dt>30</dt><dd>A 連續</dd></div><div><dt>24</dt><dd>V 系統</dd></div><div><dt>4</dt><dd>層</dd></div></dl><a class="more" href="../pcb-cl-mc01/">看 30 A 無刷馬達控制器</a></div></article>
+<article class="wk rv"><a class="pic" href="../pcb-cl-wx01/" tabindex="-1" aria-hidden="true"><img src="../pcb-cl-wx01/hero_board.webp?v=3" alt="" width="1400" height="1069" loading="lazy"></a><div class="tx"><h3>太陽能氣象站</h3><p class="q">放在戶外，沒有插座</p><p>依規格書逐顆估算休眠電流，板子外形照防水盒畫。</p><dl><div><dt>22</dt><dd>µA 休眠</dd></div><div><dt>18650</dt><dd>電池</dd></div><div><dt>2</dt><dd>層</dd></div></dl><a class="more" href="../pcb-cl-wx01/">看太陽能氣象站</a></div></article>
+</section>
+<section class="s w" id="services"><h2 class="h rv">可以幫你做的事</h2><p class="ld rv">微控制器、感測器、無線模組、電源這類常見的電路都可以。</p><ul class="sv"><li class="rv"><h3>原型轉正式電路板</h3><p>Arduino、ESP32 加麵包板或飛線的原型，整理成電路圖和正式的電路板。</p></li><li class="rv"><h3>只畫 Layout</h3><p>已經有電路圖，幫你畫成電路板並輸出生產檔，直接上傳板廠。</p></li><li class="rv"><h3>舊板改版</h3><p>板子太大、零件停產、想加功能，在原本的設計上修改。</p></li><li class="rv"><h3>打樣與到板協助</h3><p>協助跟板廠確認規格；板子回來後，遠端協助檢查與除錯。</p></li></ul></section>
+<section class="s w" id="price"><h2 class="h rv">費用先講清楚</h2><p class="ld rv">以層數和零件數量估價，超出範圍的板子看過需求再報。</p>
+<div class="pr-h rv"><h3>PCB 代畫</h3><a class="more" href="../pcb-design/">看費用說明和常見問題</a></div><div class="pr rv"><div><h3>只畫 Layout</h3><b><small>NT$</small>3,000<small> 起</small></b><ul><li>雙層板、30 顆零件以內</li><li>你提供電路圖或接線表</li><li>約 3 天，修改 1 次</li></ul></div><div><h3>原理圖＋Layout</h3><b><small>NT$</small>6,000<small> 起</small></b><ul><li>最多 4 層、80 顆零件以內</li><li>含電源電路設計</li><li>約 7 天，修改 2 次</li></ul></div><div><h3>進階電路</h3><b><small>NT$</small>13,000<small> 起</small></b><ul><li>4G／天線阻抗，或大電流功率級</li><li>附計算書</li><li>約 14 天，修改 3 次</li></ul></div></div>
+<div class="pr-h rv"><h3>CM5／Jetson 載板</h3><a class="more" href="../carrier-board/">看費用說明和常見問題</a></div><div class="pr rv"><div><h3>簡單載板</h3><b><small>NT$</small>5,000<small> 起</small></b><ul><li>CM4／CM5，雙層板</li><li>5 V 輸入、USB 2.0、GPIO</li><li>約 10 天，修改 1 次</li></ul></div><div><h3>4 層載板</h3><b><small>NT$</small>11,000<small> 起</small></b><ul><li>CM4／CM5，高速介面選一種</li><li>HDMI、USB 3、網路、PCIe、相機或 DSI</li><li>約 18 天，修改 2 次</li></ul></div><div><h3>完整載板</h3><b><small>NT$</small>20,000<small> 起</small></b><ul><li>CM4／CM5 高速介面最多三種</li><li>或 Jetson Orin Nano，最多兩種</li><li>約 28 天，修改 2 次</li></ul></div></div>
+<p class="note rv">打樣、零件和貼片由你直接付給板廠；韌體、認證和實體量測不含在內。屬於設計錯誤的地方，免費修正並重新出檔。</p></section>
+<section class="s w" id="steps"><h2 class="h rv">四步拿到檔案</h2><p class="ld rv">電路圖先給你確認，沒問題才開始畫板。</p><ol class="st"><svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M12 30H250L274 12H560L584 30H900L924 48H1200" stroke="#3a2216" vector-effect="non-scaling-stroke"/><path id="tr" d="M12 30H250L274 12H560L584 30H900L924 48H1200" stroke="#ff8a3d" vector-effect="non-scaling-stroke"/></svg>
+<li><h3>傳需求</h3><p>電路圖、原型照片或功能說明，加上尺寸限制。</p></li><li><h3>確認電路圖</h3><p>你先看電路圖，接線沒問題才開始畫。</p></li><li><h3>看 3D 預覽</h3><p>確認接頭位置和尺寸，需要就修改。</p></li><li><h3>收到檔案</h3><p>檢查歸零後交付全部檔案，可直接下單。</p></li></ol></section>
+<section class="ct" id="contact"><div class="w"><div class="bx"><h2>有電路，<br>就能開始</h2><p>傳一張原型、電路圖或舊板的照片，說明功能和尺寸，我會回覆做法和報價範圍。</p></div>
+<ul><li><a href="https://line.me/ti/p/f7KwDaF4o8" target="_blank" rel="noopener"><b>LINE</b><span>加好友聊聊</span></a></li><li><a href="mailto:cooper35211@gmail.com"><b>Email</b><span>cooper35211@gmail.com</span></a></li></ul></div></section>
 </main>
-
-<footer class="foot">
-	<div class="wrap">
-		<span>所有作品皆由本人獨立完成設計。</span>
-		<a href="../">網站製作作品集</a>
-	</div>
-</footer>
-<script>
-(function () {
-	document.documentElement.classList.add('js');
-	var ld = document.getElementById('loader');
-	if (ld) ld.addEventListener('click', function () { document.documentElement.classList.add('intro-done'); });
-	var t = document.querySelector('.top');
-	addEventListener('scroll', function () { t.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
-	document.querySelectorAll('.svc article, .deliver div, .steps li, .ways li, .contact .box > div:first-child').forEach(function (el) {
-		el.classList.add('reveal');
-		var i = Array.prototype.indexOf.call(el.parentNode.children, el);
-		el.style.setProperty('--d', (i * 0.08) + 's');
-	});
-	var els = document.querySelectorAll('.reveal');
-	if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
-	var io = new IntersectionObserver(function (es) {
-		es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-	}, { rootMargin: '0px 0px -10% 0px' });
-	els.forEach(function (el) { io.observe(el); });
-})();
-</script>
-</body>
-</html>
+<footer class="foot"><div class="w"><a href="../pcb/">CL PCB 電路板設計</a><a href="../pcb-design/">PCB 代畫</a><a href="../carrier-board/">載板設計</a><a href="../">網站製作作品集</a></div></footer>
+<script src="../pcb/scene/flow.js"></script><script src="../pcb-copper.js"></script>
+</body></html>

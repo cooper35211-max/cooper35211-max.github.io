@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="calm">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,11 +7,17 @@
 <meta name="description" content="ESP32-S3 outdoor weather station board designed in KiCad 10: USB-C and solar inputs, 18650 battery, about 22 µA sleep current, outline fitted to a Hammond 1554E enclosure. ERC, DRC errors and schematic parity all at 0.">
 <link rel="canonical" href="https://cooper35211-max.github.io/pcb-cl-wx01/en/">
 <link rel="alternate" hreflang="zh-Hant" href="https://cooper35211-max.github.io/pcb-cl-wx01/">
+<link rel="alternate" hreflang="en" href="https://cooper35211-max.github.io/pcb-cl-wx01/en/">
+<link rel="alternate" hreflang="x-default" href="https://cooper35211-max.github.io/pcb-cl-wx01/en/">
+<meta property="og:image" content="https://cooper35211-max.github.io/pcb-cl-wx01/card.webp">
+<meta name="theme-color" content="#0d0a09">
 <link rel="icon" href="../../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;900&family=Noto+Sans+TC:wght@400;500;900&family=Saira+Extra+Condensed:wght@300;600&display=swap">
+<link rel="stylesheet" href="../../pcb-copper.css">
 <link rel="stylesheet" href="../../pcb-case.css">
+<script>(function(d,p){try{p=sessionStorage.getItem('cl-play')}catch(e){}d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches||p)d.classList.remove('calm')})(document.documentElement)</script>
 <style>
 .lang-switch { margin-left: 16px; }
 .hero3d { margin: 0 0 8px; }
@@ -29,12 +35,7 @@
 </style>
 </head>
 <body>
-<header class="cs-top">
-	<div class="wrap">
-		<a class="brand" href="../../pcb/">CL<span>/ PCB</span></a>
-		<nav><a href="../../pcb/">← All work</a><a href="../" hreflang="zh-Hant">中文</a></nav>
-	</div>
-</header>
+<header class="top"><div class="w"><a class="logo" href="../../pcb/en/">CL PCB</a><nav aria-label="Main menu"><a href="../../pcb/en/#works">Boards</a><a href="../../pcb-design/en/">PCB design</a><a href="../../carrier-board/en/">Carrier boards</a><a class="l" href="../" hreflang="zh-Hant" lang="zh-Hant">中文</a><a class="go" href="#contact">Contact</a></nav></div></header>
 <section class="cs-hero">
 	<div class="wrap cs-hero-grid">
 		<div class="cs-hero-text">
@@ -43,7 +44,7 @@
 			<p class="sub">Solar Micro Weather Station Controller</p>
 			<ul class="chips"><li>2-layer</li><li>KiCad 10</li><li>ESP32-S3</li><li>BQ24074</li><li>USB-C · Solar · 18650</li><li>Hammond 1554E</li></ul>
 		</div>
-		<div class="cs-hero-img"><img src="../hero_board.webp?v=3" alt="CL-WX01 3D" width="1400" height="1069"></div>
+		<div class="cs-hero-img pic"><img src="../hero_board.webp?v=3" alt="CL-WX01 3D" width="1400" height="1069"></div>
 	</div>
 	<div class="wrap"><dl class="metrics"><div><dt>22<small>µA</small></dt><dd>Sleep current (datasheet estimate)</dd></div><div><dt>3</dt><dd>Power inputs: USB-C / solar / battery</dd></div><div><dt>80</dt><dd>Parts</dd></div><div><dt>0</dt><dd>DRC errors</dd></div></dl></div>
 </section>
@@ -187,11 +188,13 @@
 		<figure><a href="../k_verify_en.webp?v=3"><img src="../k_verify_en.webp?v=3" alt="Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are KiCad check results and design calculations." width="1600" height="1067" loading="lazy"></a><figcaption>Verification at a glance: KiCad checks, pin-by-pin comparison and stackup. Figures are KiCad check results and design calculations.</figcaption></figure>
 </div>
 </main>
-<footer>© CL</footer>
+<section class="ct" id="contact"><div class="w"><div class="bx"><h2>Need a board<br>like this?</h2><p>Send a photo of your prototype, schematic or old board, with the function and size. I will reply with an approach and a price range.</p></div>
+<ul><li><a href="mailto:cooper35211@gmail.com"><b>Email</b><span>cooper35211@gmail.com</span></a></li></ul></div></section>
+<footer class="foot"><div class="w"><a href="../../pcb/en/">CL PCB Design</a><a href="../../pcb-design/en/">PCB design</a><a href="../../carrier-board/en/">Carrier boards</a></div></footer>
 <dialog class="lb" aria-label="大圖"><img alt=""></dialog>
 <script>
 (function () {
-	document.documentElement.classList.add('js');
+	
 	var doc = document.querySelector('.doc');
 	Array.prototype.forEach.call(doc.children, function (el) { el.classList.add('rv'); });
 	var els = document.querySelectorAll('.rv');
@@ -209,5 +212,6 @@
 	lb.addEventListener('click', function () { lb.close(); });
 })();
 </script>
+<script src="../../pcb-copper.js"></script>
 </body>
 </html>
