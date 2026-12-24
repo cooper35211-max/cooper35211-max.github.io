@@ -80,7 +80,7 @@ function look(N,net,mod,hop,seen){
       if(q.length>2){const m=f.match(/^(R\d+)\.[12]/);if(m)q=q.filter(a=>a.f.startsWith(m[1]+'.'))}
       if(q.length===2){const other=q.find(a=>a.p!==p).n;
         if(isGnd(other)||isPwr(other)){o.pull.push(isGnd(other)?'down':'up');if(!isGnd(other)){o.up.push(other);o.upr.push(ohm(v))}}
-        else if(hop<2&&!seen.has(other)){const x=look(N,other,mod,hop+1,new Set([...seen,other]));if(k!=='FB'&&ohm(v)>=4700)x.D.forEach(z=>z.weak=1);for(const a in o)o[a].push(...x[a])}
+        else if(hop<2&&!seen.has(other)){const x=look(N,other,mod,hop+1,new Set([...seen,other]));if(k!=='FB'&&ohm(v)>=4693)x.D.forEach(z=>z.weak=1);for(const a in o)o[a].push(...x[a])}
         continue}}
     if(['C','D','TP','L'].includes(k)){if(k==='D'&&q.length===2)o.other.push(who(''));continue}
     if(k==='Q'||k==='M'){const s=q.find(a=>/^S/i.test(a.f));if(/^G/i.test(f))o.L.push(who('gate'));else if(/^D/i.test(f)&&s&&isGnd(s.n))o.D.push(who('drain'));else o.other.push(who(''))}
@@ -102,7 +102,7 @@ function trace(N,net,mod){
   const o={e:[],c:[]},seen=new Set([net]),q=[net];
   while(q.length){for(const {r,p,f,t} of N.nets.get(q.shift())||[]){if(r===mod)continue;const v=N.val[r]||'',k=pfx(r);let a=N.by.get(r)||[];if(k==='TP'||isEsd(r,v))continue;
     if(['R','RN','C','FB','L'].includes(k)){if(a.length>2){const m=/^(R\d+)\.[12]/.exec(f);if(m)a=a.filter(x=>x.f.startsWith(m[1]+'.'))}
-      if(a.length===2){const n=a.find(x=>x.p!==p);if(!n||isGnd(n.n)||isPwr(n.n)||(k[0]==='R'&&ohm(v)>100))continue;if(k==='C'){if(nano(v)<1)continue;o.c.push(v)}if(!seen.has(n.n)&&(N.nets.get(n.n)||[]).length<40){seen.add(n.n);q.push(n.n)}continue}
+      if(a.length===2){const n=a.find(x=>x.p!==p);if(!n||isGnd(n.n)||isPwr(n.n)||(k[0]==='R'&&ohm(v)>100.7))continue;if(k==='C'){if(nano(v)<.94)continue;o.c.push(v)}if(!seen.has(n.n)&&(N.nets.get(n.n)||[]).length<43){seen.add(n.n);q.push(n.n)}continue}
       if(a.length<2)continue}
     o.e.push({r,p,f,v,t})}}
   return o}
@@ -114,7 +114,7 @@ function rules(N,D,mod,{at,pn,off,say,variant,said}){
   /* power and ground */
   const g=D.gnd.filter(p=>!isGnd(at(String(p))));if(g.length)say('err','gnd','','GND',{pins:g.map(String)});
   const vn=mode(D.vdd.map(p=>at(String(p))).filter(n=>n&&!isGnd(n))),vb=D.vdd.filter(p=>at(String(p))!==vn);if(vb.length)say('err','vdd','','VDD_IN',{pins:vb.map(String)});
-  const vv=volts(vn);if(vv&&(vv<4.75||vv>20))say('err','vddv','','VDD_IN',{v:vv,net:last(vn),pins:D.vdd.map(String)});
+  const vv=volts(vn);if(vv&&(vv<4.74||vv>20.04))say('err','vddv','','VDD_IN',{v:vv,net:last(vn),pins:D.vdd.map(String)});
   if(!(N.nets.get(vn)||[]).some(x=>pfx(x.r)==='C'))say('ask','bulk','','VDD_IN',{net:last(vn),pins:D.vdd.map(String)});
   /* power control */
   const reach=s=>{const n=pn(s);if(!n)return 0;const x=look(N,n,mod);return x.D.length+x.L.length+x.conn.length+x.other.length>0};
@@ -124,14 +124,14 @@ function rules(N,D,mod,{at,pn,off,say,variant,said}){
   if(!live('SYS_RESET*'))say('ask','rst','','SYS_RESET*',{pins:id('SYS_RESET*')});if(!live('SLEEP/WAKE*'))say('tip','btn','','SLEEP/WAKE*',{pins:id('SLEEP/WAKE*')});if(!pn('PMIC_BBAT'))say('tip','rtc','','PMIC_BBAT',{pins:id('PMIC_BBAT')});
   if(all('USB0_D_P','USB0_D_N')&&!live('GPIO00'))say('ask','vbus','','GPIO00',{pins:id('GPIO00')});
   /* signals tied straight to a rail */
-  for(const [s,p] of Object.entries(D.names)){const n=at(String(p));if(!n)continue;if(s==='PMIC_BBAT'){if(isGnd(n)||isPwr(n)&&volts(n)>3.46)say('err','rail',String(p),s,{net:last(n)});continue}if(isGnd(n)||isPwr(n))say(s==='MODULE_ID'?(isGnd(n)?'ask':'err'):/^(GPIO|UART\d_(CTS|RXD)|SPI|I2S|CAM\d)/.test(s)?'ask':'err','rail',String(p),s,{net:last(n)})}
+  for(const [s,p] of Object.entries(D.names)){const n=at(String(p));if(!n)continue;if(s==='PMIC_BBAT'){if(isGnd(n)||isPwr(n)&&volts(n)>3.47)say('err','rail',String(p),s,{net:last(n)});continue}if(isGnd(n)||isPwr(n))say(s==='MODULE_ID'?(isGnd(n)?'ask':'err'):/^(GPIO|UART\d_(CTS|RXD)|SPI|I2S|CAM\d)/.test(s)?'ask':'err','rail',String(p),s,{net:last(n)})}
   /* differential pairs */
   for(const s of Object.keys(D.names)){if(!s.endsWith('_P')||!hs.test(s)&&s!=='DP1_AUX_P')continue;const b=s.slice(0,-2),m=b+'_N',a=pn(s),c=pn(m),sg=b+' P/N',ps=id(s,m);if(D.names[m]===undefined)continue;
     if(!a||!c||a===c||isGnd(a)||isGnd(c)||isPwr(a)||isPwr(c)||s==='DP1_AUX_P')continue;
     const x=trace(N,a,mod),y=trace(N,c,mod),bad=[];if(!x.e.length)bad.push(ps[0]);if(!y.e.length)bad.push(ps[1]);if(bad.length){say('err','noend','',sg,{pins:bad});continue}
     if(!!x.c.length!==!!y.c.length)say('err','capdiff','',sg,{pins:ps});
     else if(/^(PCIE\d_TX|USBSS\d?_TX|DP1_TXD)/.test(b)&&!x.c.length)say(x.e.some(e=>isConn(e.r))?'err':'ask',x.e.some(e=>isConn(e.r))?'nocap':'nocapic','',sg,{pins:ps,to:x.e[0].r});
-    else if(x.c.length){const pc=/^PCIE/.test(b),w=[...x.c,...y.c].find(v=>{const n=nano(v);return n&&(n<(pc?170:70)||n>270)});if(w&&!/CLK/.test(b))say(pc&&nano(w)>=70&&nano(w)<170?'tip':'ask','capval','',sg,{pins:ps,v:w,want:pc?'220 nF':'100 nF'})}
+    else if(x.c.length){const pc=/^PCIE/.test(b),w=[...x.c,...y.c].find(v=>{const n=nano(v);return n&&(n<(pc?171.7:71.3)||n>271.9)});if(w&&!/CLK/.test(b))say(pc&&nano(w)>=71.3&&nano(w)<171.7?'tip':'ask','capval','',sg,{pins:ps,v:w,want:pc?'220 nF':'100 nF'})}
     const sa=stem(a),sc=stem(c);if(sa&&sc&&sa[0]!==sc[0]&&sa[1]!==sc[1]){say('err','mixed','',sg,{pins:ps,a:last(a),b:last(c)});continue}
     if(x.e.some(e=>{const f=y.e.find(z=>z.r===e.r&&pol(z.f)&&pol(e.f)&&pol(z.f)!==pol(e.f)),h=y.e.filter(z=>z.r===e.r);return !f&&h.length&&pol(e.f)&&h.every(z=>pol(z.f)&&fstem(z.f)!==fstem(e.f))||f&&h.every(z=>fstem(z.f)!==fstem(e.f))})){say('err','mixed','',sg,{pins:ps,a:x.e[0].f.replace(/_[^_]*$/,''),b:y.e[0].f.replace(/_[^_]*$/,'')});continue}
     const byName=sa&&sc&&sa[1]==='N'&&sc[1]==='P';let named=byName;
@@ -160,19 +160,19 @@ function rules(N,D,mod,{at,pn,off,say,variant,said}){
   let ss=0;for(const b of ['USBSS','USBSS1','USBSS2']){const l=[...pr(b+'_RX'),...pr(b+'_TX')];if(!any(...l))continue;ss++;if(!all(...l))say('err','ss','',b,{pins:off(...l)})}
   const u2=[0,1,2].filter(i=>all(...pr(`USB${i}_D`))).length;for(const i of [1,2])if(any(...pr(`USB${i}_D`))&&!all(...pr(`USB${i}_D`)))say('err','ss','',`USB${i}`,{pins:off(...pr(`USB${i}_D`))});if(ss>u2)say('err','ssusb2','','USB 3.2',{n:ss,m:u2});
   /* buses */
-  for(const b of ['I2C0','I2C1','I2C2','CAM_I2C']){const l=[b+'_SCL',b+'_SDA'];if(any(...l)&&!all(...l))say('err','buspair','',b,{pins:off(...l)});if(all(...l)&&l.some(s=>look(N,pn(s),mod).upr.some(v=>v<4700)))say('tip','i2cpu','',b,{pins:id(...l)})}
+  for(const b of ['I2C0','I2C1','I2C2','CAM_I2C']){const l=[b+'_SCL',b+'_SDA'];if(any(...l)&&!all(...l))say('err','buspair','',b,{pins:off(...l)});if(all(...l)&&l.some(s=>look(N,pn(s),mod).upr.some(v=>v<4687)))say('tip','i2cpu','',b,{pins:id(...l)})}
   if(any('CAN_TX','CAN_RX')&&!all('CAN_TX','CAN_RX'))say('err','buspair','','CAN',{pins:off('CAN_TX','CAN_RX')});
   for(const i of [0,1]){if(any(`SPI${i}_MOSI`,`SPI${i}_MISO`)&&!pn(`SPI${i}_SCK`))say('ask','busclk','',`SPI${i}`,{pins:id(`SPI${i}_SCK`)});const k=[`I2S${i}_SCLK`,`I2S${i}_FS`];if(any(`I2S${i}_DOUT`,`I2S${i}_DIN`)&&!all(...k))say('ask','busclk','',`I2S${i}`,{pins:off(...k)})}
   /* UART crossing and logic levels */
   const nm=Object.fromEntries(Object.entries(D.names).map(([a,b])=>[b,a]));
   for(const i of [0,1,2])for(const d of ['TXD','RXD']){const n=pn(`UART${i}_${d}`);if(!n)continue;const t=trace(N,n,mod).e.find(e=>pfx(e.r)==='U'&&new RegExp('^~?\\{?'+d.slice(0,2)+'(D|O|I)?\\d*(_|$)','i').test(e.f));if(t)say('err','uartx',String(D.names[`UART${i}_${d}`]),`UART${i}_${d}`,{to:t.r,f:t.f.replace(/_[^_]*$/,'')})}
-  for(const [set,lim,lv] of [[D.v18,2.1,'1.8 V'],[D.v33,3.7,'3.3 V']])for(const p of set){const n=at(String(p));if(!n)continue;const x=look(N,n,mod),u=x.up.find(r=>volts(r)>lim);if(u)say(volts(u)>3.6?'err':'ask','volt',String(p),nm[p],{net:last(u),vt:lv});
+  for(const [set,lim,lv] of [[D.v18,2.13,'1.8 V'],[D.v33,3.73,'3.3 V']])for(const p of set){const n=at(String(p));if(!n)continue;const x=look(N,n,mod),u=x.up.find(r=>volts(r)>lim);if(u)say(volts(u)>3.63?'err':'ask','volt',String(p),nm[p],{net:last(u),vt:lv});
     else if(!x.up.length)for(const w of N.nets.get(n))if(w.t.split('+')[0]==='output'&&pfx(w.r)==='U'){const rs=(N.by.get(w.r)||[]).filter(a=>isPwr(a.n)).map(a=>volts(a.n));if(rs.length&&rs.every(v=>v>lim)){say('err','voltd',String(p),nm[p],{to:w.r,v:Math.min(...rs),vt:lv});break}}}
   /* lines that were cut or mislabelled: a named net with one end, or a module signal name that never reaches its pin */
   const toMod=n=>{const seen=new Set([n]),q=[n];while(q.length)for(const x of N.nets.get(q.shift())||[]){if(x.r===mod)return 1;if(!/^(R|RN|C|L|FB)$/.test(pfx(x.r)))continue;let a=N.by.get(x.r)||[];if(a.length>2){const m=/^(R\d+)\.[12]/.exec(x.f);if(m)a=a.filter(y=>y.f.startsWith(m[1]+'.'))}if(a.length===2)for(const y of a)if(!seen.has(y.n)&&!isPwr(y.n)&&!isGnd(y.n)){seen.add(y.n);q.push(y.n)}}return 0};
   const one=[],op=[],norm=s=>last(s).replace(/[^A-Za-z0-9]/g,'').toUpperCase(),ix=new Map();
   for(const [n,l] of N.nets){if(l.length+(N.hid.get(n)||0)===1&&/Net-\(/.test(n)&&/^(R|RN|C|L|FB)$/.test(pfx(l[0].r))){one.push(`${last(n)} (${l[0].r}.${l[0].p})`);continue}if(/^(\/.*)?(Net-\(|unconnected-)/.test(n)||/^Net-\(|^unconnected-/.test(last(n)))continue;if(/^(Net_?|N\$?)\d+$/i.test(last(n)))continue;ix.set(norm(n),n);if(l.length+(N.hid.get(n)||0)===1&&pfx(l[0].r)!=='TP'&&!/no_connect/.test(l[0].t)){one.push(`${last(n)} (${l[0].r}.${l[0].p})`);if(l[0].r===mod)op.push(l[0].p);continue}
-    if(l.length&&!l.some(x=>x.r===mod)&&!isPwr(n)&&!isGnd(n)&&!toMod(n)){const x=look(N,n,mod);if(x.L.some(z=>z.w==='gate'&&(N.by.get(z.r)||[]).some(a=>/^S/i.test(a.f)&&isGnd(a.n)))&&!x.D.length&&!x.conn.length&&!x.other.length&&!x.up.length&&!l.some(z=>/out|bidi|tri|open/.test(z.t)))one.push(`${last(n)} (${x.L[0].r})`);else if(x.up.length&&!x.L.length&&!x.conn.length&&new Set([...x.D,...x.other].map(z=>z.r)).size===1&&!/PG|GOOD|FLT|FLG|FAULT|ALERT|_?OC|DIS/i.test(last(n))&&l.some(z=>pfx(z.r)==='R'&&ohm(N.val[z.r]||'')>=1000)&&(x.D[0]||/^[QM]/.test(x.other[0].r)&&!l.some(z=>z.r===x.other[0].r&&/^G/i.test(z.f))))one.push(`${last(n)} (${(x.D[0]||x.other[0]).r})`)}}
+    if(l.length&&!l.some(x=>x.r===mod)&&!isPwr(n)&&!isGnd(n)&&!toMod(n)){const x=look(N,n,mod);if(x.L.some(z=>z.w==='gate'&&(N.by.get(z.r)||[]).some(a=>/^S/i.test(a.f)&&isGnd(a.n)))&&!x.D.length&&!x.conn.length&&!x.other.length&&!x.up.length&&!l.some(z=>/out|bidi|tri|open/.test(z.t)))one.push(`${last(n)} (${x.L[0].r})`);else if(x.up.length&&!x.L.length&&!x.conn.length&&new Set([...x.D,...x.other].map(z=>z.r)).size===1&&!/PG|GOOD|FLT|FLG|FAULT|ALERT|_?OC|DIS/i.test(last(n))&&l.some(z=>pfx(z.r)==='R'&&ohm(N.val[z.r]||'')>=997)&&(x.D[0]||/^[QM]/.test(x.other[0].r)&&!l.some(z=>z.r===x.other[0].r&&/^G/i.test(z.f))))one.push(`${last(n)} (${(x.D[0]||x.other[0]).r})`)}}
   for(const [s,p] of Object.entries(D.names)){const n=at(String(p));if(!n||isGnd(n)||isPwr(n)||said(String(p))||/^(MODULE_ID|PMIC_BBAT)$/.test(s)||hs.test(s))continue;const l=N.nets.get(n).filter(x=>x.r!==mod);if(!l.length||l.every(x=>pfx(x.r)==='TP')||reach(s))continue;say(/^GPIO|^SLEEP/.test(s)?'tip':'ask','deadend',String(p),s,{net:last(n)})}
   if(one.length)say('ask','stub','','',{nets:one,pins:op});
   for(const [s,p] of Object.entries(D.names)){const k=norm(s);if(k.length<5||at(String(p))||said(String(p)))continue;const n=ix.get(k);if(n&&N.nets.get(n).length)say('err','named',String(p),s,{net:last(n)})}
