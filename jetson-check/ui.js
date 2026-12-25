@@ -119,7 +119,7 @@ const busSel=()=>Object.fromEntries(Object.entries(picks).filter(([,v])=>v==='fn
 /* an answer is kept for a new version of the board only while that pin is wired the same way */
 const wired=(r,m)=>[m.code,...pinsOf(m).map(p=>r.pins[p].net+'>'+[...r.pins[p].to].sort())].join('|');
 function keep(old,r,all){const a=new Map(old.msg.filter(m=>m.from).map(m=>[m.pin,wired(old,m)])),b=new Map(r.msg.filter(m=>m.from).map(m=>[m.pin,wired(r,m)]));for(const p in picks)if((all||picks[p]==='fn'||picks[p]==='gpio')&&a.get(p)!==b.get(p))delete picks[p]}
-function fail(c,name){const t=E[c]||E.format;box.classList.remove('shake');
+function fail(c,name){dispatchEvent(new CustomEvent('cl-used',{detail:{ok:false,code:c||'format'}}));const t=E[c]||E.format;box.classList.remove('shake');
   if(R&&cur){job++;held=[];board.set(states);show();const p=el('p','no',`${name?name.slice(0,60)+L('：',': '):''}${t} ${L('下面還是','Still showing')} ${cur.name.slice(0,60)}${L(' 的結果。','.')}`);p.setAttribute('role','alert');res.prepend(p);stage.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});return}
   job++;board.set(null);R=null;out.hidden=true;stage.dataset.s='idle';steps();st.textContent=t;void box.offsetWidth;box.classList.add('shake')}
 /* the display type is read from the connector or net names; when they do not say, HDMI is used and the switch stays available */
@@ -131,7 +131,7 @@ async function run(quick,next){const c=next||cur;if(!c)return;let r;const me=++j
   states={};for(let p=1;p<=260;p++)states[p]=r.pins[p].k;for(const l of ['ask','must','fix','err'])for(const m of r.msg)if(m.lv===l)for(const p of pinsOf(m))states[p]=l;
   if(quick)board.set(states);else{out.classList.add('old');stage.dataset.s='scan';const y=stage.getBoundingClientRect();if(y.top<-20||y.bottom>innerHeight+200)scrollTo({top:scrollY+y.top-72,behavior:calm?'auto':'smooth'});
     const num=$('#jc-n'),sg=$('#jc-sig');await board.scan(states,old?1300:2300,t=>{const n=Math.max(1,Math.round(t*260));num.textContent=n;sg.textContent=r.pins[n].sig||r.pins[n].net||' '});if(me!==job)return}
-  show()}
+  show();if(!quick&&!cur.demo)dispatchEvent(new CustomEvent('cl-used',{detail:{ok:true,err:count('err')}}))}
 const same=(a,b)=>{const s=new Set(Object.values(a.pins).map(p=>p.net).filter(Boolean)),q=Object.values(b.pins).map(p=>p.net).filter(Boolean);return q.filter(n=>s.has(n)).length>q.length/2};
 const count=g=>R.msg.filter(m=>grp(m)===g).length;
 function show(){const bad=count('err'),q=openPins().length;stage.dataset.s='done';res.replaceChildren();
