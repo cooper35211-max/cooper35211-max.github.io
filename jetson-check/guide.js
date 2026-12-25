@@ -38,12 +38,13 @@ function close(){if(help.open)help.close();if(dlg.open){at=-1;clearInterval(wait
 dlg.onclose=()=>{at=-1;trip++;clearInterval(wait);spot=null;seen(1)};
 function place(){if(!dlg.open||at<0)return;const w=innerWidth,h=innerHeight,small=w<760,cw=card.offsetWidth,ch=card.offsetHeight;
   if(!spot||!spot.isConnected){hole.style.cssText='left:50%;top:50%;width:0;height:0';card.style.left=(w-cw)/2+'px';card.style.top=Math.max(12,(h-ch)/2)+'px';hole.classList.add('no');return}
-  hole.classList.remove('no');const r=spot.getBoundingClientRect(),g=small?6:12,l=Math.max(4,r.left-g),t=Math.max(4,r.top-g),R=Math.min(w-4,r.right+g),b=Math.max(t,Math.min(h-4,r.bottom+g));
+  hole.classList.remove('no');const r=spot.getBoundingClientRect(),g=small?6:12,l=Math.max(4,r.left-g),low=side==='low',t=Math.max(low?4:ch+24,r.top-g),R=Math.min(w-4,r.right+g),b=Math.max(t,Math.min(h-4,r.bottom+g));
   hole.style.cssText=`left:${l}px;top:${t}px;width:${R-l}px;height:${b-t}px`;
-  const top=side==='low'?b+16:h-ch-(small?10:24);
-  card.style.left=(small?(w-cw)/2:Math.min(w-cw-24,Math.max(24,r.left+(r.width-cw)/2)))+'px';card.style.top=Math.max(10,Math.min(top,h-ch-10))+'px'}
+  /* the card never covers the part it talks about: below it when there is room, otherwise above */
+  const top=low?b+16:10;
+  card.style.left=(small?(w-cw)/2:Math.min(w-cw-24,Math.max(24,r.left+(r.width-cw)/2)))+'px';card.style.top=top+'px'}
 /* the card's side is settled before scrolling, so it does not jump about on the way */
-function reach(e){const r=e.getBoundingClientRect(),room=innerHeight-card.offsetHeight-40,head=84,fits=r.height+head<room;side=fits?'low':'';const y=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,scrollY+r.top-(fits?head+(room-head-r.height)/2:head)));glide(y)}
+function reach(e){const r=e.getBoundingClientRect(),room=innerHeight-card.offsetHeight-60,small=innerWidth<760;let head=84;const max=document.documentElement.scrollHeight-innerHeight,fits=r.height+head<room&&scrollY+r.top-head<=max&&scrollY+r.top>=head;side=fits?'low':'';if(!fits)head=card.offsetHeight+(small?30:36);const y=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,scrollY+r.top-(fits?head+(room-head-r.height)/2:head)));glide(y)}
 /* own scrolling: every frame sets an absolute position, and a timer makes sure it arrives */
 function glide(y){const a=scrollY,t0=performance.now(),me=++trip,put=v=>{scrollTo({top:v,behavior:'instant'});place()};clearTimeout(late);if(calm||Math.abs(y-a)<4)return put(y);
   const f=t=>{if(me!==trip||!dlg.open)return;const k=Math.min(1,Math.max(0,(t-t0)/520));put(a+(y-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);else trip++};requestAnimationFrame(f);late=setTimeout(()=>{if(me===trip&&dlg.open){trip++;put(y)}},700)}
