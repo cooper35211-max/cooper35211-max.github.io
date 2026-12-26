@@ -66,7 +66,7 @@ function kind(x){const h=x.slice(0,4000);
 function parse(text){
   const N={val:Object.create(null),dnp:new Set(),nets:new Map()};text=text.replace(/^\uFEFF/,'').trim();if(!text)throw err('empty');
   const comp=(r,v,d)=>{N.val[r]=v;if(d||/^DN[PIF]|(^|[^A-Za-z0-9])NC$/.test(v))N.dnp.add(r)};
-  const net=(name,nodes)=>{if(!name)return;nodes=nodes.filter(a=>a.r&&a.p);if(!name.startsWith('unconnected-'))N.nets.set(name,(N.nets.get(name)||[]).concat(nodes))};
+  const net=(name,nodes)=>{if(!name)return;nodes=nodes.filter(a=>a.r&&a.p);if(!name.startsWith('unconnected-'))N.nets.set(name,(N.nets.get(name)||[]).concat(nodes));else{N.nc=N.nc||new Map();for(const a of nodes)N.nc.set(a.r,(N.nc.get(a.r)||[]).concat(a))}};
   const kd=kind(text);if(kd)throw err(kd);
   if(/^\(\s*export\b/.test(text)){
     const e=sexp(text);if(!e||e[0]!=='export')throw err('format');
@@ -110,6 +110,41 @@ function look(N,net,mod,hop,seen){
     else o.other.push(who(''))}
   return o}
 /* ---- rules from the NVIDIA design guide and schematic checklist ---- */
+/* USB-C sockets: a device needs its own 5.1 k from CC1 and from CC2 to ground.
+   Sockets with a CC controller, or with pull-ups (host side), are left alone. o: gnd(net), esd(ref,value), mod(ref), ohm(value) */
+const CCHIP=/TPD[68]S|TPD4S|TCPP|FUSB|[HWA]USB\d|STUSB|TUSB3[12]\d|TUSB4|TPS25[78]|TPS659|CYPD|CYUSB|CCG\d|PTN5|CH22[14]|CH23\d|IP2[17]\d\d|AP33\d|BQ257|MAX77[79]|ANX7|PD\d?_?SINK|RT17\d\d|SC2[12]\d\d|LDR6|ECP5|ET7\d\d/i;
+function ccPorts(N,o){
+  const out=[],pre=r=>(r.match(/^[A-Za-z]+/)||[''])[0].toUpperCase(),val=r=>N.val[r]||'',fn=a=>{const m=/(?:^|[^A-Z])CC_?([12])(?!\d)/.exec((a.f||'').toUpperCase());return m?+m[1]:0},on=n=>N.nets.get(n)||[],by=r=>N.by.get(r)||[];
+  const five=v=>/(?:^|[^\d.]|-07)(?:5[kK]1\d?|5\.1\d?\s*[kKΩ]|5100|5101)(?!\d)/.test(v),same=(a,x)=>{const m=/^(R?\d+)\.[12]/.exec(x.f||'');if(m)return a.f.startsWith(m[1]+'.');return a.p===x.p||+a.p===by(x.r).length+1-x.p};
+  for(const r of new Set([...N.by.keys(),...(N.nc?N.nc.keys():[])])){
+    if(o.mod(r)||N.dnp.has(r)||/^(U|IC|Q|D|R|RN|C|L|FB|TP|T|M|Y)$/.test(pre(r))||/PLUG/i.test(val(r)))continue;
+    const live=by(r),nc=N.nc&&N.nc.get(r)||[],q=[...live,...nc];if(q.length<4||q.length>34)continue;
+    let c=[1,2].map(k=>q.filter(a=>fn(a)===k));const named=c[0].length||c[1].length;
+    const at=p=>(live.find(a=>a.p===p)||{}).n;
+    if(!named){/* no pin names: recognise the socket by its pin numbers */
+      if(q.some(a=>a.f&&!/^(Pin_?)?[AB]?\d+(_|$)/i.test(a.f))||q.some(a=>/^[AB](1[3-9]|[2-9]\d)$/.test(a.p))||['A1','A12','B1','B12'].filter(p=>o.gnd(at(p))).length<2||!at('A9')&&!at('A4')||o.gnd(at('A9')||at('A4')))continue;
+      c=['A5','B5'].map(p=>q.filter(a=>a.p===p))}
+    else if(!q.some(a=>/VBUS|^V\+|^VCC/i.test(a.f)||/^[AB][49]$/.test(a.p)))continue;
+    const s=c.map(l=>{const st={n:'',net:new Set(),rd:[],up:0,ctl:0,chip:0,gnd:0};if(!l.length||!by(r).includes(l[0]))return st;st.n=l[0].n;if(o.gnd(st.n)){st.gnd=1;return st}
+      const w=[st.n];st.net.add(st.n);while(w.length)for(const x of on(w.shift())){if(x.r===r)continue;const k=pre(x.r),v=val(x.r);let a=by(x.r);
+        if(CCHIP.test(v)||fn(x)&&!/^(R|C)$/.test(k)){st.ctl=1;continue}
+        if(k==='C'||k==='TP'||o.esd(x.r,v))continue;
+        if(/^(R|RN|RA|RP|FB|L|JP|SJ|NT)$/.test(k)){const big=a.length>2;if(big)a=a.filter(y=>same(y,x));const y=a.find(y=>y.p!==x.p);if(!y){if(big)st.chip=1;continue}
+          const ohm=five(v)?5100:/^(R|RN|RA|RP)$/.test(k)?o.ohm(v):0;
+          if(o.gnd(y.n)){if(/^R/.test(k))st.rd.push({r:x.r,ohm,v});else st.gnd=1}else if(ohm<=100){if(!st.net.has(y.n)&&on(y.n).length<20){st.net.add(y.n);w.push(y.n)}}else if(on(y.n).length>1)st.up=1;continue}
+        if(k==='D'&&a.length===2)continue;st.chip=1}
+      return st});
+    const [a,b]=s,rds=a.rd.length+b.rd.length,add=(code,x)=>out.push({code,to:r,...x});
+    if(a.ctl||b.ctl)continue;
+    if(a.n&&b.n&&!a.gnd&&!b.gnd&&[...a.net].some(n=>b.net.has(n))){add('tie',{r:[...new Set([...a.rd,...b.rd].map(x=>x.r))]});continue}
+    if(!rds&&!a.gnd&&!b.gnd&&(a.up||b.up||a.chip||b.chip))continue;
+    /* a KiCad file always lists unused pins, so a socket without any CC pin in it was cut down and cannot be judged */
+    if(!c[0].length&&!c[1].length&&N.nc)continue;
+    const none=s.map((x,i)=>!x.gnd&&!x.rd.length&&!x.chip?'CC'+(i+1):'').filter(Boolean);
+    if(none.length)add('open',{cc:none});
+    s.forEach((x,i)=>{const cc=['CC'+(i+1)];if(x.gnd)return add('gnd',{cc});if(!x.rd.length)return;const p=1/x.rd.reduce((t,z)=>t+1/z.ohm,0),v=x.rd.map(z=>z.r+(z.v?' '+z.v:'')).join(' + ');
+      if(Number.isNaN(p)){if(!N.noval)add('val',{cc,v,sure:0})}else if(p<4999||p>5201)add('val',{cc,v,sure:p<4589||p>5611?1:0})})}
+  return out}
 const volts=n=>{const m=/(\d+)\.(\d+)V|(\d+)V(\d*)/i.exec(last(n));return m?parseFloat(m[1]?m[1]+'.'+m[2]:m[3]+'.'+(m[4]||0)):0};
 const ohm=v=>{let m=/^(?:R_)?\d+x(\d+)([RkKM])/.exec(v)||/(?:^|_)(\d+(?:\.\d+)?)\s*(R|k|K|M|Ω|ohm)(\d*)/i.exec(v);if(!m){m=/^(\d+(?:\.\d+)?)$/.exec(v);return m?+m[1]:NaN}return parseFloat(m[1]+(m[3]?'.'+m[3]:''))*(/k/i.test(m[2])?1e3:m[2]==='M'?1e6:1)};
 const nano=v=>{const m=/(\d+(?:\.\d+)?)\s*([pnuµμ])(\d*)/i.exec(v);return m?parseFloat(m[1]+(m[3]?'.'+m[3]:''))*({p:1e-3,n:1}[m[2].toLowerCase()]||1e3):NaN};
@@ -229,6 +264,49 @@ function buses(N,D,mod,at,sel){
   {const x=ends('GPIO09'),r=D.pins.find(a=>a[1]==='GPIO09'),z=x?x.e.filter(e=>chip(e)&&!conv(e)&&e.f&&FN.MCLK.test(fname(e.f))):[],i2s=['I2S0_SCLK','I2S1_SCLK'].map(ends).filter(Boolean).flatMap(y=>y.e.map(e=>e.r)),hit=z.filter(e=>i2s.includes(e.r));
     if(r&&hit.length){const ev=hit.map(e=>({r:e.r,v:e.v,w:''}));own.set(r[0],{fn:'aud',bus:'MCLK',to:[0,'O',r[4]],ev});out.push({lv:'fix',code:'bus',pin:'',sig:'GPIO09 (AUD_MCLK)',x:{pins:[r[0]],ev}})}}
   return{own,out,hold}}
+/* M.2 SSD supply switched by a module pin that is low by default: no power while flashing */
+const HIGHON=/^(V?EN\d?|ON\d?|ENABLE\d?|CE|ON\/OFF|EN\/UVLO|EN_UVLO|RUN|PWREN)$/i,LOWON=/^(N_?EN\d?|EN\d?_?[NB]|EN\d?#|\/EN\d?|N_?ON\d?|ON\d?_?[NB]|\/ON\d?|OE_N|N_?CE)$/i;
+const PMOS=/AO34(01|07|15|19)|SI23(01|05|07|33|69)|DMG23(01|05|07)|DMP\d|BSS84|IRLML(5203|640[12]|9301)|FDN3(04|06|38|40|42)P|FDC6(38|06)P|NTR(4101|1P02|4171)|NDS?352|CJ23(01|05)|P-?(MOS|CH)|PJA34(01|07|15)|RQ\dE?\d+[A-Z]*P|PNP/i,NMOS=/BSS138|2N700[02]|DMG23(02|04)|DMN\d|AO34(00|02|04)|SI23(02|00|12)|FDV30[13]N|N-?(MOS|CH)|NPN|MMBT(3904|2222)|S8050|IRLML(2502|6244|6344)/i;
+function ssd(N,D,mod,{at,pn,say,chg}){
+  const by=r=>N.by.get(r)||[],on=n=>N.nets.get(n)||[],nm=a=>(a.f||'').replace(/_[^_]*$/,'').trim(),bar=a=>/[~{]/.test(nm(a)),cl=a=>nm(a).replace(/[~{}\s]/g,''),chip=r=>/^(U|IC|PS|VR|Q)$/.test(pfx(r));
+  const slots=new Set();for(const c of ['PCIE0','PCIE1','PCIE2'])for(const k of ['TX0_P','RX0_P','TX1_P','RX1_P']){const n=D.names[`${c}_${k}`]&&pn(`${c}_${k}`);if(n&&!isGnd(n)&&!isPwr(n))for(const e of trace(N,n,mod).e)if(isConn(e.r))slots.add(e.r)}
+  for(const s of slots){
+    const p=k=>(by(s).find(a=>a.p===String(k))||{}).n,V=p(2)||p(4),hi=[70,72,74].filter(k=>p(k)===V).length;
+    if(!V||isGnd(V)||hi<2||by(s).some(a=>+a.p>80)||[3,9,15,21,27,33,39,45,51,57,71,73].filter(k=>isGnd(p(k))).length<4||/KEY[ _-]?[BE]\b|[ _-][BE][ _-]?KEY|LTE|WWAN|WI-?FI/i.test(N.val[s]||''))continue;
+    /* the supply net, back through beads, inductors and small resistors */
+    const F=new Set([V]),w=[V];while(w.length)for(const x of on(w.shift()))if(/^(L|FB|F|R|JP|NT)$/.test(pfx(x.r))){const a=by(x.r),y=a.length===2&&a.find(z=>z.p!==x.p);if(y&&!isGnd(y.n)&&!F.has(y.n)&&(pfx(x.r)!=='R'||ohm(N.val[x.r]||'')<=1)){F.add(y.n);w.push(y.n)}}
+    const up=n=>on(n).some(x=>{if(!/^R/.test(pfx(x.r)))return 0;const a=by(x.r),y=a.length===2&&a.find(z=>z.p!==x.p);return y&&!isGnd(y.n)&&(isPwr(y.n)||on(y.n).length>2)});
+    const out=a=>/^(power_out|output)/.test(a.t||'')||/^(V?OUT\d*|V?O\d*|VOUT[A-Z\d]*|SW\d*|LX\d*|PH)$/i.test(cl(a)),typ=(r,n)=>(on(n).find(x=>x.r===r)||{}).t||'';
+    /* what the switch does when its control line sits at lv: on, off, or not clear ('?') */
+    const hit=[],seen=new Set();
+    const walk=(n,lv,depth)=>{if(depth>6||!n||isGnd(n)||isPwr(n)||F.has(n)||seen.has(n+lv))return;seen.add(n+lv);
+      for(const x of on(n)){if(x.r===mod)continue;const k=pfx(x.r),v=N.val[x.r]||'',a=by(x.r);
+        if(/^(R|FB)$/.test(k)){const y=a.length===2&&a.find(z=>z.p!==x.p);if(y)walk(y.n,lv,depth+1);continue}
+        if(k==='Q'||k==='M'){
+          const g=x2=>/^[GB]\d?$/i.test(cl(x2)),src=a.find(z=>/^[SE]\d?$/i.test(cl(z))),dr=a.find(z=>/^[DC]\d?$/i.test(cl(z)));
+          if(!src||!dr){if(a.some(z=>F.has(z.n))&&a.length<=8)hit.push({r:x.r,on:'?'});continue}
+          if(a.length>4){if(a.some(z=>F.has(z.n)))hit.push({r:x.r,on:'?'});continue}
+          if(g(x)){const P=PMOS.test(v),M=NMOS.test(v);
+            if(F.has(dr.n)&&!isGnd(src.n))hit.push({r:x.r,on:lv==='?'||M&&!P?'?':lv==='L'?1:0});
+            else if(F.has(src.n)&&!isGnd(dr.n))hit.push({r:x.r,on:lv==='?'||P&&!M?'?':lv==='H'?1:0});
+            else if(isGnd(src.n))walk(dr.n,lv==='L'?up(dr.n)?'H':'?':lv==='H'?'L':'?',depth+1);
+            else if(!isGnd(dr.n))walk(dr.n,'?',depth+1)}
+          else{const gate=a.find(g);if(gate&&isPwr(gate.n)&&!isGnd(src.n)){const y=x===src||x.p===src.p?dr:src;walk(y.n,lv,depth+1)}}
+          continue}
+        if(!chip(x.r)||a.length>40)continue;
+        const outs=a.filter(z=>F.has(z.n)),named=a.some(z=>cl(z)&&!/^(Pin)?\d*$/i.test(cl(z))),o=outs.filter(z=>out({...z,t:typ(x.r,z.n)}));
+        if(o.length){const c=cl(x),d=(/\d$/.exec(c)||[])[0],od=o.map(z=>(/\d$/.exec(cl(z))||[])[0]);if(d&&od.every(Boolean)&&!od.includes(d))continue;
+          if(out(x)||/^(PG|POK|FLT|FAULT|FLG|SCL|SDA|ILIM|MODE|VSEL|SYNC|(OC|QOD|SS|CT|FB|ADJ)\d?$)/i.test(c)||/^V?IN\d?$|^VCC|^VDD|^VBIAS|^BIAS/i.test(c))continue;
+          const low=LOWON.test(c)||bar(x)&&/EN|ON|CE/i.test(c),shd=/SH(D|U)|STBY|DIS/i.test(c);
+          hit.push({r:x.r,on:lv==='?'?'?':low?lv==='L'?1:0:HIGHON.test(c)?lv==='H'?1:0:shd&&(bar(x)||/_?N$/.test(c))?lv==='H'?1:0:'?'});continue}
+        if(!named&&outs.length&&a.length<=10&&on(V).filter(z=>chip(z.r)).length<=2&&a.some(z=>isPwr(z.n)&&!F.has(z.n))){hit.push({r:x.r,on:'?'});continue}
+        /* a gate or level shifter in between */
+        if(a.length<=24&&(XLAT.test(v)||/[1-3]G\d\d/i.test(v))){const inv=/[1-3]G(04|14|06)|(HC|LVC|AHC|ACT|VHC)T?(04|14|06)(?!\d)/i.test(v),c=cl(x);let y=null;
+          const m=/^([AB])(\d*)$/i.exec(c);if(m)y=a.find(z=>cl(z).toUpperCase()===(m[1].toUpperCase()==='A'?'B':'A')+m[2])||!m[2]&&a.find(z=>/^Y$/i.test(cl(z)));else{const q=/^(\d?)A(\d?)$/i.exec(c);if(q)y=a.find(z=>new RegExp('^'+q[1]+'Y'+q[2]+'$','i').test(cl(z)))}
+          const plain=!inv&&!/[1-3]G(00|02|08|32|86)/i.test(v);if(y&&y.p!==x.p)walk(y.n,inv?lv==='L'?'H':lv==='H'?'L':'?':plain?lv:'?',depth+1)}}};
+    for(const row of D.pins){if(row[3]!=='O'||row[4]!=='0'||!/^GPIO|_PWDN$/.test(row[1]))continue;const n=at(row[0]);if(!n)continue;hit.length=0;seen.clear();walk(n,'L',0);if(!hit.length||hit.every(h=>h.on===1))continue;
+      const sure=hit.every(h=>h.on===0),c=chg.find(z=>z.pin===row[0]);say(sure?'must':'ask',sure?'ssdoff':'ssdask',row[0],row[1],{to:s,sw:[...new Set(hit.map(h=>h.r))],hi:c&&c.to&&c.to[1]==='O'&&c.to[2]==='1'?1:0})}}
+}
 function check(N,D,variant,sel){
   const mod=findModule(N,D),msg=[],chg=[],ext={},at=p=>N.at.get(mod+'|'+p),pn=s=>{const n=D.names[s]===undefined?undefined:at(D.names[s]);return n&&/^(PCIE\d_[RT]X|PCIE\d_CLK_|USB[12SS]|CSI|GBE_MDI|DP1_TXD)/.test(s)&&!N.nets.get(n).some(x=>x.r!==mod&&!/^TP\d/i.test(x.r))?undefined:n};
   const say=(lv,code,pin,sig,x)=>msg.push(Object.assign({lv,code,pin,sig},x)),seen=new Map();
@@ -273,7 +351,7 @@ function check(N,D,variant,sel){
     ls.forEach((l,i)=>{const q=l.map(pn);q.every(Boolean)?full.push(i):q.some(Boolean)&&part.push(i)});
     if(part.length)say('err','lane','',sig,{lanes:part.join(', '),pins:part.flatMap(i=>off(...ls[i]))});
     if(full.length){if(full.some((a,i)=>a!==i)||full.length===3)say('err','width','',sig,{lanes:full.join(', '),pins:full.flatMap(i=>ls[i].map(x=>String(D.names[x])))});
-      for(const s of ['RST*','CLKREQ*','CLK_P','CLK_N'])if(!pn(`${c}_${s}`)||s.endsWith('*')&&!hits(`${c}_${s}`))say('err','pcie','',sig,{s,pins:off(`${c}_${s}`)});
+      for(const s of ['RST*','CLKREQ*','CLK_P','CLK_N'])if(!pn(`${c}_${s}`)||s.endsWith('*')&&!hits(`${c}_${s}`))say('err','pcie','',sig,{s,pins:[String(D.names[`${c}_${s}`])],part:pn(`${c}_${s}`)?1:0});
       dt.pcie[nm]=full.length;say('info','pciew','',sig,{w:full.length});if(c==='PCIE3')say('must','uphy','',sig,{})}
     else if(!part.length&&/[01]$/.test(c))say('tip','pcieoff','',sig,{})}
   /* device tree facts: which USB 2.0 port shares a connector or hub with each SuperSpeed port */
@@ -282,6 +360,8 @@ function check(N,D,variant,sel){
     ['USBSS','USBSS1','USBSS2'].forEach((b,i)=>{const l=['RX_P','RX_N','TX_P','TX_N'].map(x=>`${b}_${x}`);if(!l.every(pn))return;const e=ends(...l),m=[0,1,2].filter(k=>[...hs[k]].some(r=>e.has(r)));m.length===1&&!Object.values(dt.usb3).includes(m[0])?dt.usb3[i]=m[0]:later.push(i)});
     for(const i of later){const free=[[1,0,2][i],0,1,2].find(k=>!Object.values(dt.usb3).includes(k));dt.usb3[i]=free;dt.unsure.push(i)}}
   rules(N,D,mod,{at,pn,off,say,variant,said:p=>msg.some(m=>m.pin===p||(m.pins||[]).includes(p))});
+  {const u0=new Set(['USB0_D_P','USB0_D_N'].flatMap(s=>pn(s)?trace(N,pn(s),mod).e.map(x=>x.r):[]));for(const c of ccPorts(N,{gnd:isGnd,esd:isEsd,mod:r=>r===mod,ohm}))say(c.code==='val'&&!c.sure||c.code==='open'&&c.cc.length===2?'ask':'err','cc'+c.code,'','USB-C '+c.to,{cc:c.cc||['CC1','CC2'],v:c.v||'',rs:c.r||[],flash:u0.has(c.to)?1:0})}
+  ssd(N,D,mod,{at,pn,say,chg});
   /* every pin, for the board view */
   const sg=Object.fromEntries([...Object.entries(D.names).map(([a,b])=>[b,a]),...D.pins.map(a=>[a[0],a[1]])]),pins={};
   for(let p=1;p<=260;p++){const n=at(String(p)),l=n?N.nets.get(n).filter(x=>x.r!==mod):[];pins[p]={sig:sg[p]||(D.gnd.includes(p)?'GND':D.vdd.includes(p)?'VDD_IN':''),net:l.length?last(n):'',to:[...new Set(l.map(x=>x.r))],k:D.gnd.includes(p)?'gnd':D.vdd.includes(p)?'pwr':l.length?'ok':'off'}}
